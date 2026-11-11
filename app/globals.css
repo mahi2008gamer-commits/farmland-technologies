@@ -1008,36 +1008,3 @@ h2 {
   }
 }
 
-
-  body {
-    background: white;
-  }
-
-  .sidebar,
-  .topbar,
-  .content {
-    display: none !important;
-  }
-
-  .main {
-    margin: 0 !important;
-  }
-
-  .report-print {
-    display: block !important;
-  }
-
-  .report-page {
-    width: 210mm;
-    min-height: 297mm;
-    height: 297mm;
-    padding: 18mm;
-    page-break-after: always;
-    break-after: page;
-  }
-
-  .report-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-}
