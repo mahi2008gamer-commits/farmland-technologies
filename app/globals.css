@@ -889,51 +889,46 @@ h2 {
 
   html,
   body {
-    width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    color: #1e2c23 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    width: 210mm !important;
+    background: white !important;
   }
 
-  * {
-    box-sizing: border-box;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+  body * {
+    visibility: hidden !important;
   }
 
-  /* Hide navigation and dashboard, not the report container */
+  .report-print,
+  .report-print * {
+    visibility: visible !important;
+  }
+
   .sidebar,
   .topbar,
-  .content > *:not(.report-print) {
+  .footer {
     display: none !important;
   }
 
-  .main {
-    display: block !important;
-    width: 210mm !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
+  .main,
   .content {
     display: block !important;
     width: 210mm !important;
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
 
-  /* Show all three report pages */
   .report-print {
     display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
     width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    color: #1e2c23 !important;
+    background: white !important;
   }
 
   .report-page {
@@ -946,18 +941,17 @@ h2 {
     margin: 0 !important;
     padding: 18mm !important;
     overflow: hidden !important;
-    background: #ffffff !important;
+    background: white !important;
     color: #1e2c23 !important;
     font-family: Arial, sans-serif !important;
-    page-break-after: always !important;
     break-after: page !important;
-    page-break-inside: avoid !important;
+    page-break-after: always !important;
     break-inside: avoid !important;
   }
 
   .report-page:last-child {
-    page-break-after: auto !important;
     break-after: auto !important;
+    page-break-after: auto !important;
   }
 
   .report-page h1,
@@ -972,7 +966,6 @@ h2 {
   .report-score,
   .report-footer {
     visibility: visible !important;
-    color: inherit;
   }
 
   .report-brand,
@@ -983,7 +976,6 @@ h2 {
   .report-warning {
     background: #fff3dc !important;
     color: #795e23 !important;
-    padding: 12px !important;
   }
 
   .report-page table {
@@ -1002,9 +994,6 @@ h2 {
     bottom: 12mm !important;
     left: 18mm !important;
     right: 18mm !important;
-    border-top: 1px solid #dfe7e1 !important;
-    padding-top: 8px !important;
-    color: #879188 !important;
   }
 }
 
