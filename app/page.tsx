@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-
+import LandMap from "./components/LandMap";
 type Assessment = {
   id: number;
   survey: string;
