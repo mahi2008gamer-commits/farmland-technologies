@@ -60,3 +60,15 @@ This AP pilot does not yet provide an automatic Bhunaksha API integration or emb
 Satellite analysis no longer requires users to paste GeoJSON. A user can zoom and pan the OpenStreetMap basemap, click at least three points around the land, and the browser constructs a polygon from those coordinates for the existing public Sentinel-2 analysis route. The analysis date range defaults to the most recent 365 days.
 
 **Important:** this is a user-drawn outline, not an official cadastral boundary. The map does not automatically identify a survey number, owner, or legally measured acreage. NDVI/NDWI describe only the area the user outlines. Do not treat the result as a title certificate, survey measurement, or lending decision. OpenStreetMap tiles and attribution are provided by OpenStreetMap contributors.
+
+
+## Phase 5 — State-wise land-record provider catalog
+
+The intake form now selects a state-specific parcel identifier label for the 14 states/UTs listed in the current RBIH Unified Lending Interface Land Records Service documentation. Examples include AP survey number, Assam dag, Odisha khata, Rajasthan khata, and UP 16-digit ULPIN. Other states retain a generic state-specific parcel ID field and are explicitly marked as not connected.
+
+The form links to the Government of India's DILRMP state/UT Record of Rights directory and RBIH LRS documentation. A provider appearing in RBIH documentation is **not** an active connection for this app: the LRS is an institutional integration and access approval/credentials have not been obtained or configured. No state API requests, owner lookups, or cadastral boundary retrievals are performed by this catalog.
+
+Sources:
+- DILRMP state/UT land-record directory: https://www.dilrmp.gov.in/dilrmpold/State-RoR-Web
+- RBIH LRS service overview: https://docs.rbihub.in/unified-lending-interface/next-gen/land-records
+- RBIH provider identifiers: https://development.docs.rbihub.in/unified-lending-interface/next-gen/land-records/concepts/providers
