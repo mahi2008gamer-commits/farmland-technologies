@@ -72,3 +72,26 @@ Sources:
 - DILRMP state/UT land-record directory: https://www.dilrmp.gov.in/dilrmpold/State-RoR-Web
 - RBIH LRS service overview: https://docs.rbihub.in/unified-lending-interface/next-gen/land-records
 - RBIH provider identifiers: https://development.docs.rbihub.in/unified-lending-interface/next-gen/land-records/concepts/providers
+
+
+## Phase 6 — RBIH LRS integration readiness (credentials required)
+
+This phase adds a server-only environment template and a non-sensitive readiness endpoint at `/api/land-records/status`. It does **not** make a land-record request and deliberately keeps `lookupEnabled: false`.
+
+### Why live lookup is still blocked
+
+RBIH's current LRS integration guide is for institutional ULI integrations. Onboarding includes IP/URL allowlisting, credentials, service subscription approval, JWT authentication, and a consent artefact. Master-data and ownership calls require the `consent-id` and `scope` headers. The LRS query flow is asynchronous (submit, poll, then read result).
+
+Before enabling a real provider adapter, an authorized organization must supply its approved sandbox configuration and API specifications. Do not place credentials in source control or expose them through `NEXT_PUBLIC_*` variables. The readiness endpoint reports only whether server-side values exist; it does not validate credentials or prove provider access.
+
+### Environment template
+
+Copy `.env.example` into the deployment environment and fill values only after the organization has completed RBIH onboarding. Keep secrets in the hosting platform's encrypted environment-variable settings. Never commit a populated `.env` file.
+
+### Official references
+
+- RBIH LRS integration guide: https://docs.rbihub.in/unified-lending-interface/getting-started/service-integration/lrs
+- RBIH onboarding prerequisites and timeline: https://docs.rbihub.in/unified-lending-interface/getting-started/service-integration
+- RBIH developer portal access: https://docs.rbihub.in/unified-lending-interface/getting-started/service-integration/developer-portal
+
+**Current status:** map-based boundary drawing and public Sentinel-2 NDVI/NDWI analysis are available in the feature branch; government survey-number lookup, official cadastral geometry, ownership verification, and verified acreage remain unavailable until an authorized provider integration is completed.
