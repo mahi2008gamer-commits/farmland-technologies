@@ -1,33 +1,21 @@
 import { NextResponse } from "next/server";
+import { fromUrl } from "geotiff";
+import proj4 from "proj4";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Position = [number, number];
 type PolygonGeometry = { type: "Polygon"; coordinates: Position[][] };
+type StacItem = {
+  id: string;
+  properties?: { datetime?: string; "eo:cloud_cover"?: number; "proj:epsg"?: number };
+  assets?: Record<string, { href?: string }>;
+};
 
-const EVALSCRIPT = `//VERSION=3
-function setup() {
-  return {
-    input: [{ bands: ["B03", "B04", "B08", "dataMask"] }],
-    output: [
-      { id: "ndvi", bands: 1, sampleType: "FLOAT32" },
-      { id: "ndwi", bands: 1, sampleType: "FLOAT32" },
-      { id: "dataMask", bands: 1, sampleType: "UINT8" }
-    ]
-  };
-}
-function evaluatePixel(sample) {
-  const ndviDenominator = sample.B08 + sample.B04;
-  const ndwiDenominator = sample.B03 + sample.B08;
-  const ndvi = ndviDenominator === 0 ? 0 : (sample.B08 - sample.B04) / ndviDenominator;
-  const ndwi = ndwiDenominator === 0 ? 0 : (sample.B03 - sample.B08) / ndwiDenominator;
-  return {
-    ndvi: [ndvi],
-    ndwi: [ndwi],
-    dataMask: [sample.dataMask]
-  };
-}`;
+const STAC_URL = "https://earth-search.aws.element84.com/v1/search";
+const MAX_SCENES = 8;
+const MAX_PIXELS = 250_000;
 
 function isValidPolygon(value: unknown): value is PolygonGeometry {
   if (!value || typeof value !== "object") return false;
@@ -36,47 +24,131 @@ function isValidPolygon(value: unknown): value is PolygonGeometry {
   const ring = geometry.coordinates[0];
   if (!Array.isArray(ring) || ring.length < 4 || ring.length > 501) return false;
   if (!ring.every((point) =>
-    Array.isArray(point) &&
-    point.length >= 2 &&
-    Number.isFinite(point[0]) &&
-    Number.isFinite(point[1]) &&
-    point[0] >= -180 && point[0] <= 180 &&
-    point[1] >= -90 && point[1] <= 90
+    Array.isArray(point) && point.length >= 2 &&
+    Number.isFinite(point[0]) && Number.isFinite(point[1]) &&
+    point[0] >= -180 && point[0] <= 180 && point[1] >= -90 && point[1] <= 90
   )) return false;
   const first = ring[0];
   const last = ring[ring.length - 1];
   if (first[0] !== last[0] || first[1] !== last[1]) return false;
-
-  // Keep public requests bounded to parcel-scale areas and avoid oversized jobs.
-  const longitudes = ring.map((point) => point[0]);
-  const latitudes = ring.map((point) => point[1]);
-  const longitudeSpan = Math.max(...longitudes) - Math.min(...longitudes);
-  const latitudeSpan = Math.max(...latitudes) - Math.min(...latitudes);
-  const middleLatitude = (Math.max(...latitudes) + Math.min(...latitudes)) / 2;
-  const approximateAreaKm2 =
-    longitudeSpan * 111.32 * Math.cos((middleLatitude * Math.PI) / 180) *
-    latitudeSpan * 111.32;
-  return longitudeSpan <= 2 && latitudeSpan <= 2 && approximateAreaKm2 <= 100;
+  const lons = ring.map((p) => p[0]);
+  const lats = ring.map((p) => p[1]);
+  const lonSpan = Math.max(...lons) - Math.min(...lons);
+  const latSpan = Math.max(...lats) - Math.min(...lats);
+  const midLat = (Math.max(...lats) + Math.min(...lats)) / 2;
+  const areaKm2 = lonSpan * 111.32 * Math.cos(midLat * Math.PI / 180) * latSpan * 111.32;
+  return lonSpan <= 2 && latSpan <= 2 && areaKm2 > 0 && areaKm2 <= 100;
 }
 
-function meanFromOutput(output: any): number | null {
-  const bands = output?.bands;
-  if (!bands || typeof bands !== "object") return null;
-  const firstBand = Object.values(bands)[0] as any;
-  const mean = firstBand?.stats?.mean;
-  return typeof mean === "number" && Number.isFinite(mean) ? mean : null;
+function pointInRing(x: number, y: number, ring: number[][]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    const crosses = (yi > y) !== (yj > y) &&
+      x < ((xj - xi) * (y - yi)) / ((yj - yi) || Number.EPSILON) + xi;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function publicCogUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "sentinel-cogs.s3.us-west-2.amazonaws.com"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readBand(url: string, window: [number, number, number, number]) {
+  const tiff = await fromUrl(url);
+  const image = await tiff.getImage();
+  const raster = await image.readRasters({ window, interleave: true });
+  return { image, raster: raster as unknown as ArrayLike<number> };
+}
+
+async function calculateScene(item: StacItem, geometry: PolygonGeometry) {
+  const epsg = item.properties?.["proj:epsg"];
+  if (typeof epsg !== "number" || epsg < 2000 || epsg > 40000) {
+    throw new Error("Scene is missing a supported projected coordinate reference system.");
+  }
+
+  const redUrl = publicCogUrl(item.assets?.red?.href);
+  const greenUrl = publicCogUrl(item.assets?.green?.href);
+  const nirUrl = publicCogUrl(item.assets?.nir?.href);
+  if (!redUrl || !greenUrl || !nirUrl) {
+    throw new Error("A scene is missing public Sentinel-2 band assets.");
+  }
+
+  const projectedRing = geometry.coordinates[0].map(([lon, lat]) =>
+    proj4("EPSG:4326", `EPSG:${epsg}`, [lon, lat])
+  );
+  const redTiff = await fromUrl(redUrl);
+  const redImage = await redTiff.getImage();
+  const [originX, originY] = redImage.getOrigin();
+  const [resolutionX, resolutionY] = redImage.getResolution();
+  const width = redImage.getWidth();
+  const height = redImage.getHeight();
+
+  const xs = projectedRing.map((p) => (p[0] - originX) / resolutionX);
+  const ys = projectedRing.map((p) => (p[1] - originY) / resolutionY);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+  const x1 = Math.min(width, Math.ceil(Math.max(...xs)));
+  const y1 = Math.min(height, Math.ceil(Math.max(...ys)));
+  const pixelWidth = x1 - x0;
+  const pixelHeight = y1 - y0;
+  if (pixelWidth <= 0 || pixelHeight <= 0) return null;
+  if (pixelWidth * pixelHeight > MAX_PIXELS) {
+    throw new Error("This parcel window is too large for one request. Use a smaller parcel boundary.");
+  }
+
+  const window: [number, number, number, number] = [x0, y0, x1, y1];
+  const [red, green, nir] = await Promise.all([
+    redImage.readRasters({ window, interleave: true }),
+    readBand(greenUrl, window).then((v) => v.raster),
+    readBand(nirUrl, window).then((v) => v.raster)
+  ]);
+
+  let ndviSum = 0, ndwiSum = 0, validPixels = 0;
+  for (let row = 0; row < pixelHeight; row++) {
+    for (let col = 0; col < pixelWidth; col++) {
+      const projectedX = originX + (x0 + col + 0.5) * resolutionX;
+      const projectedY = originY + (y0 + row + 0.5) * resolutionY;
+      if (!pointInRing(projectedX, projectedY, projectedRing)) continue;
+
+      const index = row * pixelWidth + col;
+      const r = Number(red[index]);
+      const g = Number(green[index]);
+      const n = Number(nir[index]);
+      if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(n) || r <= 0 || g <= 0 || n <= 0) continue;
+      const ndviDenominator = n + r;
+      const ndwiDenominator = g + n;
+      if (ndviDenominator === 0 || ndwiDenominator === 0) continue;
+      ndviSum += (n - r) / ndviDenominator;
+      ndwiSum += (g - n) / ndwiDenominator;
+      validPixels++;
+    }
+  }
+
+  if (!validPixels) return null;
+  return {
+    from: item.properties?.datetime ?? null,
+    to: item.properties?.datetime ?? null,
+    sceneId: item.id,
+    cloudCover: typeof item.properties?.["eo:cloud_cover"] === "number"
+      ? item.properties["eo:cloud_cover"] : null,
+    ndviMean: ndviSum / validPixels,
+    ndwiMean: ndwiSum / validPixels,
+    validPixels
+  };
 }
 
 export async function POST(request: Request) {
-  const clientId = process.env.CDSE_CLIENT_ID;
-  const clientSecret = process.env.CDSE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    return NextResponse.json({
-      mode: "not_configured",
-      message: "Satellite provider credentials are not configured. Add the Copernicus Data Space OAuth client ID and secret to the deployment environment."
-    }, { status: 503 });
-  }
-
   let body: any;
   try {
     body = await request.json();
@@ -104,109 +176,65 @@ export async function POST(request: Request) {
   }
 
   try {
-    const tokenResponse = await fetch(
-      "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          grant_type: "client_credentials",
-          client_id: clientId,
-          client_secret: clientSecret
-        }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(15000)
-      }
-    );
-    if (!tokenResponse.ok) {
-      return NextResponse.json({
-        error: "Satellite provider authentication failed. Check the configured credentials and account permissions."
-      }, { status: 502 });
-    }
-    const tokenData = await tokenResponse.json();
-    if (typeof tokenData.access_token !== "string") {
-      return NextResponse.json({ error: "Satellite provider did not return an access token." }, { status: 502 });
-    }
-
-    const statisticsResponse = await fetch("https://sh.dataspace.copernicus.eu/statistics/v1", {
+    const searchResponse = await fetch(STAC_URL, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${tokenData.access_token}`,
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
+      headers: { "Content-Type": "application/json", Accept: "application/geo+json" },
       body: JSON.stringify({
-        input: {
-          bounds: { geometry },
-          data: [{
-            type: "sentinel-2-l2a",
-            dataFilter: {
-              timeRange: {
-                from: `${from}T00:00:00Z`,
-                to: `${to}T23:59:59Z`
-              },
-              maxCloudCoverage: 35,
-              mosaickingOrder: "leastCC"
-            }
-          }]
-        },
-        aggregation: {
-          timeRange: {
-            from: `${from}T00:00:00Z`,
-            to: `${to}T23:59:59Z`
-          },
-          aggregationInterval: { of: "P30D", lastIntervalBehavior: "SHORTEN" },
-          resx: 10,
-          resy: 10,
-          evalscript: EVALSCRIPT
-        }
+        collections: ["sentinel-2-l2a"],
+        intersects: geometry,
+        datetime: `${from}T00:00:00Z/${to}T23:59:59Z`,
+        limit: 30,
+        query: { "eo:cloud_cover": { lt: 35 } },
+        sortby: [{ field: "properties.datetime", direction: "desc" }]
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(45000)
+      signal: AbortSignal.timeout(20000)
     });
-
-    const result = await statisticsResponse.json().catch(() => ({}));
-    if (!statisticsResponse.ok) {
-      const providerMessage = typeof result?.error?.message === "string"
-        ? result.error.message
-        : "The satellite provider could not process this parcel and date range.";
-      return NextResponse.json({ error: providerMessage }, { status: 502 });
+    if (!searchResponse.ok) {
+      return NextResponse.json({ error: "The public satellite catalog is temporarily unavailable." }, { status: 502 });
+    }
+    const catalog = await searchResponse.json();
+    const items: StacItem[] = Array.isArray(catalog.features) ? catalog.features.slice(0, MAX_SCENES) : [];
+    if (!items.length) {
+      return NextResponse.json({
+        mode: "live",
+        provider: "AWS Earth Search · Element 84",
+        collection: "Sentinel-2 L2A",
+        cloudCoverageLimit: 35,
+        geometryPixelCount: null,
+        observations: [],
+        message: "No Sentinel-2 scenes matched this parcel, date range and cloud-cover filter."
+      });
     }
 
-    const observations = Array.isArray(result.data) ? result.data.map((entry: any) => {
-      const ndviOutput = entry?.outputs?.ndvi;
-      const ndwiOutput = entry?.outputs?.ndwi;
-      return {
-        from: entry?.interval?.from ?? null,
-        to: entry?.interval?.to ?? null,
-        ndviMean: meanFromOutput(ndviOutput),
-        ndwiMean: meanFromOutput(ndwiOutput),
-        validPixels: (() => {
-          const stats = (Object.values(ndviOutput?.bands ?? {})[0] as any)?.stats;
-          return typeof stats?.sampleCount === "number" && typeof stats?.noDataCount === "number"
-            ? Math.max(0, stats.sampleCount - stats.noDataCount)
-            : null;
-        })()
-      };
-    }) : [];
+    const observations = [];
+    for (const item of items) {
+      try {
+        const observation = await calculateScene(item, geometry);
+        if (observation) observations.push(observation);
+      } catch (sceneError) {
+        // Skip an individual unavailable scene; retain other usable acquisitions.
+        if (sceneError instanceof Error && sceneError.message.includes("too large")) throw sceneError;
+      }
+    }
 
     return NextResponse.json({
       mode: "live",
-      provider: "Copernicus Data Space",
+      provider: "AWS Earth Search · Element 84 (public Sentinel-2 COGs)",
       collection: "Sentinel-2 L2A",
       cloudCoverageLimit: 35,
-      geometryPixelCount: result.geometryPixelCount ?? null,
+      geometryPixelCount: observations.reduce((sum, item) => sum + item.validPixels, 0),
       observations,
       message: observations.length
-        ? "Satellite statistics returned for the supplied parcel geometry."
-        : "No usable satellite observations were returned for this parcel and date range."
+        ? "NDVI and NDWI were calculated from real Sentinel-2 L2A pixels inside the supplied parcel boundary."
+        : "Scenes were found, but no usable pixel data could be read for this parcel and period."
     });
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     return NextResponse.json({
       error: timedOut
-        ? "The satellite request timed out. Try a smaller parcel or shorter date range."
-        : "The satellite service is temporarily unavailable. Please try again."
+        ? "The public satellite request timed out. Try a shorter date range or smaller parcel."
+        : error instanceof Error ? error.message : "The satellite service is temporarily unavailable."
     }, { status: 502 });
   }
 }
