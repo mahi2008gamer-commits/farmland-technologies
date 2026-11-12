@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Feature, Polygon } from "geojson";
 import type * as Leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 type Position = [number, number];
+export type PolygonGeometry = { type: "Polygon"; coordinates: Position[][] };
+let leafletModule: typeof import("leaflet") | null = null;
 
 type Props = {
-  onChange: (geometry: Feature<Polygon> | null) => void;
+  onChange: (geometry: PolygonGeometry | null) => void;
 };
 
 export default function CoordinateBoundaryPicker({ onChange }: Props) {
@@ -24,6 +25,7 @@ export default function CoordinateBoundaryPicker({ onChange }: Props) {
 
     async function initialize() {
       const L = await import("leaflet");
+      leafletModule = L;
       if (disposed || !mapElement.current || mapRef.current) return;
 
       const map = L.map(mapElement.current, { scrollWheelZoom: true }).setView([20.6, 78.9], 5);
@@ -81,11 +83,7 @@ export default function CoordinateBoundaryPicker({ onChange }: Props) {
           fillOpacity: 0.22
         }).addTo(layers);
         const ring = [...points, points[0]];
-        onChange({
-          type: "Feature",
-          properties: { source: "user-drawn-map-outline", boundaryStatus: "user-drawn-unverified" },
-          geometry: { type: "Polygon", coordinates: [ring] }
-        });
+        onChange({ type: "Polygon", coordinates: [ring] });
       } else {
         L.polyline(latLngs, { color: "#176b45", dashArray: "5 5" }).addTo(layers);
         onChange(null);
@@ -128,6 +126,5 @@ export default function CoordinateBoundaryPicker({ onChange }: Props) {
 }
 
 function requireLeaflet(): typeof import("leaflet") | null {
-  // Leaflet is loaded by the map effect; the module is cached by the browser.
-  return (globalThis as typeof globalThis & { L?: typeof import("leaflet") }).L ?? null;
+  return leafletModule;
 }
