@@ -91,8 +91,8 @@ export default function SatelliteAnalysis() {
       </div>
 
       <div className="satellite-callout">
-        <strong>Live data requires a real parcel boundary.</strong>
-        <span>Paste a GeoJSON Polygon from a verified survey or GIS source. This tool does not infer a boundary from a survey number.</span>
+        <strong>Live data uses the free Copernicus Data Space tier and a real parcel boundary.</strong>
+        <span>Create a free Copernicus account, add its OAuth client credentials to Vercel, then paste a GeoJSON Polygon from a verified survey or GIS source. This tool does not infer a boundary from a survey number.</span>
       </div>
 
       <form onSubmit={runAnalysis}>
