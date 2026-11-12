@@ -53,3 +53,10 @@ The dashboard now captures Andhra Pradesh parcel identifiers: survey number, vil
 **Important integration boundary:** the public Bhunaksha portal is currently linked as an official verification step; this branch does not scrape its pages, bypass CAPTCHA/login controls, or claim that a survey number has been automatically resolved to a polygon. A verified GeoJSON parcel boundary is still required for exact parcel-level Sentinel-2 NDVI/NDWI calculations. If a parcel polygon cannot be obtained from an authorized source, the report must say boundary not verified rather than inventing one.
 
 This AP pilot does not yet provide an automatic Bhunaksha API integration or embed a rendered true-colour satellite image into the PDF. Those are separate integration steps that require a documented, authorized spatial-data endpoint and an image-rendering pipeline.
+
+
+## Phase 4 — Map-coordinate boundary fallback
+
+Satellite analysis no longer requires users to paste GeoJSON. A user can zoom and pan the OpenStreetMap basemap, click at least three points around the land, and the browser constructs a polygon from those coordinates for the existing public Sentinel-2 analysis route. The analysis date range defaults to the most recent 365 days.
+
+**Important:** this is a user-drawn outline, not an official cadastral boundary. The map does not automatically identify a survey number, owner, or legally measured acreage. NDVI/NDWI describe only the area the user outlines. Do not treat the result as a title certificate, survey measurement, or lending decision. OpenStreetMap tiles and attribution are provided by OpenStreetMap contributors.
