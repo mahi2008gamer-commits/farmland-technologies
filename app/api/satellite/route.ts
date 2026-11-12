@@ -45,7 +45,18 @@ function isValidPolygon(value: unknown): value is PolygonGeometry {
   )) return false;
   const first = ring[0];
   const last = ring[ring.length - 1];
-  return first[0] === last[0] && first[1] === last[1];
+  if (first[0] !== last[0] || first[1] !== last[1]) return false;
+
+  // Keep public requests bounded to parcel-scale areas and avoid oversized jobs.
+  const longitudes = ring.map((point) => point[0]);
+  const latitudes = ring.map((point) => point[1]);
+  const longitudeSpan = Math.max(...longitudes) - Math.min(...longitudes);
+  const latitudeSpan = Math.max(...latitudes) - Math.min(...latitudes);
+  const middleLatitude = (Math.max(...latitudes) + Math.min(...latitudes)) / 2;
+  const approximateAreaKm2 =
+    longitudeSpan * 111.32 * Math.cos((middleLatitude * Math.PI) / 180) *
+    latitudeSpan * 111.32;
+  return longitudeSpan <= 2 && latitudeSpan <= 2 && approximateAreaKm2 <= 100;
 }
 
 function meanFromOutput(output: any): number | null {
