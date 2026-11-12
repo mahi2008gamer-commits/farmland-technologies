@@ -71,6 +71,7 @@ export default function Home() {
   const [village, setVillage] = useState("");
   const [mandal, setMandal] = useState("");
   const [district, setDistrict] = useState("Guntur");
+  const [stateName, setStateName] = useState("Andhra Pradesh");
   const [owner, setOwner] = useState("");
   const [extent, setExtent] = useState("");
   const [notice, setNotice] = useState("");
@@ -88,8 +89,8 @@ export default function Home() {
   function createAssessment(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!survey.trim() || !village.trim() || !mandal.trim() || !district.trim()) {
-      setNotice("Please enter survey number, village, mandal and district.");
+    if (!survey.trim() || !village.trim() || !mandal.trim() || !district.trim() || !stateName.trim()) {
+      setNotice("Please enter the parcel identifier, village, sub-district and district.");
       return;
     }
 
@@ -99,7 +100,7 @@ export default function Home() {
       village: village.trim(),
       mandal: mandal.trim(),
       district: district.trim(),
-      state: "Andhra Pradesh",
+      state: stateName,
       owner: owner.trim() || "Not provided",
       extent: extent.trim() || "Not provided",
       score: 650 + Math.floor(Math.random() * 220),
@@ -113,7 +114,7 @@ export default function Home() {
     setExtent("");
     setVillage("");
     setMandal("");
-    setNotice("AP land assessment added. Confirm the parcel boundary using the official cadastral map.");
+    setNotice("Land details saved as a manual intake record. Government parcel lookup is not connected; use the map-coordinate picker below if you need satellite analysis.");
     document.getElementById("overview")?.scrollIntoView({
       behavior: "smooth"
     });
@@ -355,27 +356,40 @@ export default function Home() {
           <section className="panel create-panel" id="new-assessment">
             <div className="panel-heading">
               <div>
-                <h2>Andhra Pradesh land lookup</h2>
-                <p>Enter survey details, then verify the parcel in official AP land-map services.</p>
+                <h2>India-wide land details</h2>
+                <p>Enter the state-specific parcel identifier and location. If an official parcel lookup is unavailable, draw the land outline on the satellite map below.</p>
               </div>
-              <span className="status-pill">AP PILOT</span>
+              <span className="status-pill">PAN-INDIA INTAKE</span>
             </div>
 
 
-            <div className="ap-source-links">
-              <strong>Official Andhra Pradesh land-record services</strong>
-              <p>Use these government portals to confirm the survey number and cadastral parcel. This prototype does not bypass portal security or claim an automatic government-record lookup.</p>
-              <div className="ap-source-actions">
-                <a href="https://bhunaksha.ap.gov.in/bhunakshalpm/28/index.jsp" target="_blank" rel="noreferrer">Open AP Bhunaksha cadastral map ↗</a>
-                <a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">Open AP MeeBhoomi land records ↗</a>
-                <a href="https://bhuvan-app1.nrsc.gov.in/state/AP" target="_blank" rel="noreferrer">Open ISRO Bhuvan AP layers ↗</a>
+            {stateName === "Andhra Pradesh" ? (
+              <div className="ap-source-links">
+                <strong>Official Andhra Pradesh land-record services</strong>
+                <p>These portals can help verify AP survey details. This prototype does not automatically query them or bypass portal security.</p>
+                <div className="ap-source-actions">
+                  <a href="https://bhunaksha.ap.gov.in/bhunakshalpm/28/index.jsp" target="_blank" rel="noreferrer">Open AP Bhunaksha cadastral map ↗</a>
+                  <a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">Open AP MeeBhoomi land records ↗</a>
+                  <a href="https://bhuvan-app1.nrsc.gov.in/state/AP" target="_blank" rel="noreferrer">Open ISRO Bhuvan AP layers ↗</a>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="ap-source-links">
+                <strong>State-specific land-record lookup</strong>
+                <p>Automatic government lookup is not yet connected for {stateName}. This intake stores the details you enter; it does not confirm ownership or parcel boundaries.</p>
+              </div>
+            )}
             <form onSubmit={createAssessment}>
               <div className="form-grid">
                 <label>
-                  Survey number *
-                  <input value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder="e.g. 142/2A" required />
+                  State / Union Territory *
+                  <select value={stateName} onChange={(e) => setStateName(e.target.value)} required>
+                    {["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"].map((name) => <option key={name} value={name}>{name}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Survey / Khasra / Khata / Dag / ULPIN *
+                  <input value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder="Enter state-specific parcel ID" required />
                 </label>
                 <label>
                   Owner name (optional)
@@ -398,7 +412,7 @@ export default function Home() {
                   <input value={district} onChange={(e) => setDistrict(e.target.value)} required />
                 </label>
               </div>
-              <button className="primary-btn" type="submit">Add AP land assessment</button>
+              <button className="primary-btn" type="submit">Save land details</button>
               {notice && <p className="form-notice">{notice}</p>}
             </form>
           </section>
