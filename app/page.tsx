@@ -415,7 +415,6 @@ export default function Home() {
               <p><b>Survey number:</b> {active.survey}</p>
               <p><b>Owner entered:</b> {active.owner}</p>
               <p><b>Extent entered:</b> {active.extent}</p>
-              <p><b>Village / Mandal / District:</b> {active.village}, {active.mandal}, {active.district}</p>
               <h2>2. Title and ownership verification</h2>
               <p>Verification status: <b>Not connected / Not verified</b></p>
               <p>Official land records have not been retrieved by this prototype. Verify the survey parcel through the Government of Andhra Pradesh Bhunaksha / MeeBhoomi portals before relying on it.</p>
