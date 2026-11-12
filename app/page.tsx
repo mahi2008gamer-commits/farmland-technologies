@@ -132,7 +132,7 @@ export default function Home() {
         <a className="nav-item selected" href="#overview">▦ Dashboard</a>
         <a className="nav-item" href="#assessments">▤ Assessments</a>
         <a className="nav-item" href="#new-assessment">＋ New assessment</a>
-        <a className="nav-item" href="#satellite">◎ Satellite insights</a>
+        <a className="nav-item" href="#satellite-live">◎ Satellite insights</a>
         <a className="nav-item" href="#report">▧ Reports</a>
 
         <div className="sidebar-bottom">
@@ -311,6 +311,31 @@ export default function Home() {
           </section>
 
           <SatelliteAnalysis />
+
+          <section className="panel" id="financial-exposure">
+            <div className="panel-heading">
+              <div>
+                <h2>Financial exposure</h2>
+                <p>Example loan and encumbrance entries.</p>
+              </div>
+              <span className="status-pill">DEMO</span>
+            </div>
+            <div className="loan-row">
+              <div><strong>Sample crop loan</strong><span>Illustrative bank record</span></div>
+              <strong>{money(85000)}</strong>
+            </div>
+            <div className="loan-row">
+              <div><strong>Sample agricultural loan</strong><span>Illustrative bank record</span></div>
+              <strong>{money(40000)}</strong>
+            </div>
+            <div className="loan-total">
+              <span>Total sample exposure</span>
+              <strong>{money(125000)}</strong>
+            </div>
+            <div className="data-note">
+              No bank or cross-bank database is connected. These are not verified debts or liens.
+            </div>
+          </section>
 
           <section className="panel create-panel" id="new-assessment">
             <div className="panel-heading">
