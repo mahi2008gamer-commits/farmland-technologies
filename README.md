@@ -1,42 +1,40 @@
 # farmland-technologies
 AI-powered agricultural land assessment and satellite analytics platform.
 
-## Phase 2 — Live Sentinel-2 parcel analysis
+## Phase 2 — Live Sentinel-2 parcel analysis (no account required)
 
-The dashboard calls the official **Copernicus Data Space Ecosystem (CDSE) Sentinel Hub Statistical API** from a server-side Next.js route. It calculates parcel-level mean NDVI and NDWI from real Sentinel-2 Level-2A observations in 30-day intervals. This is not a demo-data feed.
+The dashboard uses the public **Element 84 Earth Search STAC API** to discover Sentinel-2 Level-2A scenes and reads the public AWS-hosted Cloud-Optimized GeoTIFF (COG) assets. The Next.js server route calculates parcel-level mean NDVI and NDWI directly from red, green and near-infrared pixels at 10 m resolution. No Copernicus account, OAuth client, API key, or environment secret is required.
 
-### Free access
+### Data source and operation
 
-- Copernicus Sentinel satellite data is free and openly available.
-- CDSE provides a free general-user tier with monthly processing/request quotas. Statistical processing uses Processing Units (PUs), so usage depends on parcel size, resolution and time range. Check the current quota table before high-volume use.
-- The app is configured for the CDSE-hosted endpoints, not the legacy commercial Sentinel Hub endpoint.
+- Public STAC catalog: https://earth-search.aws.element84.com/v1/
+- Sentinel-2 L2A collection: `sentinel-2-l2a`
+- Public COG data: AWS Open Data Sentinel-2 bucket; assets are accessed using HTTP range requests.
+- Scene search is filtered to a maximum 35% scene-level cloud cover and the requested date range.
+- Up to eight recent matching scenes are processed per request.
+- NDVI = (NIR - Red) / (NIR + Red); NDWI = (Green - NIR) / (Green + NIR).
+- The calculation includes pixel centres inside the supplied parcel polygon. Missing/zero reflectance pixels are excluded.
+- Results depend on available acquisitions, cloud cover, the public catalog and public data-service availability. Public services do not provide a guaranteed production SLA.
 
-### One-time setup
+### Use
 
-1. Create a free Copernicus Data Space account at https://dataspace.copernicus.eu/.
-2. Open the Sentinel Hub Dashboard from your account and create an OAuth client under **User Settings → OAuth clients**.
-3. In Vercel → Project → Settings → Environment Variables, add:
-   - `CDSE_CLIENT_ID`
-   - `CDSE_CLIENT_SECRET`
-4. Keep both variables server-side and encrypted. Do not add a `NEXT_PUBLIC_` prefix and do not commit secrets.
-5. Redeploy the Vercel project.
-6. In Satellite analysis, paste a verified GeoJSON Polygon boundary and choose a date range (up to 366 days).
+1. Paste a verified GeoJSON Polygon boundary (longitude, latitude order).
+2. Select a date range (1–366 days).
+3. Run **Analyze parcel with Sentinel-2**.
 
-For local development, put the same variables in `.env.local`. The names are listed in `.env.example`.
+No environment setup is needed for this data provider. Do not paste API keys or secrets into the app. A survey number alone is not enough to identify a parcel boundary; use a verified GIS/survey polygon.
 
-### Data and safeguards
+### Safeguards and interpretation
 
-- OAuth tokens are requested server-side and never returned to the browser.
-- Uses the official CDSE token endpoint and Statistical API endpoint.
-- Sentinel-2 L2A observations are filtered to a maximum 35% cloud coverage.
-- Invalid polygons, oversized parcel areas and unsupported date ranges are rejected.
-- The UI reports live observations only after the provider returns statistics; provider errors are not replaced with fabricated values.
-- Existing dashboard sample values remain explicitly illustrative.
-- A survey number alone is not enough to identify a parcel boundary. Use a verified GIS/survey polygon.
+- The API validates polygon coordinates, closure, parcel area and date range.
+- The route only reads band assets from the expected public Sentinel COG host.
+- The processing window is capped to limit server load.
+- Cloud filtering is scene-level; this version does not yet apply a per-pixel cloud/shadow mask, so residual clouds or haze can affect results.
 - NDVI/NDWI are environmental indicators, not title verification, crop certification, irrigation certification, loan records or credit decisions.
+- Existing dashboard sample values remain explicitly illustrative.
 
-### Official provider documentation
+### Official data references
 
-- Authentication: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html
-- Statistical API: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/ApiReference.html
-- Free-tier quotas: https://documentation.dataspace.copernicus.eu/Quotas.html
+- AWS Open Data Sentinel-2: https://registry.opendata.aws/sentinel-2/
+- Earth Search API: https://earth-search.aws.element84.com/v1/
+- Earth Search project documentation: https://github.com/Element84/earth-search
