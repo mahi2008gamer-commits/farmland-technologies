@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import LandMap from "./components/LandMap";
+import SatelliteAnalysis from "./components/SatelliteAnalysis";
 type Assessment = {
   id: number;
   survey: string;
@@ -310,57 +310,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="two-column" id="satellite">
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Satellite indicators</h2>
-                  <p>Illustrative vegetation and water indicators.</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-              <div className="indicator">
-                <div><span>NDVI</span><strong>0.72</strong></div>
-                <div className="meter"><span style={{ width: "72%" }} /></div>
-                <small>Illustrative vegetation index value</small>
-              </div>
-              <div className="indicator">
-                <div><span>NDWI</span><strong>0.31</strong></div>
-                <div className="meter water"><span style={{ width: "31%" }} /></div>
-                <small>Illustrative water index value</small>
-              </div>
-              <div className="data-note">
-                No satellite imagery has been processed for this parcel.
-                Values above are sample values, not observations.
-              </div>
-            </div>
-
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Financial exposure</h2>
-                  <p>Example loan and encumbrance entries.</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-              <div className="loan-row">
-                <div><strong>Sample crop loan</strong><span>Illustrative bank record</span></div>
-                <strong>{money(85000)}</strong>
-              </div>
-              <div className="loan-row">
-                <div><strong>Sample agricultural loan</strong><span>Illustrative bank record</span></div>
-                <strong>{money(40000)}</strong>
-              </div>
-              <div className="loan-total">
-                <span>Total sample exposure</span>
-                <strong>{money(125000)}</strong>
-              </div>
-              <div className="data-note">
-                No bank or cross-bank database is connected. These are
-                not verified debts or liens.
-              </div>
-            </div>
-          </section>
+          <SatelliteAnalysis />
 
           <section className="panel create-panel" id="new-assessment">
             <div className="panel-heading">
