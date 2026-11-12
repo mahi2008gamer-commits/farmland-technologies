@@ -44,7 +44,7 @@ export default function SatelliteAnalysis() {
 
   const latest = useMemo(() => {
     if (!result?.observations?.length) return null;
-    return [...result.observations].reverse().find((item) =>
+    return result.observations.find((item) =>
       item.ndviMean !== null || item.ndwiMean !== null
     ) ?? null;
   }, [result]);
@@ -157,10 +157,10 @@ export default function SatelliteAnalysis() {
           {result.observations.length > 0 && (
             <div className="satellite-table-wrap">
               <table className="satellite-table">
-                <thead><tr><th>Observation window</th><th>NDVI mean</th><th>NDWI mean</th><th>Valid pixels</th><th>Cloud cover</th></tr></thead>
+                <thead><tr><th>Acquisition date</th><th>NDVI mean</th><th>NDWI mean</th><th>Valid pixels</th><th>Cloud cover</th></tr></thead>
                 <tbody>
                   {result.observations.map((item, index) => (
-                    <tr key={item.from ?? index}>
+                    <tr key={item.sceneId ?? item.from ?? index}>
                       <td>{item.from ? new Date(item.from).toLocaleDateString("en-IN") : "—"} – {item.to ? new Date(item.to).toLocaleDateString("en-IN") : "—"}</td>
                       <td>{item.ndviMean === null ? "—" : item.ndviMean.toFixed(3)}</td>
                       <td>{item.ndwiMean === null ? "—" : item.ndwiMean.toFixed(3)}</td>
