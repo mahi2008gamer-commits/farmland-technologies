@@ -7,7 +7,9 @@ type Assessment = {
   id: number;
   survey: string;
   village: string;
+  mandal: string;
   district: string;
+  state: string;
   owner: string;
   extent: string;
   score: number;
@@ -19,7 +21,9 @@ const initialAssessments: Assessment[] = [
     id: 1,
     survey: "142/2A",
     village: "Demo Village",
+    mandal: "Demo Mandal",
     district: "Guntur",
+    state: "Andhra Pradesh",
     owner: "Ravi Kumar",
     extent: "2.50 acres",
     score: 782,
@@ -60,7 +64,8 @@ export default function Home() {
   const [active, setActive] = useState<Assessment>(initialAssessments[0]);
   const [search, setSearch] = useState("");
   const [survey, setSurvey] = useState("");
-  const [village, setVillage] = useState("Demo Village");
+  const [village, setVillage] = useState("");
+  const [mandal, setMandal] = useState("");
   const [district, setDistrict] = useState("Guntur");
   const [owner, setOwner] = useState("");
   const [extent, setExtent] = useState("");
@@ -79,8 +84,8 @@ export default function Home() {
   function createAssessment(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!survey.trim() || !owner.trim() || !extent.trim()) {
-      setNotice("Please fill in all required fields.");
+    if (!survey.trim() || !village.trim() || !mandal.trim() || !district.trim()) {
+      setNotice("Please enter survey number, village, mandal and district.");
       return;
     }
 
@@ -88,9 +93,11 @@ export default function Home() {
       id: Date.now(),
       survey: survey.trim(),
       village: village.trim(),
+      mandal: mandal.trim(),
       district: district.trim(),
-      owner: owner.trim(),
-      extent: extent.trim(),
+      state: "Andhra Pradesh",
+      owner: owner.trim() || "Not provided",
+      extent: extent.trim() || "Not provided",
       score: 650 + Math.floor(Math.random() * 220),
       status: "Manual demo entry"
     };
@@ -100,7 +107,9 @@ export default function Home() {
     setSurvey("");
     setOwner("");
     setExtent("");
-    setNotice("Demo assessment created successfully.");
+    setVillage("");
+    setMandal("");
+    setNotice("AP land assessment added. Confirm the parcel boundary using the official cadastral map.");
     document.getElementById("overview")?.scrollIntoView({
       behavior: "smooth"
     });
@@ -271,7 +280,9 @@ export default function Home() {
                 <div><span>Owner</span><strong>{active.owner}</strong></div>
                 <div><span>Extent</span><strong>{active.extent}</strong></div>
                 <div><span>Village</span><strong>{active.village}</strong></div>
+                <div><span>Mandal</span><strong>{active.mandal}</strong></div>
                 <div><span>District</span><strong>{active.district}</strong></div>
+                <div><span>State</span><strong>{active.state}</strong></div>
               </div>
 
               <div className="score-description">
@@ -340,12 +351,22 @@ export default function Home() {
           <section className="panel create-panel" id="new-assessment">
             <div className="panel-heading">
               <div>
-                <h2>Create a land assessment</h2>
-                <p>Enter a sample parcel to add it to the dashboard.</p>
+                <h2>Andhra Pradesh land lookup</h2>
+                <p>Enter survey details, then verify the parcel in official AP land-map services.</p>
               </div>
-              <span className="status-pill">MANUAL DEMO ENTRY</span>
+              <span className="status-pill">AP PILOT</span>
             </div>
 
+
+            <div className="ap-source-links">
+              <strong>Official Andhra Pradesh land-record services</strong>
+              <p>Use these government portals to confirm the survey number and cadastral parcel. This prototype does not bypass portal security or claim an automatic government-record lookup.</p>
+              <div className="ap-source-actions">
+                <a href="https://bhunaksha.ap.gov.in/bhunakshalpm/28/index.jsp" target="_blank" rel="noreferrer">Open AP Bhunaksha cadastral map ↗</a>
+                <a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">Open AP MeeBhoomi land records ↗</a>
+                <a href="https://bhuvan-app1.nrsc.gov.in/state/AP" target="_blank" rel="noreferrer">Open ISRO Bhuvan AP layers ↗</a>
+              </div>
+            </div>
             <form onSubmit={createAssessment}>
               <div className="form-grid">
                 <label>
@@ -353,23 +374,27 @@ export default function Home() {
                   <input value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder="e.g. 142/2A" required />
                 </label>
                 <label>
-                  Owner name *
-                  <input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Enter sample owner name" required />
+                  Owner name (optional)
+                  <input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Optional — avoid entering sensitive IDs" />
                 </label>
                 <label>
-                  Land extent *
-                  <input value={extent} onChange={(e) => setExtent(e.target.value)} placeholder="e.g. 2.5 acres" required />
+                  Land extent (optional)
+                  <input value={extent} onChange={(e) => setExtent(e.target.value)} placeholder="e.g. 2.5 acres" />
                 </label>
                 <label>
-                  Village
-                  <input value={village} onChange={(e) => setVillage(e.target.value)} required />
+                  Village *
+                  <input value={village} onChange={(e) => setVillage(e.target.value)} placeholder="Enter revenue village" required />
                 </label>
                 <label>
-                  District
+                  Mandal *
+                  <input value={mandal} onChange={(e) => setMandal(e.target.value)} placeholder="Enter mandal" required />
+                </label>
+                <label>
+                  District *
                   <input value={district} onChange={(e) => setDistrict(e.target.value)} required />
                 </label>
               </div>
-              <button className="primary-btn" type="submit">Create demo assessment</button>
+              <button className="primary-btn" type="submit">Add AP land assessment</button>
               {notice && <p className="form-notice">{notice}</p>}
             </form>
           </section>
@@ -381,15 +406,17 @@ export default function Home() {
               <p className="report-subtitle">Page 1 of 3 · Digital land profile</p>
               <div className="report-warning">DEMO REPORT — NOT AN OFFICIAL LAND RECORD OR TITLE CERTIFICATE</div>
               <h2>1. Parcel identification</h2>
+              <p><b>State:</b> {active.state}</p>
+              <p><b>District / Mandal / Village:</b> {active.district} / {active.mandal} / {active.village}</p>
               <p><b>Survey number:</b> {active.survey}</p>
               <p><b>Owner entered:</b> {active.owner}</p>
               <p><b>Extent entered:</b> {active.extent}</p>
-              <p><b>Village / District:</b> {active.village}, {active.district}</p>
+              <p><b>Village / Mandal / District:</b> {active.village}, {active.mandal}, {active.district}</p>
               <h2>2. Title and ownership verification</h2>
               <p>Verification status: <b>Not connected / Not verified</b></p>
-              <p>Official land records and cadastral maps have not been accessed. Ownership details above are manual demo entries.</p>
+              <p>Official land records have not been retrieved by this prototype. Verify the survey parcel through the Government of Andhra Pradesh Bhunaksha / MeeBhoomi portals before relying on it.</p>
               <h2>3. Parcel boundary</h2>
-              <p>Boundary status: illustrative sample geometry only. Not suitable for legal, lending or surveying purposes.</p>
+              <p>Boundary status: not yet linked to a verified cadastral polygon. Survey number and village details alone do not prove the parcel outline. Do not use this report for legal, lending or surveying decisions.</p>
               <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
             </div>
 
@@ -428,7 +455,7 @@ export default function Home() {
               <div className="report-score">{active.score} <span>/ 900</span></div>
               <p>This score is randomly generated for demonstration. It is not a validated model, credit rating, risk decision or lending recommendation.</p>
               <h2>9. Important disclaimer</h2>
-              <p>This prototype dossier contains manually entered and illustrative information. It does not establish land ownership, legal title, boundaries, debt exposure, crop status or land-use classification. Independent verification is required before any financial or legal decision.</p>
+              <p>This prototype dossier contains manually entered information and illustrative indicators. It does not establish ownership, legal title, exact boundaries, debt exposure, crop status or land-use classification. Independent verification is required before any financial or legal decision.</p>
               <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
             </div>
           </section>
