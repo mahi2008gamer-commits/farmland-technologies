@@ -3,6 +3,7 @@
 
 import { useMemo, useState } from "react";
 import SatelliteAnalysis from "./components/SatelliteAnalysis";
+import { getLandProvider } from "./lib/land-providers";
 type Assessment = {
   id: number;
   survey: string;
@@ -85,6 +86,9 @@ export default function Home() {
       ),
     [assessments, search]
   );
+
+  const selectedProvider = getLandProvider(stateName);
+  const identifierLabel = selectedProvider?.identifierLabel ?? "State-specific parcel ID (survey / khasra / khata / dag / ULPIN)";
 
   function createAssessment(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -363,22 +367,19 @@ export default function Home() {
             </div>
 
 
-            {stateName === "Andhra Pradesh" ? (
-              <div className="ap-source-links">
-                <strong>Official Andhra Pradesh land-record services</strong>
-                <p>These portals can help verify AP survey details. This prototype does not automatically query them or bypass portal security.</p>
-                <div className="ap-source-actions">
-                  <a href="https://bhunaksha.ap.gov.in/bhunakshalpm/28/index.jsp" target="_blank" rel="noreferrer">Open AP Bhunaksha cadastral map ↗</a>
-                  <a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">Open AP MeeBhoomi land records ↗</a>
-                  <a href="https://bhuvan-app1.nrsc.gov.in/state/AP" target="_blank" rel="noreferrer">Open ISRO Bhuvan AP layers ↗</a>
-                </div>
+            <div className="ap-source-links">
+              <strong>{selectedProvider ? `State integration documented: ${selectedProvider.code}` : "State land-record portal"}</strong>
+              <p>{selectedProvider?.note ?? "A state-specific official land-record portal may be available. This app has not connected an automatic API for this state."}</p>
+              <p>Provider documentation is not an active connection. No government record is fetched or verified by this form.</p>
+              <div className="ap-source-actions">
+                {stateName === "Andhra Pradesh" && <>
+                  <a href="https://bhunaksha.ap.gov.in/bhunakshalpm/28/index.jsp" target="_blank" rel="noreferrer">AP Bhunaksha cadastral map ↗</a>
+                  <a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">AP MeeBhoomi records ↗</a>
+                </>}
+                <a href="https://www.dilrmp.gov.in/dilrmpold/State-RoR-Web" target="_blank" rel="noreferrer">Government state/UT land-record directory ↗</a>
+                <a href="https://docs.rbihub.in/unified-lending-interface/next-gen/land-records" target="_blank" rel="noreferrer">RBIH Land Records Service documentation ↗</a>
               </div>
-            ) : (
-              <div className="ap-source-links">
-                <strong>State-specific land-record lookup</strong>
-                <p>Automatic government lookup is not yet connected for {stateName}. This intake stores the details you enter; it does not confirm ownership or parcel boundaries.</p>
-              </div>
-            )}
+            </div>
             <form onSubmit={createAssessment}>
               <div className="form-grid">
                 <label>
@@ -388,8 +389,8 @@ export default function Home() {
                   </select>
                 </label>
                 <label>
-                  Survey / Khasra / Khata / Dag / ULPIN *
-                  <input value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder="Enter state-specific parcel ID" required />
+                  {identifierLabel} *
+                  <input value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder={`Enter ${identifierLabel.toLowerCase()}`} required />
                 </label>
                 <label>
                   Owner name (optional)
@@ -431,7 +432,7 @@ export default function Home() {
               <p><b>Extent entered:</b> {active.extent}</p>
               <h2>2. Title and ownership verification</h2>
               <p>Verification status: <b>Not connected / Not verified</b></p>
-              <p>Official land records have not been retrieved by this prototype. Verify the survey parcel through the Government of Andhra Pradesh Bhunaksha / MeeBhoomi portals before relying on it.</p>
+              <p>Official land records have not been retrieved by this prototype. Verify the parcel through the relevant state/UT land-record portal before relying on it.</p>
               <h2>3. Parcel boundary</h2>
               <p>Boundary status: not yet linked to a verified cadastral polygon. Survey number and village details alone do not prove the parcel outline. Do not use this report for legal, lending or surveying decisions.</p>
               <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
