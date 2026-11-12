@@ -1034,3 +1034,191 @@ h2 {
     height: 300px;
   }
 }
+
+
+/* Phase 2: live satellite analysis */
+.satellite-integration {
+  margin: 0 0 20px;
+}
+.satellite-callout {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 18px;
+  padding: 13px 14px;
+  border: 1px solid #dcebe0;
+  border-radius: 8px;
+  background: #f3f8f4;
+  color: #365c43;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.satellite-callout strong {
+  font-size: 12px;
+}
+.satellite-field {
+  display: grid;
+  gap: 7px;
+  color: #5f6b63;
+  font-size: 11px;
+  font-weight: 700;
+}
+.satellite-field textarea,
+.satellite-field input {
+  width: 100%;
+  border: 1px solid #e3e9e4;
+  border-radius: 7px;
+  padding: 11px 12px;
+  background: #fbfcfb;
+  color: var(--ink);
+  font: 12px "DM Sans", sans-serif;
+  outline: none;
+}
+.satellite-field textarea {
+  resize: vertical;
+  min-height: 145px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1.55;
+}
+.satellite-field textarea:focus,
+.satellite-field input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #176b4515;
+}
+.satellite-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+.satellite-integration button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.satellite-error {
+  margin-top: 15px;
+  border: 1px solid #f0d1ce;
+  border-radius: 8px;
+  background: #fff6f5;
+  color: #9a3830;
+  padding: 12px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.satellite-results {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.satellite-result-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.satellite-live-pill {
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: #e8f4ed;
+  color: #176b45;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+.satellite-message {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.satellite-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 15px 0;
+}
+.satellite-metric {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fcfdfc;
+}
+.satellite-metric span,
+.satellite-metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.satellite-metric strong {
+  display: block;
+  margin: 8px 0 5px;
+  color: var(--green);
+  font-family: Manrope, sans-serif;
+  font-size: 23px;
+}
+.satellite-table-wrap {
+  overflow-x: auto;
+}
+.satellite-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.satellite-table th,
+.satellite-table td {
+  padding: 10px 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.satellite-table th {
+  color: #647168;
+  font-size: 10px;
+  background: #f7f9f7;
+}
+.satellite-footnote {
+  margin: 13px 0 0;
+  color: #7b867f;
+  font-size: 10px;
+  line-height: 1.55;
+}
+@media (max-width: 720px) {
+  .satellite-dates,
+  .satellite-metric-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Andhra Pradesh survey lookup pilot */
+.ap-source-links {
+  margin: 0 0 18px;
+  padding: 15px;
+  border: 1px solid #dcebe0;
+  border-radius: 9px;
+  background: #f7faf7;
+  color: #365c43;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.ap-source-links > strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.ap-source-links p {
+  margin: 0 0 10px;
+  color: #6c7b70;
+}
+.ap-source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.ap-source-actions a {
+  color: #176b45;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

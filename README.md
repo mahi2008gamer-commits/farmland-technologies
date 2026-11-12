@@ -1,2 +1,55 @@
 # farmland-technologies
-AI-powered agricultural land assessment and satellite analytics platform. Visibility
+AI-powered agricultural land assessment and satellite analytics platform.
+
+## Phase 2 — Live Sentinel-2 parcel analysis (no account required)
+
+The dashboard uses the public **Element 84 Earth Search STAC API** to discover Sentinel-2 Level-2A scenes and reads the public AWS-hosted Cloud-Optimized GeoTIFF (COG) assets. The Next.js server route calculates parcel-level mean NDVI and NDWI directly from red, green and near-infrared pixels at 10 m resolution. No Copernicus account, OAuth client, API key, or environment secret is required.
+
+### Data source and operation
+
+- Public STAC catalog: https://earth-search.aws.element84.com/v1/
+- Sentinel-2 L2A collection: `sentinel-2-l2a`
+- Public COG data: AWS Open Data Sentinel-2 bucket; assets are accessed using HTTP range requests.
+- Scene search is filtered to a maximum 35% scene-level cloud cover and the requested date range.
+- Up to eight recent matching scenes are processed per request.
+- NDVI = (NIR - Red) / (NIR + Red); NDWI = (Green - NIR) / (Green + NIR).
+- The calculation includes pixel centres inside the supplied parcel polygon. Missing/zero reflectance pixels are excluded.
+- Results depend on available acquisitions, cloud cover, the public catalog and public data-service availability. Public services do not provide a guaranteed production SLA.
+
+### Use
+
+1. Paste a verified GeoJSON Polygon boundary (longitude, latitude order).
+2. Select a date range (1–366 days).
+3. Run **Analyze parcel with Sentinel-2**.
+
+No environment setup is needed for this data provider. Do not paste API keys or secrets into the app. A survey number alone is not enough to identify a parcel boundary; use a verified GIS/survey polygon.
+
+### Safeguards and interpretation
+
+- The API validates polygon coordinates, closure, parcel area and date range.
+- The route only reads band assets from the expected public Sentinel COG host.
+- The processing window is capped to limit server load.
+- Cloud filtering is scene-level; this version does not yet apply a per-pixel cloud/shadow mask, so residual clouds or haze can affect results.
+- NDVI/NDWI are environmental indicators, not title verification, crop certification, irrigation certification, loan records or credit decisions.
+- Existing dashboard sample values remain explicitly illustrative.
+
+### Official data references
+
+- AWS Open Data Sentinel-2: https://registry.opendata.aws/sentinel-2/
+- Earth Search API: https://earth-search.aws.element84.com/v1/
+- Earth Search project documentation: https://github.com/Element84/earth-search
+
+## Phase 3 — Andhra Pradesh survey-number intake pilot
+
+The dashboard now captures Andhra Pradesh parcel identifiers: survey number, village, mandal and district. Optional owner and extent fields are intentionally not required for satellite discovery. The assessment dossier prints the entered administrative details and clearly labels cadastral boundaries as unverified until a parcel polygon is confirmed.
+
+### Official AP reference portals
+
+- AP Bhunaksha (Government of Andhra Pradesh, cadastral mapping): https://bhunaksha.ap.gov.in/bhunakshalpm/28/index.jsp
+- AP MeeBhoomi (land-record services): https://meebhoomi.ap.gov.in/
+- ISRO Bhuvan Andhra Pradesh viewer: https://bhuvan-app1.nrsc.gov.in/state/AP
+- Bhuvan's published information lists cadastral boundary coverage for Andhra Pradesh, but describes these layers as indicative/planning data rather than legal survey measurements: https://bhuvanlite.nrsc.gov.in/kyrdemo/
+
+**Important integration boundary:** the public Bhunaksha portal is currently linked as an official verification step; this branch does not scrape its pages, bypass CAPTCHA/login controls, or claim that a survey number has been automatically resolved to a polygon. A verified GeoJSON parcel boundary is still required for exact parcel-level Sentinel-2 NDVI/NDWI calculations. If a parcel polygon cannot be obtained from an authorized source, the report must say boundary not verified rather than inventing one.
+
+This AP pilot does not yet provide an automatic Bhunaksha API integration or embed a rendered true-colour satellite image into the PDF. Those are separate integration steps that require a documented, authorized spatial-data endpoint and an image-rendering pipeline.
