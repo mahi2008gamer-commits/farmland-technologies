@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import type { Feature, Polygon } from "geojson";
+import CoordinateBoundaryPicker from "./CoordinateBoundaryPicker";
 
 type Observation = {
   from: string | null;
@@ -22,25 +24,21 @@ type SatelliteResult = {
   message: string;
 };
 
-const geoJsonHelp = `{
-  "type": "Polygon",
-  "coordinates": [[
-    [longitude, latitude],
-    [longitude, latitude],
-    [longitude, latitude],
-    [longitude, latitude],
-    [longitude, latitude]
-  ]]
-}`;
-
 export default function SatelliteAnalysis() {
   const today = new Date().toISOString().slice(0, 10);
-  const [geometryText, setGeometryText] = useState("");
-  const [from, setFrom] = useState("2026-01-01");
+  const yearAgo = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
+  const [geometry, setGeometry] = useState<Feature<Polygon> | null>(null);
+  const [from, setFrom] = useState(yearAgo);
   const [to, setTo] = useState(today);
   const [result, setResult] = useState<SatelliteResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const onBoundaryChange = useCallback((next: Feature<Polygon> | null) => {
+    setGeometry(next);
+    setResult(null);
+    setError("");
+  }, []);
 
   const latest = useMemo(() => {
     if (!result?.observations?.length) return null;
@@ -53,12 +51,8 @@ export default function SatelliteAnalysis() {
     event.preventDefault();
     setError("");
     setResult(null);
-
-    let geometry: unknown;
-    try {
-      geometry = JSON.parse(geometryText);
-    } catch {
-      setError("The parcel boundary is not valid JSON. Paste a GeoJSON Polygon.");
+    if (!geometry) {
+      setError("Draw a land outline on the map using at least 3 points first.");
       return;
     }
 
@@ -67,7 +61,7 @@ export default function SatelliteAnalysis() {
       const response = await fetch("/api/satellite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ geometry, from, to })
+        body: JSON.stringify({ geometry: geometry.geometry, from, to })
       });
       const data = await response.json();
       if (!response.ok) {
@@ -89,26 +83,16 @@ export default function SatelliteAnalysis() {
           <h2>Satellite analysis</h2>
           <p>Sentinel-2 L2A · NDVI vegetation and NDWI water indicators</p>
         </div>
-        <span className="status-pill">PHASE 2</span>
+        <span className="status-pill">LIVE PUBLIC DATA</span>
       </div>
 
       <div className="satellite-callout">
-        <strong>Live data uses public Sentinel-2 L2A imagery — no account, API key or secret required.</strong>
-        <span>The app searches the public AWS Earth Search catalog and calculates NDVI/NDWI from 10 m satellite pixels within your verified GeoJSON parcel boundary. This tool does not infer a boundary from a survey number.</span>
+        <strong>Use survey boundary data if an authorized source provides it, or draw an outline using map coordinates.</strong>
+        <span>The map fallback lets you mark the land yourself. It is not a verified cadastral boundary, and satellite results apply only to the outline you draw. Sentinel-2 scenes can be searched across the last 365 days; available dates depend on satellite acquisitions and cloud cover.</span>
       </div>
 
       <form onSubmit={runAnalysis}>
-        <label className="satellite-field">
-          Parcel boundary (GeoJSON Polygon)
-          <textarea
-            value={geometryText}
-            onChange={(event) => setGeometryText(event.target.value)}
-            placeholder={geoJsonHelp}
-            rows={7}
-            required
-            spellCheck={false}
-          />
-        </label>
+        <CoordinateBoundaryPicker onChange={onBoundaryChange} />
         <div className="satellite-dates">
           <label className="satellite-field">
             Start date
@@ -119,11 +103,12 @@ export default function SatelliteAnalysis() {
             <input type="date" value={to} min={from} max={today} onChange={(event) => setTo(event.target.value)} required />
           </label>
         </div>
-        <button className="primary-btn" type="submit" disabled={loading || !geometryText.trim()}>
-          {loading ? "Processing satellite data…" : "Analyze parcel with Sentinel-2"}
+        <button className="primary-btn" type="submit" disabled={loading || !geometry}>
+          {loading ? "Processing satellite data…" : "Analyze selected area with Sentinel-2"}
         </button>
       </form>
 
+      {geometry && <p className="satellite-message">Outline captured: {geometry.geometry.coordinates[0].length - 1} points. Boundary verification: not verified.</p>}
       {error && <div className="satellite-error" role="alert">{error}</div>}
 
       {result && (
@@ -146,7 +131,7 @@ export default function SatelliteAnalysis() {
                 <small>Water index · unitless</small>
               </div>
               <div className="satellite-metric">
-                <span>Parcel pixels</span>
+                <span>Area pixels</span>
                 <strong>{result.geometryPixelCount ?? "N/A"}</strong>
                 <small>10 m sampling resolution</small>
               </div>
