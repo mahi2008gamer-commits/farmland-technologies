@@ -56,13 +56,6 @@ const initialAssessments: Assessment[] = [
   }
 ];
 
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0
-  }).format(amount);
-
 export default function Home() {
   const [assessments, setAssessments] =
     useState<Assessment[]>(initialAssessments);
@@ -303,7 +296,7 @@ export default function Home() {
               </div>
 
               <button className="primary-btn full-btn" onClick={downloadDossier}>
-                ↓ Generate 3-page dossier (Print / PDF)
+                ↓ Generate 2-page dossier (Print / PDF)
               </button>
             </div>
           </section>
@@ -331,32 +324,6 @@ export default function Home() {
           </section>
 
           <SatelliteAnalysis />
-
-          <section className="panel" id="financial-exposure">
-            <div className="panel-heading">
-              <div>
-                <h2>Financial exposure</h2>
-                <p>Example loan and encumbrance entries.</p>
-              </div>
-              <span className="status-pill">DEMO</span>
-            </div>
-            <div className="loan-row">
-              <div><strong>Sample crop loan</strong><span>Illustrative bank record</span></div>
-              <strong>{money(85000)}</strong>
-            </div>
-            <div className="loan-row">
-              <div><strong>Sample agricultural loan</strong><span>Illustrative bank record</span></div>
-              <strong>{money(40000)}</strong>
-            </div>
-            <div className="loan-total">
-              <span>Total sample exposure</span>
-              <strong>{money(125000)}</strong>
-            </div>
-            <div className="data-note">
-              No bank or cross-bank database is connected. These are not verified debts or liens.
-            </div>
-          </section>
-
           <section className="panel create-panel" id="new-assessment">
             <div className="panel-heading">
               <div>
@@ -422,7 +389,7 @@ export default function Home() {
             <div className="report-page">
               <div className="report-brand">FARMLAND TECHNOLOGIES</div>
               <h1>AGRICULTURAL LAND UNDERWRITING DOSSIER</h1>
-              <p className="report-subtitle">Page 1 of 3 · Digital land profile</p>
+              <p className="report-subtitle">Page 1 of 2 · Digital land profile</p>
               <div className="report-warning">DEMO REPORT — NOT AN OFFICIAL LAND RECORD OR TITLE CERTIFICATE</div>
               <h2>1. Parcel identification</h2>
               <p><b>State:</b> {active.state}</p>
@@ -437,33 +404,10 @@ export default function Home() {
               <p>Boundary status: not yet linked to a verified cadastral polygon. Survey number and village details alone do not prove the parcel outline. Do not use this report for legal, lending or surveying decisions.</p>
               <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
             </div>
-
-            <div className="report-page">
-              <div className="report-brand">FARMLAND TECHNOLOGIES</div>
-              <h1>FINANCIAL EXPOSURE PROFILE</h1>
-              <p className="report-subtitle">Page 2 of 3 · Illustrative financial entries</p>
-              <div className="report-warning">DEMO REPORT — NO BANK DATA CONNECTION</div>
-              <h2>4. Sample loan records</h2>
-              <table>
-                <tbody>
-                  <tr><th>Record</th><th>Illustrative amount</th></tr>
-                  <tr><td>Sample crop loan</td><td>{money(85000)}</td></tr>
-                  <tr><td>Sample agricultural loan</td><td>{money(40000)}</td></tr>
-                  <tr><th>Total sample exposure</th><th>{money(125000)}</th></tr>
-                </tbody>
-              </table>
-              <h2>5. Encumbrance review</h2>
-              <p>Status: <b>Not verified</b></p>
-              <p>No institutional loan, lien, mortgage or cross-bank database has been queried. The sample entries above must not be interpreted as actual liabilities.</p>
-              <h2>6. Data limitations</h2>
-              <p>Bank records require authorized institutional access or verified documents supplied through an approved workflow.</p>
-              <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-
             <div className="report-page">
               <div className="report-brand">FARMLAND TECHNOLOGIES</div>
               <h1>SATELLITE INDICATORS & EXPERIMENTAL SCORE</h1>
-              <p className="report-subtitle">Page 3 of 3 · Illustrative analysis</p>
+              <p className="report-subtitle">Page 2 of 2 · Illustrative analysis</p>
               <div className="report-warning">DEMO REPORT — NO SATELLITE PROCESSING PERFORMED</div>
               <h2>7. Sample earth observation indicators</h2>
               <p><b>NDVI:</b> 0.72 — illustrative value, not a measured observation.</p>
