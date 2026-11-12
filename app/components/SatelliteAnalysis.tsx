@@ -8,6 +8,8 @@ type Observation = {
   ndviMean: number | null;
   ndwiMean: number | null;
   validPixels: number | null;
+  sceneId?: string;
+  cloudCover?: number | null;
 };
 
 type SatelliteResult = {
@@ -91,8 +93,8 @@ export default function SatelliteAnalysis() {
       </div>
 
       <div className="satellite-callout">
-        <strong>Live data uses the free Copernicus Data Space tier and a real parcel boundary.</strong>
-        <span>Create a free Copernicus account, add its OAuth client credentials to Vercel, then paste a GeoJSON Polygon from a verified survey or GIS source. This tool does not infer a boundary from a survey number.</span>
+        <strong>Live data uses public Sentinel-2 L2A imagery — no account, API key or secret required.</strong>
+        <span>The app searches the public AWS Earth Search catalog and calculates NDVI/NDWI from 10 m satellite pixels within your verified GeoJSON parcel boundary. This tool does not infer a boundary from a survey number.</span>
       </div>
 
       <form onSubmit={runAnalysis}>
@@ -155,7 +157,7 @@ export default function SatelliteAnalysis() {
           {result.observations.length > 0 && (
             <div className="satellite-table-wrap">
               <table className="satellite-table">
-                <thead><tr><th>Observation window</th><th>NDVI mean</th><th>NDWI mean</th><th>Valid pixels</th></tr></thead>
+                <thead><tr><th>Observation window</th><th>NDVI mean</th><th>NDWI mean</th><th>Valid pixels</th><th>Cloud cover</th></tr></thead>
                 <tbody>
                   {result.observations.map((item, index) => (
                     <tr key={item.from ?? index}>
@@ -163,13 +165,14 @@ export default function SatelliteAnalysis() {
                       <td>{item.ndviMean === null ? "—" : item.ndviMean.toFixed(3)}</td>
                       <td>{item.ndwiMean === null ? "—" : item.ndwiMean.toFixed(3)}</td>
                       <td>{item.validPixels ?? "—"}</td>
+                      <td>{item.cloudCover == null ? "—" : `${item.cloudCover.toFixed(1)}%`}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <p className="satellite-footnote">Cloud cover is limited to 35%. Index values describe satellite reflectance, not crop health certification, land ownership, irrigation status or lending suitability.</p>
+          <p className="satellite-footnote">Scene-level cloud cover is limited to 35%; residual clouds or haze may still affect pixels because this first version does not apply a per-pixel cloud mask. Index values are environmental indicators, not crop health certification, land ownership, irrigation status or lending suitability.</p>
         </div>
       )}
     </section>
