@@ -38,3 +38,18 @@ No environment setup is needed for this data provider. Do not paste API keys or 
 - AWS Open Data Sentinel-2: https://registry.opendata.aws/sentinel-2/
 - Earth Search API: https://earth-search.aws.element84.com/v1/
 - Earth Search project documentation: https://github.com/Element84/earth-search
+
+## Phase 3 — Andhra Pradesh survey-number intake pilot
+
+The dashboard now captures Andhra Pradesh parcel identifiers: survey number, village, mandal and district. Optional owner and extent fields are intentionally not required for satellite discovery. The assessment dossier prints the entered administrative details and clearly labels cadastral boundaries as unverified until a parcel polygon is confirmed.
+
+### Official AP reference portals
+
+- AP Bhunaksha (Government of Andhra Pradesh, cadastral mapping): https://bhunaksha.ap.gov.in/bhunakshalpm/28/index.jsp
+- AP MeeBhoomi (land-record services): https://meebhoomi.ap.gov.in/
+- ISRO Bhuvan Andhra Pradesh viewer: https://bhuvan-app1.nrsc.gov.in/state/AP
+- Bhuvan's published information lists cadastral boundary coverage for Andhra Pradesh, but describes these layers as indicative/planning data rather than legal survey measurements: https://bhuvanlite.nrsc.gov.in/kyrdemo/
+
+**Important integration boundary:** the public Bhunaksha portal is currently linked as an official verification step; this branch does not scrape its pages, bypass CAPTCHA/login controls, or claim that a survey number has been automatically resolved to a polygon. A verified GeoJSON parcel boundary is still required for exact parcel-level Sentinel-2 NDVI/NDWI calculations. If a parcel polygon cannot be obtained from an authorized source, the report must say boundary not verified rather than inventing one.
+
+This AP pilot does not yet provide an automatic Bhunaksha API integration or embed a rendered true-colour satellite image into the PDF. Those are separate integration steps that require a documented, authorized spatial-data endpoint and an image-rendering pipeline.
