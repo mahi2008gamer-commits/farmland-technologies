@@ -223,7 +223,7 @@ export async function POST(request: Request) {
       provider: "AWS Earth Search · Element 84 (public Sentinel-2 COGs)",
       collection: "Sentinel-2 L2A",
       cloudCoverageLimit: 35,
-      geometryPixelCount: observations.reduce((sum, item) => sum + item.validPixels, 0),
+      geometryPixelCount: observations[0]?.validPixels ?? null,
       observations,
       message: observations.length
         ? "NDVI and NDWI were calculated from real Sentinel-2 L2A pixels inside the supplied parcel boundary."
