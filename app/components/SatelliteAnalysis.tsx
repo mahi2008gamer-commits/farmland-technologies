@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { Feature, Polygon } from "geojson";
-import CoordinateBoundaryPicker from "./CoordinateBoundaryPicker";
+import CoordinateBoundaryPicker, { type PolygonGeometry } from "./CoordinateBoundaryPicker";
 
 type Observation = {
   from: string | null;
@@ -27,14 +26,14 @@ type SatelliteResult = {
 export default function SatelliteAnalysis() {
   const today = new Date().toISOString().slice(0, 10);
   const yearAgo = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
-  const [geometry, setGeometry] = useState<Feature<Polygon> | null>(null);
+  const [geometry, setGeometry] = useState<PolygonGeometry | null>(null);
   const [from, setFrom] = useState(yearAgo);
   const [to, setTo] = useState(today);
   const [result, setResult] = useState<SatelliteResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const onBoundaryChange = useCallback((next: Feature<Polygon> | null) => {
+  const onBoundaryChange = useCallback((next: PolygonGeometry | null) => {
     setGeometry(next);
     setResult(null);
     setError("");
@@ -61,7 +60,7 @@ export default function SatelliteAnalysis() {
       const response = await fetch("/api/satellite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ geometry: geometry.geometry, from, to })
+        body: JSON.stringify({ geometry, from, to })
       });
       const data = await response.json();
       if (!response.ok) {
@@ -108,7 +107,7 @@ export default function SatelliteAnalysis() {
         </button>
       </form>
 
-      {geometry && <p className="satellite-message">Outline captured: {geometry.geometry.coordinates[0].length - 1} points. Boundary verification: not verified.</p>}
+      {geometry && <p className="satellite-message">Outline captured: {geometry.coordinates[0].length - 1} points. Boundary verification: not verified.</p>}
       {error && <div className="satellite-error" role="alert">{error}</div>}
 
       {result && (
