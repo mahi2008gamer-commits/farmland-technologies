@@ -68,12 +68,12 @@ function meanFromOutput(output: any): number | null {
 }
 
 export async function POST(request: Request) {
-  const clientId = process.env.SENTINEL_HUB_CLIENT_ID;
-  const clientSecret = process.env.SENTINEL_HUB_CLIENT_SECRET;
+  const clientId = process.env.CDSE_CLIENT_ID;
+  const clientSecret = process.env.CDSE_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
     return NextResponse.json({
       mode: "not_configured",
-      message: "Satellite provider credentials are not configured. Add the Sentinel Hub client ID and secret to the deployment environment."
+      message: "Satellite provider credentials are not configured. Add the Copernicus Data Space OAuth client ID and secret to the deployment environment."
     }, { status: 503 });
   }
 
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
 
   try {
     const tokenResponse = await fetch(
-      "https://services.sentinel-hub.com/auth/realms/main/protocol/openid-connect/token",
+      "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -128,7 +128,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Satellite provider did not return an access token." }, { status: 502 });
     }
 
-    const statisticsResponse = await fetch("https://services.sentinel-hub.com/api/v1/statistics", {
+    const statisticsResponse = await fetch("https://sh.dataspace.copernicus.eu/statistics/v1", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
@@ -192,7 +192,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       mode: "live",
-      provider: "Sentinel Hub",
+      provider: "Copernicus Data Space",
       collection: "Sentinel-2 L2A",
       cloudCoverageLimit: 35,
       geometryPixelCount: result.geometryPixelCount ?? null,
