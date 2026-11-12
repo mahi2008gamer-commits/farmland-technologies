@@ -310,7 +310,8 @@ h2 {
 }
 
 .search-input,
-.form-grid input {
+.form-grid input,
+.form-grid select {
   width: 100%;
   padding: 12px;
   border: 1px solid #e3e9e4;
@@ -322,7 +323,8 @@ h2 {
 }
 
 .search-input:focus,
-.form-grid input:focus {
+.form-grid input:focus,
+.form-grid select:focus {
   border-color: var(--green);
   box-shadow: 0 0 0 3px #176b4515;
 }
