@@ -1,468 +1,149 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
-import LandMap from "./components/LandMap";
-type Assessment = {
-  id: number;
-  survey: string;
-  village: string;
-  district: string;
-  owner: string;
-  extent: string;
-  score: number;
-  status: string;
-};
+import { useEffect, useState } from "react";
 
-const initialAssessments: Assessment[] = [
-  {
-    id: 1,
-    survey: "142/2A",
-    village: "Demo Village",
-    district: "Guntur",
-    owner: "Ravi Kumar",
-    extent: "2.50 acres",
-    score: 782,
-    status: "Demo data"
-  },
-  {
-    id: 2,
-    survey: "88/1B",
-    village: "Demo Village",
-    district: "Guntur",
-    owner: "Lakshmi Devi",
-    extent: "1.75 acres",
-    score: 694,
-    status: "Demo data"
-  },
-  {
-    id: 3,
-    survey: "210/3",
-    village: "Demo Village",
-    district: "Guntur",
-    owner: "Suresh Reddy",
-    extent: "3.20 acres",
-    score: 825,
-    status: "Demo data"
-  }
+const features = [
+  { number: "01", title: "Land intelligence", copy: "Bring parcel context, terrain signals and field information into one clear view.", tag: "PARCEL CONTEXT", icon: "⌁" },
+  { number: "02", title: "Satellite insights", copy: "Turn earth-observation indicators into a more useful picture of changing farmland.", tag: "EARTH OBSERVATION", icon: "◉" },
+  { number: "03", title: "Decision-ready reports", copy: "Make complex land information easier to understand, review and share.", tag: "CLEAR REPORTING", icon: "▤" }
 ];
 
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0
-  }).format(amount);
+const steps = [
+  { n: "01", title: "Map the parcel", copy: "Start with a land parcel and its available location and boundary information." },
+  { n: "02", title: "Read the signals", copy: "Bring together relevant land, vegetation and water indicators as data becomes available." },
+  { n: "03", title: "Understand the picture", copy: "Review a structured summary that helps people ask better questions and plan next steps." }
+];
 
 export default function Home() {
-  const [assessments, setAssessments] =
-    useState<Assessment[]>(initialAssessments);
-  const [active, setActive] = useState<Assessment>(initialAssessments[0]);
-  const [search, setSearch] = useState("");
-  const [survey, setSurvey] = useState("");
-  const [village, setVillage] = useState("Demo Village");
-  const [district, setDistrict] = useState("Guntur");
-  const [owner, setOwner] = useState("");
-  const [extent, setExtent] = useState("");
-  const [notice, setNotice] = useState("");
+  const [flight, setFlight] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const filtered = useMemo(
-    () =>
-      assessments.filter((item) =>
-        `${item.survey} ${item.owner} ${item.village}`
-          .toLowerCase()
-          .includes(search.toLowerCase())
-      ),
-    [assessments, search]
-  );
-
-  function createAssessment(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    if (!survey.trim() || !owner.trim() || !extent.trim()) {
-      setNotice("Please fill in all required fields.");
-      return;
-    }
-
-    const next: Assessment = {
-      id: Date.now(),
-      survey: survey.trim(),
-      village: village.trim(),
-      district: district.trim(),
-      owner: owner.trim(),
-      extent: extent.trim(),
-      score: 650 + Math.floor(Math.random() * 220),
-      status: "Manual demo entry"
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const elapsed = Math.min((now - start) / 14500, 1);
+      setFlight(elapsed);
+      if (elapsed < 1) frame = requestAnimationFrame(tick);
     };
-
-    setAssessments((old) => [next, ...old]);
-    setActive(next);
-    setSurvey("");
-    setOwner("");
-    setExtent("");
-    setNotice("Demo assessment created successfully.");
-    document.getElementById("overview")?.scrollIntoView({
-      behavior: "smooth"
-    });
-  }
-
-  function downloadDossier() {
-    window.print();
-  }
-
-  const scoreLabel =
-    active.score >= 750
-      ? "Higher demo score"
-      : active.score >= 600
-      ? "Moderate demo score"
-      : "Lower demo score";
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
-    <main>
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">F</div>
-          <div>
-            <strong>FARMLAND</strong>
-            <span>TECHNOLOGIES</span>
+    <main className="site-shell" style={{ "--flight": flight } as React.CSSProperties}>
+      <nav className="nav-wrap">
+        <a className="brand-lockup" href="#top" aria-label="Farmland Technologies home">
+          <span className="brand-symbol"><span /></span>
+          <span className="brand-name">farmland<span>technologies</span></span>
+        </a>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
+        <div className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
+          <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
+          <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
+          <a href="#insights" onClick={() => setMenuOpen(false)}>Insights</a>
+          <a className="nav-cta" href="#contact" onClick={() => setMenuOpen(false)}>Explore the platform <span>↗</span></a>
+        </div>
+      </nav>
+
+      <section className="hero section-pad" id="top">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="eyebrow-dot" /> AGRICULTURE, SEEN DIFFERENTLY</div>
+          <h1>Better land<br/>decisions start<br/>with <em>better insight.</em></h1>
+          <p className="hero-lede">A clearer view of agricultural land. Farmland Technologies brings land context, satellite signals and structured reporting together to support more informed decisions.</p>
+          <div className="hero-actions">
+            <a className="button button-dark" href="#platform">Discover the platform <span>↗</span></a>
+            <a className="text-link" href="#how-it-works">See how it works <span>↓</span></a>
           </div>
+          <div className="hero-proof"><div className="proof-avatars"><i>F</i><i>+</i><i>◎</i></div><span>Land intelligence for a changing world</span></div>
         </div>
 
-        <div className="nav-label">WORKSPACE</div>
-        <a className="nav-item selected" href="#overview">▦ Dashboard</a>
-        <a className="nav-item" href="#assessments">▤ Assessments</a>
-        <a className="nav-item" href="#new-assessment">＋ New assessment</a>
-        <a className="nav-item" href="#satellite">◎ Satellite insights</a>
-        <a className="nav-item" href="#report">▧ Reports</a>
-
-        <div className="sidebar-bottom">
-          <div className="demo-tag">DEMO ENVIRONMENT</div>
-          <p>Land intelligence for smarter agricultural finance.</p>
-          <span>Version 1.0 · Prototype</span>
-        </div>
-      </aside>
-
-      <section className="main">
-        <header className="topbar">
-          <div>
-            <div className="eyebrow">FARMLAND INTELLIGENCE PLATFORM</div>
-            <h1>Land Assessment Dashboard</h1>
-          </div>
-          <div className="top-right">
-            <span className="live-dot"></span>
-            Prototype mode
-          </div>
-        </header>
-
-        <div className="content">
-          <div className="notice">
-            <strong>DEMO DATA:</strong> This prototype uses illustrative
-            records. No government land records, bank databases or live
-            satellite services are connected.
-          </div>
-
-          <section id="overview">
-            <div className="section-heading">
-              <div>
-                <h2>Overview</h2>
-                <p>Your agricultural land intelligence at a glance.</p>
-              </div>
-              <a className="primary-btn" href="#new-assessment">
-                + New assessment
-              </a>
-            </div>
-
-            <div className="stats-grid">
-              <div className="stat-card">
-                <span>Total assessments</span>
-                <strong>{assessments.length}</strong>
-                <small>Illustrative records</small>
-              </div>
-              <div className="stat-card">
-                <span>Average farmland score</span>
-                <strong>
-                  {Math.round(
-                    assessments.reduce((a, b) => a + b.score, 0) /
-                      assessments.length
-                  )}
-                </strong>
-                <small>Experimental score / 900</small>
-              </div>
-              <div className="stat-card">
-                <span>Total land assessed</span>
-                <strong>
-                  {assessments
-                    .reduce(
-                      (sum, item) =>
-                        sum + (parseFloat(item.extent) || 0),
-                      0
-                    )
-                    .toFixed(2)}
-                </strong>
-                <small>Acres · based on demo entries</small>
-              </div>
-              <div className="stat-card">
-                <span>Data connections</span>
-                <strong>0</strong>
-                <small>Live integrations pending</small>
-              </div>
-            </div>
-          </section>
-
-          <section className="two-column" id="assessments">
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Land assessments</h2>
-                  <p>Search and select a sample land parcel.</p>
-                </div>
-              </div>
-              <input
-                className="search-input"
-                placeholder="Search survey number or owner..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-
-              <div className="assessment-list">
-                {filtered.map((item) => (
-                  <button
-                    key={item.id}
-                    className={`assessment-row ${
-                      active.id === item.id ? "active-row" : ""
-                    }`}
-                    onClick={() => setActive(item)}
-                  >
-                    <div className="parcel-icon">⌂</div>
-                    <div className="parcel-info">
-                      <strong>Survey No. {item.survey}</strong>
-                      <span>{item.owner} · {item.extent}</span>
-                    </div>
-                    <div className="row-score">{item.score}</div>
-                  </button>
-                ))}
-                {filtered.length === 0 && (
-                  <p className="empty">No matching assessments found.</p>
-                )}
-              </div>
-            </div>
-
-            <div className="panel selected-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Selected parcel</h2>
-                  <p>Illustrative parcel information</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-
-              <div className="parcel-title">
-                <div>
-                  <span className="muted">SURVEY NUMBER</span>
-                  <h2>{active.survey}</h2>
-                </div>
-                <div className="score-circle">
-                  <strong>{active.score}</strong>
-                  <span>/ 900</span>
-                </div>
-              </div>
-
-              <div className="details-grid">
-                <div><span>Owner</span><strong>{active.owner}</strong></div>
-                <div><span>Extent</span><strong>{active.extent}</strong></div>
-                <div><span>Village</span><strong>{active.village}</strong></div>
-                <div><span>District</span><strong>{active.district}</strong></div>
-              </div>
-
-              <div className="score-description">
-                <strong>{scoreLabel}</strong>
-                <p>
-                  Experimental prototype indicator only. Not a credit
-                  rating, title certification or lending recommendation.
-                </p>
-              </div>
-
-              <button className="primary-btn full-btn" onClick={downloadDossier}>
-                ↓ Generate 3-page dossier (Print / PDF)
-              </button>
-            </div>
-          </section>
-
-          <section className="panel map-panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Parcel boundary preview</h2>
-                <p>Illustrative boundary — not a cadastral survey map.</p>
-              </div>
-              <span className="status-pill">SAMPLE GEOMETRY</span>
-            </div>
-
-            <div className="map">
-              <div className="map-label">DEMO LAND PARCEL</div>
-              <svg viewBox="0 0 800 300" role="img" aria-label="Illustrative land parcel boundary">
-                <path d="M0 80 L800 35 M0 220 L800 250 M130 0 L170 300 M600 0 L560 300" className="map-road"/>
-                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-shape"/>
-                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-outline"/>
-                <text x="365" y="145" className="map-text">SURVEY {active.survey}</text>
-                <text x="365" y="165" className="map-subtext">Illustrative boundary</text>
+        <div className="hero-scene" data-layer="hero-visual">
+          <div className="scene-glow" />
+          <div className="scene-image" />
+          <div className="scene-grid" />
+          <div className="map-card float-card" data-layer="parcel-card">
+            <div className="map-card-top"><span>PARCEL OVERVIEW</span><span className="live-label"><i /> SAMPLE</span></div>
+            <div className="parcel-map">
+              <svg viewBox="0 0 440 270" role="img" aria-label="Illustrative agricultural parcel map">
+                <defs><pattern id="fieldGrid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#d5e2d1" strokeWidth="1"/></pattern></defs>
+                <rect width="440" height="270" fill="#e8eee1"/><rect width="440" height="270" fill="url(#fieldGrid)"/>
+                <path d="M-10 200 C90 165 125 245 220 200 S350 175 460 125" stroke="#fff" strokeWidth="15" fill="none"/>
+                <path d="M54 42 L174 25 L215 105 L182 218 L64 204 L28 116Z" fill="#b5d39a" stroke="#fff" strokeWidth="5"/>
+                <path d="M218 34 L360 48 L415 142 L332 230 L195 204 L215 105Z" fill="#92bd79" stroke="#fff" strokeWidth="5"/>
+                <path d="M54 42 L174 25 L215 105 L182 218 L64 204 L28 116Z" fill="none" stroke="#315f3e" strokeWidth="2" strokeDasharray="6 5"/>
+                <path d="M218 34 L360 48 L415 142 L332 230 L195 204 L215 105Z" fill="none" stroke="#315f3e" strokeWidth="2" strokeDasharray="6 5"/>
+                <circle cx="220" cy="132" r="8" fill="#f9fbf7" stroke="#315f3e" strokeWidth="3"/>
+                <text x="220" y="157" textAnchor="middle" fill="#294a31" fontSize="11" fontWeight="700">SAMPLE PARCEL</text>
               </svg>
-              <div className="map-legend"><span></span> Sample parcel boundary</div>
+              <span className="map-coordinate">16°18' N&nbsp; · &nbsp;80°26' E</span>
             </div>
-          </section>
+            <div className="map-card-bottom"><div><small>LAND COVER</small><strong>Mixed cropland</strong></div><div><small>DATA STATUS</small><strong><b className="status-dot" /> Illustrative</strong></div></div>
+          </div>
+          <div className="insight-chip chip-top" data-layer="hero-chip"><span className="chip-icon">◌</span><div><small>EARTH OBSERVATION</small><strong>Vegetation signals</strong></div><span className="chip-arrow">↗</span></div>
+          <div className="insight-chip chip-bottom" data-layer="hero-chip"><span className="chip-icon">⌖</span><div><small>LAND CONTEXT</small><strong>Parcel-level view</strong></div><span className="chip-arrow">↗</span></div>
+          <div className="hero-stamp" data-layer="hero-stamp"><span>F</span><small>INSIGHT<br/>INTO ACTION</small></div>
+        </div>
+        <div className="hero-bottomline"><span>01 / LAND INTELLIGENCE</span><span>BUILT FOR THE PEOPLE WHO WORK WITH LAND</span><span>SCROLL TO EXPLORE ↓</span></div>
+      </section>
 
-          <section className="two-column" id="satellite">
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Satellite indicators</h2>
-                  <p>Illustrative vegetation and water indicators.</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-              <div className="indicator">
-                <div><span>NDVI</span><strong>0.72</strong></div>
-                <div className="meter"><span style={{ width: "72%" }} /></div>
-                <small>Illustrative vegetation index value</small>
-              </div>
-              <div className="indicator">
-                <div><span>NDWI</span><strong>0.31</strong></div>
-                <div className="meter water"><span style={{ width: "31%" }} /></div>
-                <small>Illustrative water index value</small>
-              </div>
-              <div className="data-note">
-                No satellite imagery has been processed for this parcel.
-                Values above are sample values, not observations.
-              </div>
-            </div>
-
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Financial exposure</h2>
-                  <p>Example loan and encumbrance entries.</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-              <div className="loan-row">
-                <div><strong>Sample crop loan</strong><span>Illustrative bank record</span></div>
-                <strong>{money(85000)}</strong>
-              </div>
-              <div className="loan-row">
-                <div><strong>Sample agricultural loan</strong><span>Illustrative bank record</span></div>
-                <strong>{money(40000)}</strong>
-              </div>
-              <div className="loan-total">
-                <span>Total sample exposure</span>
-                <strong>{money(125000)}</strong>
-              </div>
-              <div className="data-note">
-                No bank or cross-bank database is connected. These are
-                not verified debts or liens.
-              </div>
-            </div>
-          </section>
-
-          <section className="panel create-panel" id="new-assessment">
-            <div className="panel-heading">
-              <div>
-                <h2>Create a land assessment</h2>
-                <p>Enter a sample parcel to add it to the dashboard.</p>
-              </div>
-              <span className="status-pill">MANUAL DEMO ENTRY</span>
-            </div>
-
-            <form onSubmit={createAssessment}>
-              <div className="form-grid">
-                <label>
-                  Survey number *
-                  <input value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder="e.g. 142/2A" required />
-                </label>
-                <label>
-                  Owner name *
-                  <input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Enter sample owner name" required />
-                </label>
-                <label>
-                  Land extent *
-                  <input value={extent} onChange={(e) => setExtent(e.target.value)} placeholder="e.g. 2.5 acres" required />
-                </label>
-                <label>
-                  Village
-                  <input value={village} onChange={(e) => setVillage(e.target.value)} required />
-                </label>
-                <label>
-                  District
-                  <input value={district} onChange={(e) => setDistrict(e.target.value)} required />
-                </label>
-              </div>
-              <button className="primary-btn" type="submit">Create demo assessment</button>
-              {notice && <p className="form-notice">{notice}</p>}
-            </form>
-          </section>
-
-          <section className="report-print" id="report">
-            <div className="report-page">
-              <div className="report-brand">FARMLAND TECHNOLOGIES</div>
-              <h1>AGRICULTURAL LAND UNDERWRITING DOSSIER</h1>
-              <p className="report-subtitle">Page 1 of 3 · Digital land profile</p>
-              <div className="report-warning">DEMO REPORT — NOT AN OFFICIAL LAND RECORD OR TITLE CERTIFICATE</div>
-              <h2>1. Parcel identification</h2>
-              <p><b>Survey number:</b> {active.survey}</p>
-              <p><b>Owner entered:</b> {active.owner}</p>
-              <p><b>Extent entered:</b> {active.extent}</p>
-              <p><b>Village / District:</b> {active.village}, {active.district}</p>
-              <h2>2. Title and ownership verification</h2>
-              <p>Verification status: <b>Not connected / Not verified</b></p>
-              <p>Official land records and cadastral maps have not been accessed. Ownership details above are manual demo entries.</p>
-              <h2>3. Parcel boundary</h2>
-              <p>Boundary status: illustrative sample geometry only. Not suitable for legal, lending or surveying purposes.</p>
-              <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-
-            <div className="report-page">
-              <div className="report-brand">FARMLAND TECHNOLOGIES</div>
-              <h1>FINANCIAL EXPOSURE PROFILE</h1>
-              <p className="report-subtitle">Page 2 of 3 · Illustrative financial entries</p>
-              <div className="report-warning">DEMO REPORT — NO BANK DATA CONNECTION</div>
-              <h2>4. Sample loan records</h2>
-              <table>
-                <tbody>
-                  <tr><th>Record</th><th>Illustrative amount</th></tr>
-                  <tr><td>Sample crop loan</td><td>{money(85000)}</td></tr>
-                  <tr><td>Sample agricultural loan</td><td>{money(40000)}</td></tr>
-                  <tr><th>Total sample exposure</th><th>{money(125000)}</th></tr>
-                </tbody>
-              </table>
-              <h2>5. Encumbrance review</h2>
-              <p>Status: <b>Not verified</b></p>
-              <p>No institutional loan, lien, mortgage or cross-bank database has been queried. The sample entries above must not be interpreted as actual liabilities.</p>
-              <h2>6. Data limitations</h2>
-              <p>Bank records require authorized institutional access or verified documents supplied through an approved workflow.</p>
-              <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-
-            <div className="report-page">
-              <div className="report-brand">FARMLAND TECHNOLOGIES</div>
-              <h1>SATELLITE INDICATORS & EXPERIMENTAL SCORE</h1>
-              <p className="report-subtitle">Page 3 of 3 · Illustrative analysis</p>
-              <div className="report-warning">DEMO REPORT — NO SATELLITE PROCESSING PERFORMED</div>
-              <h2>7. Sample earth observation indicators</h2>
-              <p><b>NDVI:</b> 0.72 — illustrative value, not a measured observation.</p>
-              <p><b>NDWI:</b> 0.31 — illustrative value, not a measured observation.</p>
-              <p><b>Observation date:</b> Not available.</p>
-              <h2>8. Experimental Farmland Score</h2>
-              <div className="report-score">{active.score} <span>/ 900</span></div>
-              <p>This score is randomly generated for demonstration. It is not a validated model, credit rating, risk decision or lending recommendation.</p>
-              <h2>9. Important disclaimer</h2>
-              <p>This prototype dossier contains manually entered and illustrative information. It does not establish land ownership, legal title, boundaries, debt exposure, crop status or land-use classification. Independent verification is required before any financial or legal decision.</p>
-              <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-          </section>
-
-          <footer className="footer">
-            © 2026 Farmland Technologies · Investor demo prototype · All sample data is illustrative.
-          </footer>
+      <section className="intro-band section-pad" id="platform">
+        <div className="section-kicker">A NEW PERSPECTIVE</div>
+        <div className="intro-grid">
+          <h2>Land is more than<br/>a boundary. It’s a <em>living system.</em></h2>
+          <div><p>Understanding farmland means looking beyond a single data point. Location, land characteristics, vegetation and water signals all contribute to a richer picture.</p><p>Our platform is being shaped to make those layers easier to explore — with clarity, context and responsible use of data at its core.</p><a className="underlined-link" href="#how-it-works">Explore our approach <span>↗</span></a></div>
         </div>
       </section>
+
+      <section className="platform-section section-pad" id="insights">
+        <div className="section-head">
+          <div><div className="section-kicker">THE PLATFORM</div><h2>From scattered signals<br/>to a <em>clearer picture.</em></h2></div>
+          <p>One connected experience for exploring agricultural land — designed to make complex information feel more approachable.</p>
+        </div>
+        <div className="feature-grid">
+          {features.map((feature) => <article className="feature-card" data-layer="feature-card" key={feature.number}>
+            <div className="feature-top"><span>{feature.number} / 03</span><span className="feature-icon">{feature.icon}</span></div>
+            <div className="feature-art">
+              {feature.number === "01" ? <div className="art-parcel"><span/><span/><span/><i/></div> : feature.number === "02" ? <div className="art-satellite"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="earth-disc">F</div><i/></div> : <div className="art-report"><div/><div/><div/><div/><b>FT.</b></div>}
+            </div>
+            <div className="feature-tag">{feature.tag}</div><h3>{feature.title}</h3><p>{feature.copy}</p><a href="#how-it-works" aria-label={`Learn about ${feature.title}`}>↗</a>
+          </article>)}
+        </div>
+      </section>
+
+      <section className="landscape-section">
+        <div className="landscape-photo" data-layer="landscape-photo" />
+        <div className="landscape-overlay" />
+        <div className="landscape-content section-pad"><div className="section-kicker light-kicker">THE BIGGER PICTURE</div><h2>Grounded in the land.<br/><em>Guided by insight.</em></h2><p>Technology should help people see the bigger picture — not add another layer of complexity.</p><a className="button button-light" href="#contact">Our vision <span>↗</span></a></div>
+        <div className="landscape-caption">AGRICULTURAL LANDSCAPES · VISUAL FOR REPRESENTATION</div>
+      </section>
+
+      <section className="workflow-section section-pad" id="how-it-works">
+        <div className="section-head workflow-head"><div><div className="section-kicker">A SIMPLE FLOW</div><h2>Clarity, at every<br/><em>step of the journey.</em></h2></div><p>Designed around a straightforward workflow that keeps the land parcel at the centre.</p></div>
+        <div className="steps-list">{steps.map((step) => <article className="step-row" data-layer="workflow-step" key={step.n}><span className="step-number">{step.n}</span><h3>{step.title}</h3><p>{step.copy}</p><span className="step-mark">↗</span></article>)}</div>
+      </section>
+
+      <section className="responsibility-section section-pad">
+        <div className="responsibility-card">
+          <div className="responsibility-visual"><div className="ring ring-one"/><div className="ring ring-two"/><div className="ring-core"><span>F</span></div><div className="ring-caption">DATA WITH CONTEXT</div></div>
+          <div className="responsibility-copy"><div className="section-kicker">BUILT WITH RESPONSIBILITY</div><h2>Useful insight.<br/><em>Honest about the data.</em></h2><p>Trust starts with transparency. This prototype uses illustrative sample information and is not connected to live government land records, bank databases or satellite processing services.</p><div className="responsibility-points"><span><i>✓</i> Clear data provenance</span><span><i>✓</i> No invented verification</span><span><i>✓</i> Human-led decisions</span></div></div>
+        </div>
+      </section>
+
+      <section className="contact-section section-pad" id="contact">
+        <div className="contact-orb orb-one"/><div className="contact-orb orb-two"/>
+        <div className="section-kicker light-kicker">FARMLAND TECHNOLOGIES</div>
+        <h2>See the land.<br/><em>Understand the opportunity.</em></h2>
+        <p>We’re building a more thoughtful way to explore agricultural land intelligence.</p>
+        <a className="button button-light" href="mailto:hello@farmlandtechnologies.in">Start a conversation <span>↗</span></a>
+        <div className="closing-line"><span>Growing smarter. Building a more resilient agricultural future.</span><em>Rooted in innovation.</em></div>
+      </section>
+
+      <footer className="footer section-pad">
+        <a className="brand-lockup footer-brand" href="#top"><span className="brand-symbol"><span/></span><span className="brand-name">farmland<span>technologies</span></span></a>
+        <p>Land intelligence for a more informed tomorrow.</p>
+        <span>© 2026 Farmland Technologies. Prototype experience.</span>
+      </footer>
     </main>
   );
 }
