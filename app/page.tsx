@@ -154,7 +154,7 @@ export default function Home() {
                 <path className="contour" d="M0 110 C130 70 210 130 320 85S500 65 620 95 M0 300 C120 260 220 340 360 285S510 260 620 300" />
               </svg>
               <div className="map-pin"><span /><b>PARCEL VIEW</b><small>Illustrative boundary</small></div>
-              <div className="visual-coord">16°18' N&nbsp;&nbsp; 80°26' E <span>SCHEMATIC ONLY</span></div>
+              <div className="visual-coord">NOT TO SCALE <span>SCHEMATIC ONLY</span></div>
             </div>
             <div className="visual-caption"><span>GEOSPATIAL CONTEXT</span><span>01 / 03</span></div>
           </div>
@@ -206,6 +206,11 @@ export default function Home() {
           </div>
           <div className="report-page-preview">
             <ReportPage form={form} page={activeReportTab} status={status} reportId={reportId} />
+          </div>
+          <div className="print-all-pages" aria-hidden="true">
+            <ReportPage form={form} page={1} status={status} reportId={reportId} />
+            <ReportPage form={form} page={2} status={status} reportId={reportId} />
+            <ReportPage form={form} page={3} status={status} reportId={reportId} />
           </div>
           <div className="report-footnote"><Icon name="shield" /> This dossier is a workflow preview, not a title certificate, encumbrance certificate, legal opinion or credit decision.</div>
         </section>
