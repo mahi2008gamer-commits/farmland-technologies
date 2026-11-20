@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
       return NextResponse.json({ error: "Enter valid latitude and longitude coordinates." }, { status: 400 });
     }
-    if (!/^\\d{4}-\\d{2}-\\d{2}\\/\\d{4}-\\d{2}-\\d{2}$/.test(dateRange)) {
+    if (!/^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/.test(dateRange)) {
       return NextResponse.json({ error: "Date range must use YYYY-MM-DD/YYYY-MM-DD format." }, { status: 400 });
     }
     const [start, end] = dateRange.split("/");
