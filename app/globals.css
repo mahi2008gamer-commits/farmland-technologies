@@ -19,3 +19,23 @@
 
 .print-all-pages{display:none}
 @media print{.report-page-preview{display:none!important}.print-all-pages{display:block!important}.print-all-pages .dossier-sheet{display:block!important}}
+
+
+/* Coordinate-driven satellite observation workspace */
+.coordinate-help{margin:-5px 0 17px;color:#718078;font-size:10px;line-height:1.6}
+.satellite-results{margin-top:24px;padding-top:22px;border-top:1px solid #dce5dc}
+.satellite-result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.satellite-result-head h3{margin:5px 0 0;font:600 20px Manrope;color:#173b2d}
+.live-pill{border:1px solid #b8d9c4;background:#edf7ef;color:#28764b;padding:7px 9px;font:8px "DM Mono";letter-spacing:.7px}
+.satellite-image{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;background:#e7ede6;border:1px solid #d8e1d8}
+.satellite-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.satellite-meta span{padding:10px;background:#f0f3ee;color:#849087;font-size:9px}
+.satellite-meta strong{display:block;margin-top:5px;color:#263c30;font-size:11px;overflow-wrap:anywhere}
+.index-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.index-card{padding:17px;border:1px solid #dbe5dc;background:linear-gradient(145deg,#f4f8f3,#fff)}
+.index-card small,.index-card strong,.index-card span{display:block}
+.index-card small{font:8px "DM Mono";letter-spacing:1px;color:#75877a}
+.index-card strong{font:600 30px Manrope;color:#174c36;margin:9px 0 3px}
+.index-card span{font-size:10px;color:#738077}
+.satellite-disclaimer{font-size:9px;line-height:1.7;color:#78857c;margin:13px 0 0}
+@media(max-width:700px){.satellite-result-head{align-items:flex-start;flex-direction:column}.satellite-meta{grid-template-columns:1fr}.index-card{padding:13px}}
