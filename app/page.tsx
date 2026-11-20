@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 
-type SatelliteScene = { id: string; collection: string; acquired: string; platform: string; cloudCover: number | null; assets: string[]; itemUrl: string };
+type SatelliteScene = { id: string; collection: string; acquired: string; platform: string; cloudCover: number | null; assets: string[]; itemUrl: string; previewUrl: string | null };
 
 type Sample = {
   title: string; district: string; mandal: string; village: string; survey: string;
-  extent: string; declaredUse: string; finding: string; terrain: string; terrainNote: string;
+  extent: string; declaredUse: string; finding: string; terrain: string; terrainNote: string; image: string;
 };
 
 const paddy: Sample = {
@@ -15,7 +15,8 @@ const paddy: Sample = {
   declaredUse: "Kharif paddy (sample declaration)",
   finding: "Illustrative standing-paddy scenario",
   terrain: "Delta Lowland",
-  terrainNote: "Low-lying delta context. Drainage and flood exposure require verified elevation and hydrology data."
+  terrainNote: "Low-lying delta context. Drainage and flood exposure require verified elevation and hydrology data.",
+  image: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=81.47,16.51,81.54,16.56&bboxSR=4326&imageSR=4326&size=1000,620&format=jpg&f=image"
 };
 const aqua: Sample = {
   title: "Undi aquaculture discrepancy", district: "West Godavari", mandal: "Undi",
@@ -23,7 +24,8 @@ const aqua: Sample = {
   declaredUse: "Paddy (sample loan-application declaration)",
   finding: "Illustrative open-water / aquaculture scenario",
   terrain: "Riverside / Riparian",
-  terrainNote: "Drainage-channel proximity is a review prompt, not a verified finding."
+  terrainNote: "Drainage-channel proximity is a review prompt, not a verified finding.",
+  image: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=81.43,16.55,81.50,16.61&bboxSR=4326&imageSR=4326&size=1000,620&format=jpg&f=image"
 };
 const districts = ["West Godavari","East Godavari","Eluru","Konaseema","Kakinada","Krishna","NTR","Guntur","Bapatla","Palnadu","Prakasam","Visakhapatnam","Anakapalli","Srikakulam","Vizianagaram","Tirupati","Chittoor","Annamayya","YSR Kadapa","Kurnool","Nandyal","Ananthapuramu"];
 
@@ -123,8 +125,8 @@ export default function Home() {
 
               <div className="panel sample-panel">
                 <div className="panel-top"><div><span className="panel-kicker">ONE-CLICK DEMONSTRATION</span><h3>Explore sample outputs</h3></div><span className="sample-tag">SAMPLE DATA</span></div>
-                <button className={"sample-choice "+(sample.title===paddy.title?"chosen":"")} type="button" onClick={()=>load(paddy)}><span className="sample-thumb paddy-thumb" /><span className="sample-choice-copy"><b>West Godavari paddy parcel</b><small>Bhimavaram · Vendra · 214/2A</small><em>Illustrative healthy-crop scenario</em></span><span className="choice-arrow">↗</span></button>
-                <button className={"sample-choice "+(sample.title===aqua.title?"chosen":"")} type="button" onClick={()=>load(aqua)}><span className="sample-thumb water-thumb" /><span className="sample-choice-copy"><b>Undi aquaculture discrepancy</b><small>Undi · Chilukuru · 88/1B</small><em>Illustrative land-use review scenario</em></span><span className="choice-arrow">↗</span></button>
+                <button className={"sample-choice "+(sample.title===paddy.title?"chosen":"")} type="button" onClick={()=>load(paddy)}><span className="sample-thumb paddy-thumb" style={{ backgroundImage: `url("${paddy.image}")` }} /><span className="sample-choice-copy"><b>West Godavari paddy parcel</b><small>Bhimavaram · Vendra · 214/2A</small><em>Illustrative healthy-crop scenario</em></span><span className="choice-arrow">↗</span></button>
+                <button className={"sample-choice "+(sample.title===aqua.title?"chosen":"")} type="button" onClick={()=>load(aqua)}><span className="sample-thumb water-thumb" style={{ backgroundImage: `url("${aqua.image}")` }} /><span className="sample-choice-copy"><b>Undi aquaculture discrepancy</b><small>Undi · Chilukuru · 88/1B</small><em>Illustrative land-use review scenario</em></span><span className="choice-arrow">↗</span></button>
                 <div className="sample-disclaimer"><b>Important:</b> Fictional demonstration records only. Not verified parcels, satellite findings or government records.</div>
               </div>
             </div>
@@ -134,6 +136,7 @@ export default function Home() {
             <div className="section-heading"><div><div className="eyebrow">02 / PARCEL OBSERVATION DOSSIER</div><h2>{sample.title}</h2><p>{sample.village} · {sample.mandal} · {sample.district} &nbsp; / &nbsp; Survey {sample.survey}</p></div><span className="status-chip"><i /> {isSample?"SAMPLE SCENARIO":"REQUEST PENDING"}</span></div>
             <div className="dossier-grid">
               <div className="panel dossier-main">
+                <div className="parcel-imagery" style={{ backgroundImage: `linear-gradient(180deg, transparent 48%, rgba(10,35,26,.72)), url("${sample.image || paddy.image}")` }}><span>REGIONAL SATELLITE IMAGERY</span><small>Esri World Imagery · context view only · not a cadastral boundary</small></div>
                 <div className="dossier-banner"><div><span className="panel-kicker">PARCEL REFERENCE</span><h3>{sample.survey}</h3><p>{sample.extent} <span>·</span> {sample.declaredUse}</p></div><div className="parcel-stamp">FT<small>OBSERVATION</small></div></div>
                 <div className="dossier-details"><div><small>DISTRICT</small><b>{sample.district}</b></div><div><small>MANDAL</small><b>{sample.mandal}</b></div><div><small>VILLAGE</small><b>{sample.village}</b></div><div><small>SURVEY NUMBER</small><b>{sample.survey}</b></div></div>
                 <div className="finding-block"><span>⌁</span><div><small>OBSERVATION SUMMARY</small><b>{sample.finding}</b><p>{isSample?"Demonstration scenario. No satellite scene was processed.":"No live observation is available. Connect a verified processing pipeline."}</p></div></div>
@@ -165,7 +168,7 @@ export default function Home() {
               </div>
               <p className="satellite-coordinate-note">Default point is an approximate Bhimavaram town reference, not the Vendra sample parcel boundary. Replace it with verified parcel coordinates before drawing conclusions.</p>
               {satelliteStatus && <div className="satellite-status" role="status">{satelliteStatus}</div>}
-              {satelliteScenes.length>0 && <div className="scene-list">{satelliteScenes.map(scene=><article className="scene-card" key={scene.collection+"-"+scene.id}><div className="scene-card-top"><span>{scene.collection==="sentinel-2-l2a"?"SENTINEL-2 L2A":"SENTINEL-1 GRD"}</span><small>{scene.platform}</small></div><b>{scene.id}</b><div className="scene-meta"><span>Acquired {new Date(scene.acquired).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</span><span>{scene.cloudCover===null?"Cloud cover n/a":scene.cloudCover.toFixed(1)+"% cloud"}</span></div><div className="scene-assets">Assets: {scene.assets.join(" · ") || "Metadata only"}</div><a href={scene.itemUrl} target="_blank" rel="noreferrer">Open STAC scene record ↗</a></article>)}</div>}
+              {satelliteScenes.length>0 && <div className="scene-list">{satelliteScenes.map(scene=><article className="scene-card" key={scene.collection+"-"+scene.id}><div className="scene-card-top"><span>{scene.collection==="sentinel-2-l2a"?"SENTINEL-2 L2A":"SENTINEL-1 GRD"}</span><small>{scene.platform}</small></div>{scene.previewUrl && <a className="scene-preview" href={scene.previewUrl} target="_blank" rel="noreferrer" aria-label="Open satellite scene preview"><img src={scene.previewUrl} alt="Satellite scene preview from catalogue" loading="lazy" /></a>}<b>{scene.id}</b><div className="scene-meta"><span>Acquired {new Date(scene.acquired).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</span><span>{scene.cloudCover===null?"Cloud cover n/a":scene.cloudCover.toFixed(1)+"% cloud"}</span></div><div className="scene-assets">Assets: {scene.assets.join(" · ") || "Metadata only"}</div><a href={scene.itemUrl} target="_blank" rel="noreferrer">Open STAC scene record ↗</a></article>)}</div>}
               <div className="satellite-honesty"><b>What this integration does today:</b> discovers real public Sentinel scene metadata from Element 84 Earth Search. It does not yet clip a cadastral polygon, download/process spectral bands, calculate NDVI/NDWI, or certify crop/ownership. Those outputs remain “Not measured” until a verified parcel polygon and processing pipeline are connected.</div>
             </div>
           </section>
