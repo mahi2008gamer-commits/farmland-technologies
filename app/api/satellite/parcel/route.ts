@@ -70,7 +70,6 @@ export async function POST(request: NextRequest) {
   const ndviValue=values[0]?.stats?.mean;
   const ndwiValue=values[1]?.stats?.mean;
   const date=latest?.interval?.from||latest?.interval?.to||null;
-  const cloud=latest?.outputs?.indices?.bands?.B2?.stats?.mean;
   const fmt=(v:any)=>typeof v==="number"&&Number.isFinite(v)?Number(v.toFixed(3)):null;
   return NextResponse.json({
    latitude,longitude,image:"data:image/png;base64,"+imageBuffer.toString("base64"),
@@ -78,9 +77,9 @@ export async function POST(request: NextRequest) {
    ndviLabel:ndviValue==null?"No valid observation":ndviValue<0.2?"Sparse vegetation":ndviValue<0.5?"Moderate vegetation":"Dense vegetation",
    ndwiLabel:ndwiValue==null?"No valid observation":ndwiValue>0.3?"Water signal detected":ndwiValue>0?"Moisture signal":"Low water signal",
    acquisitionDate:date?new Date(date).toISOString().slice(0,10):"Recent scene (date unavailable)",
-   cloudCover:cloud==null?null:fmt(cloud*100),
+   cloudCover:null,
    source:"Copernicus Data Space Ecosystem · Sentinel-2 L2A",
-   note:"Cloud-filtered 45-day search; 10 m statistical aggregation."
+   note:"Scene cloud coverage filtered to 35% or less; 10 m statistical aggregation."
   });
  } catch(error) {
   const message=error instanceof Error?error.message:"Satellite service request failed.";
