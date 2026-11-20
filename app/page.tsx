@@ -45,6 +45,9 @@ export default function Home() {
   const [satelliteScenes, setSatelliteScenes] = useState<SatelliteScene[]>([]);
   const [satelliteStatus, setSatelliteStatus] = useState("");
   const [satelliteLoading, setSatelliteLoading] = useState(false);
+  const [indexLoading, setIndexLoading] = useState(false);
+  const [indexStatus, setIndexStatus] = useState("");
+  const [indexResult, setIndexResult] = useState<any>(null);
 
   function load(item: Sample) {
     setSample(item); setDistrict(item.district); setMandal(item.mandal);
@@ -70,6 +73,24 @@ export default function Home() {
       setSatelliteStatus(result.scenes?.length ? "Found " + result.scenes.length + " real catalogue scenes. These are metadata matches, not parcel-level analysis." : "No scenes found for this point and date range. Try a wider date range or nearby coordinates.");
     } catch (error) { setSatelliteStatus(error instanceof Error ? error.message : "Could not reach the public satellite catalogue. Please retry."); }
     finally { setSatelliteLoading(false); }
+  }
+
+  async function calculateIndices() {
+    const [startDate, endDate] = dateRange.split("/");
+    setIndexLoading(true); setIndexStatus("Requesting cloud-filtered Sentinel-2 pixel statistics…"); setIndexResult(null);
+    try {
+      const response = await fetch("/api/satellite/indices", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ latitude: Number(latitude), longitude: Number(longitude), startDate, endDate })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Index calculation could not be completed.");
+      if (result.status !== "OK") throw new Error(result.error || "No valid satellite pixels were returned.");
+      setIndexResult(result);
+      setIndexStatus("Real Sentinel-2 statistics received from Copernicus.");
+    } catch (error) {
+      setIndexStatus(error instanceof Error ? error.message : "Index calculation failed.");
+    } finally { setIndexLoading(false); }
   }
 
   function pilot(e: React.FormEvent<HTMLFormElement>) {
@@ -168,8 +189,20 @@ export default function Home() {
               </div>
               <p className="satellite-coordinate-note">Default point is an approximate Bhimavaram town reference, not the Vendra sample parcel boundary. Replace it with verified parcel coordinates before drawing conclusions.</p>
               {satelliteStatus && <div className="satellite-status" role="status">{satelliteStatus}</div>}
+              <div className="index-action-row">
+                <div><b>Calculate real NDVI + NDWI</b><small>Sentinel-2 L2A · 10 m sampling · cloud-filtered · 30-day intervals</small></div>
+                <button className="button button-dark" type="button" onClick={calculateIndices} disabled={indexLoading}>{indexLoading ? "Processing…" : "Calculate indices →"}</button>
+              </div>
+              {indexStatus && <div className="satellite-status" role="status">{indexStatus}</div>}
+              {indexResult && <div className="index-results">
+                <div className="index-result-card"><small>NDVI · VEGETATION</small><b>{indexResult.latest.ndviMean.toFixed(3)}</b><span>Mean · −1 to +1</span></div>
+                <div className="index-result-card"><small>NDWI · SURFACE WATER</small><b>{indexResult.latest.ndwiMean.toFixed(3)}</b><span>Mean · −1 to +1</span></div>
+                <div className="index-result-meta"><b>Latest interval</b><span>{new Date(indexResult.latest.from).toLocaleDateString("en-IN")} – {new Date(indexResult.latest.to).toLocaleDateString("en-IN")}</span><b>Valid pixels sampled</b><span>{indexResult.latest.sampleCount.toLocaleString("en-IN")}</span><b>Data source</b><span>{indexResult.source}</span></div>
+                <p>{indexResult.caveat}</p>
+              </div>}
+
               {satelliteScenes.length>0 && <div className="scene-list">{satelliteScenes.map(scene=><article className="scene-card" key={scene.collection+"-"+scene.id}><div className="scene-card-top"><span>{scene.collection==="sentinel-2-l2a"?"SENTINEL-2 L2A":"SENTINEL-1 GRD"}</span><small>{scene.platform}</small></div>{scene.previewUrl && <a className="scene-preview" href={scene.previewUrl} target="_blank" rel="noreferrer" aria-label="Open satellite scene preview"><img src={scene.previewUrl} alt="Satellite scene preview from catalogue" loading="lazy" /></a>}<b>{scene.id}</b><div className="scene-meta"><span>Acquired {new Date(scene.acquired).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</span><span>{scene.cloudCover===null?"Cloud cover n/a":scene.cloudCover.toFixed(1)+"% cloud"}</span></div><div className="scene-assets">Assets: {scene.assets.join(" · ") || "Metadata only"}</div><a href={scene.itemUrl} target="_blank" rel="noreferrer">Open STAC scene record ↗</a></article>)}</div>}
-              <div className="satellite-honesty"><b>What this integration does today:</b> discovers real public Sentinel scene metadata from Element 84 Earth Search. It does not yet clip a cadastral polygon, download/process spectral bands, calculate NDVI/NDWI, or certify crop/ownership. Those outputs remain “Not measured” until a verified parcel polygon and processing pipeline are connected.</div>
+              <div className="satellite-honesty"><b>Data integrity:</b> scene discovery uses Element 84 Earth Search. NDVI and green–NIR NDWI are calculated by the Copernicus Statistical API from Sentinel-2 L2A bands. Current coordinates define a small context window, not a verified cadastral parcel. Use a verified parcel polygon before treating results as parcel-level evidence.</div>
             </div>
           </section>
 
@@ -181,7 +214,7 @@ export default function Home() {
               <div className="workflow-step"><i>03</i><span>◉</span><h3>Observation engine</h3><p>Process optical, radar and terrain datasets.</p><small>BACKEND PIPELINE</small></div><b className="workflow-arrow">→</b>
               <div className="workflow-step"><i>04</i><span>▤</span><h3>Evidence dossier</h3><p>Show dates, sources, indicators and limitations.</p><small>HUMAN REVIEW</small></div>
             </div>
-            <div className="integration-note"><div><b>Integration status</b><p>Google Earth Engine, ESA Copernicus, cadastral records and e-Panta are not connected in this prototype.</p></div><span>NOT CONNECTED</span></div>
+            <div className="integration-note"><div><b>Integration status</b><p>Copernicus Sentinel-2 Statistical API integration is implemented for NDVI/NDWI. Cadastral records and e-Panta remain unconnected; parcel-level results need a verified boundary.</p></div><span>NOT CONNECTED</span></div>
           </section>
 
           <section className="pilot-section" id="pilot">
