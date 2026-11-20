@@ -109,7 +109,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="section-block dossier-section" id="report">
+          <section className="section-block dossier-section" id="report"><div className="print-report-title">SATELLITE-BASED AGRICULTURAL LAND OBSERVATION REPORT</div>
             <div className="section-heading"><div><div className="eyebrow">02 / PARCEL OBSERVATION DOSSIER</div><h2>{sample.title}</h2><p>{sample.village} · {sample.mandal} · {sample.district} &nbsp; / &nbsp; Survey {sample.survey}</p></div><span className="status-chip"><i /> {isSample?"SAMPLE SCENARIO":"REQUEST PENDING"}</span></div>
             <div className="dossier-grid">
               <div className="panel dossier-main">
