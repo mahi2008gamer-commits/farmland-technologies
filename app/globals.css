@@ -19,3 +19,19 @@
 
 .print-all-pages{display:none}
 @media print{.report-page-preview{display:none!important}.print-all-pages{display:block!important}.print-all-pages .dossier-sheet{display:block!important}}
+
+/* Coordinate-only parcel lookup and satellite evidence additions */
+.coordinate-hint{align-self:end;padding:13px 0 12px;color:#75847a;font:9px "DM Mono";letter-spacing:.5px}
+.satellite-index-panel{border:1px solid #dfe8df;background:#f7faf6;padding:18px 20px;margin:24px 0}
+.satellite-index-panel h4{font:600 13px Manrope;color:#24352b;margin:0 0 14px}
+.satellite-index-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.satellite-index-grid>div{background:#fff;border:1px solid #e7eee6;padding:13px}
+.satellite-index-grid small,.satellite-index-grid strong{display:block}
+.satellite-index-grid small{font:8px "DM Mono";letter-spacing:.7px;color:#829087}
+.satellite-index-grid strong{font:600 23px Manrope;color:#145d40;margin-top:8px}
+.satellite-index-panel p{font-size:9px;line-height:1.7;color:#65756a;margin:13px 0 7px}
+.satellite-index-panel>small{font:8px "DM Mono";color:#849188}
+.satellite-image-frame{margin:22px 0;border:1px solid #dce5dc;background:#edf2ec;min-height:260px;overflow:hidden}
+.satellite-image-frame>img{display:block;width:100%;height:300px;object-fit:cover}
+.satellite-image-frame .map-placeholder{margin:0;border:0;min-height:260px}
+@media(max-width:700px){.satellite-index-grid{grid-template-columns:1fr 1fr}.satellite-image-frame>img{height:230px}}
