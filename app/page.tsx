@@ -91,7 +91,6 @@ export default function Home() {
   function loadDemo() {
     setForm({
       state: "Andhra Pradesh",
-      district: "Guntur",
       district: "West Godavari",
       mandal: "Bhimavaram",
       village: "Vendra",
@@ -188,7 +187,7 @@ export default function Home() {
           {satellite && <div className="satellite-results">
             <div className="satellite-result-head"><div><span className="step-label">COPERNICUS SENTINEL-2</span><h3>Satellite observation</h3></div><span className="live-pill">LIVE API RESPONSE</span></div>
             <img className="satellite-image" src={satellite.image} alt="Sentinel-2 true-colour satellite image for the entered coordinates" />
-            <div className="satellite-meta"><span>Acquired<strong>{satellite.acquisitionDate}</strong></span><span>Cloud cover<strong>{satellite.cloudCover ?? "Not reported"}%</strong></span><span>Coordinates<strong>{satellite.latitude}, {satellite.longitude}</strong></span></div>
+            <div className="satellite-meta"><span>Acquired<strong>{satellite.acquisitionDate}</strong></span><span>Cloud cover<strong>{satellite.cloudCover == null ? "≤35% scene filter" : satellite.cloudCover + "%"}</strong></span><span>Coordinates<strong>{satellite.latitude}, {satellite.longitude}</strong></span></div>
             <div className="index-cards">
               <div className="index-card"><small>NDVI · VEGETATION</small><strong>{satellite.ndvi ?? "—"}</strong><span>{satellite.ndviLabel || "No valid pixels"}</span></div>
               <div className="index-card"><small>NDWI · WATER</small><strong>{satellite.ndwi ?? "—"}</strong><span>{satellite.ndwiLabel || "No valid pixels"}</span></div>
