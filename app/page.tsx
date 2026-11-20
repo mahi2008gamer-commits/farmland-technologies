@@ -53,7 +53,7 @@ export default function Home() {
   function lookup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSample({
-      title: "Parcel request summary", district, mandal, village, survey,
+      title: "Parcel request summary", district, mandal, village, survey, image: sample.image,
       extent: "Awaiting verified parcel boundary", declaredUse: "Not supplied",
       finding: "No observation available yet", terrain: "Pending assessment",
       terrainNote: "A verified parcel polygon and elevation data are required. This prototype does not submit a live processing job."
