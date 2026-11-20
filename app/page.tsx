@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+type SatelliteScene = { id: string; collection: string; acquired: string; platform: string; cloudCover: number | null; assets: string[]; itemUrl: string };
+
 type Sample = {
   title: string; district: string; mandal: string; village: string; survey: string;
   extent: string; declaredUse: string; finding: string; terrain: string; terrainNote: string;
@@ -35,6 +37,12 @@ export default function Home() {
   const [pilotName, setPilotName] = useState("");
   const [institution, setInstitution] = useState("");
   const [pilotMessage, setPilotMessage] = useState("");
+  const [latitude, setLatitude] = useState("16.5449");
+  const [longitude, setLongitude] = useState("81.5212");
+  const [dateRange, setDateRange] = useState("2024-11-20/2026-11-20");
+  const [satelliteScenes, setSatelliteScenes] = useState<SatelliteScene[]>([]);
+  const [satelliteStatus, setSatelliteStatus] = useState("");
+  const [satelliteLoading, setSatelliteLoading] = useState(false);
 
   function load(item: Sample) {
     setSample(item); setDistrict(item.district); setMandal(item.mandal);
@@ -50,6 +58,18 @@ export default function Home() {
     });
     setRequest("Request details prepared locally. Live parcel lookup is not connected.");
   }
+  async function searchSatelliteCatalog() {
+    setSatelliteLoading(true); setSatelliteStatus("Searching the public Sentinel catalogue…"); setSatelliteScenes([]);
+    try {
+      const response = await fetch("/api/satellite/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ latitude: Number(latitude), longitude: Number(longitude), dateRange }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Satellite catalogue search failed.");
+      setSatelliteScenes(result.scenes || []);
+      setSatelliteStatus(result.scenes?.length ? "Found " + result.scenes.length + " real catalogue scenes. These are metadata matches, not parcel-level analysis." : "No scenes found for this point and date range. Try a wider date range or nearby coordinates.");
+    } catch (error) { setSatelliteStatus(error instanceof Error ? error.message : "Could not reach the public satellite catalogue. Please retry."); }
+    finally { setSatelliteLoading(false); }
+  }
+
   function pilot(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPilotMessage("Pilot request draft prepared in this browser. No message was sent because a verified contact endpoint is not configured.");
@@ -66,7 +86,8 @@ export default function Home() {
           <a className="active" href="#workspace"><i>01</i> Workspace</a>
           <a href="#workflow"><i>02</i> How it works</a>
           <a href="#report"><i>03</i> Sample report</a>
-          <a href="#pilot"><i>04</i> Pilot programme</a>
+          <a href="#satellite"><i>04</i> Satellite data</a>
+          <a href="#pilot"><i>05</i> Pilot programme</a>
         </nav>
         <div className="sidebar-foot"><span className="prototype-dot" /><div><b>Prototype environment</b><small>Live data integrations are not enabled</small></div></div>
       </aside>
@@ -82,7 +103,7 @@ export default function Home() {
               <div className="hero-actions"><a className="button button-primary" href="#workspace">Explore workspace ↓</a><a className="button button-quiet" href="#workflow">Platform architecture ↗</a></div>
               <div className="hero-note">ⓘ &nbsp; Demonstration only — this prototype does not verify ownership, title, creditworthiness or lending eligibility.</div>
             </div>
-            <div className="hero-visual"><div className="visual-grid" /><div className="field field-a" /><div className="field field-b" /><div className="field field-c" /><div className="field field-d" /><div className="map-pin" /><div className="visual-label">SAMPLE PARCEL VIEW<small>Illustrative graphic · not live imagery</small></div><div className="visual-coordinates">16.54° N · 81.52° E<small>REFERENCE AREA ONLY</small></div></div>
+            <div className="hero-visual"><div className="visual-grid" /><div className="field field-a" /><div className="field field-b" /><div className="field field-c" /><div className="field field-d" /><div className="map-pin" /><div className="visual-label">WEST GODAVARI · SATELLITE CONTEXT<small>Esri World Imagery · regional reference only</small></div><div className="visual-coordinates">16.54° N · 81.52° E<small>REFERENCE AREA ONLY</small></div></div>
           </section>
 
           <div className="trust-strip"><div><b>01</b> Transparent data status</div><div><b>02</b> Parcel-first workflow</div><div><b>03</b> Auditable observations</div><div><b>04</b> Human review required</div></div>
@@ -132,8 +153,25 @@ export default function Home() {
             <div className="report-action-row"><div><b>Need a shareable review document?</b><small>Print a clearly labelled sample observation report for discussion.</small></div><button className="button button-dark" onClick={()=>window.print()}>Print / Save report ↓</button></div>
           </section>
 
+          <section className="section-block" id="satellite">
+            <div className="section-heading"><div><div className="eyebrow">03 / LIVE SATELLITE CATALOGUE</div><h2>Search real Sentinel scenes.</h2><p>Query public Sentinel-2 and Sentinel-1 catalogue metadata around a coordinate. A survey number alone cannot locate a pixel or parcel.</p></div><span className="section-index">03 — 05</span></div>
+            <div className="panel satellite-panel">
+              <div className="satellite-intro"><div><span className="panel-kicker">PUBLIC DATA DISCOVERY · ELEMENT 84 EARTH SEARCH</span><h3>Find available observations</h3><p>Enter a map coordinate near the parcel. The search returns real scene IDs, acquisition dates, platforms, cloud cover and available data assets.</p></div><span className="live-catalogue-tag"><i /> PUBLIC CATALOGUE</span></div>
+              <div className="satellite-form">
+                <label>Latitude<input type="number" step="any" min="-90" max="90" value={latitude} onChange={e=>setLatitude(e.target.value)} /></label>
+                <label>Longitude<input type="number" step="any" min="-180" max="180" value={longitude} onChange={e=>setLongitude(e.target.value)} /></label>
+                <label className="date-range-label">Date range<input value={dateRange} onChange={e=>setDateRange(e.target.value)} placeholder="2024-01-01/2026-11-20" /></label>
+                <button className="button button-primary" type="button" onClick={searchSatelliteCatalog} disabled={satelliteLoading}>{satelliteLoading?"Searching…":"Search Sentinel catalogue →"}</button>
+              </div>
+              <p className="satellite-coordinate-note">Default point is an approximate Bhimavaram town reference, not the Vendra sample parcel boundary. Replace it with verified parcel coordinates before drawing conclusions.</p>
+              {satelliteStatus && <div className="satellite-status" role="status">{satelliteStatus}</div>}
+              {satelliteScenes.length>0 && <div className="scene-list">{satelliteScenes.map(scene=><article className="scene-card" key={scene.collection+"-"+scene.id}><div className="scene-card-top"><span>{scene.collection==="sentinel-2-l2a"?"SENTINEL-2 L2A":"SENTINEL-1 GRD"}</span><small>{scene.platform}</small></div><b>{scene.id}</b><div className="scene-meta"><span>Acquired {new Date(scene.acquired).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</span><span>{scene.cloudCover===null?"Cloud cover n/a":scene.cloudCover.toFixed(1)+"% cloud"}</span></div><div className="scene-assets">Assets: {scene.assets.join(" · ") || "Metadata only"}</div><a href={scene.itemUrl} target="_blank" rel="noreferrer">Open STAC scene record ↗</a></article>)}</div>}
+              <div className="satellite-honesty"><b>What this integration does today:</b> discovers real public Sentinel scene metadata from Element 84 Earth Search. It does not yet clip a cadastral polygon, download/process spectral bands, calculate NDVI/NDWI, or certify crop/ownership. Those outputs remain “Not measured” until a verified parcel polygon and processing pipeline are connected.</div>
+            </div>
+          </section>
+
           <section className="section-block" id="workflow">
-            <div className="section-heading"><div><div className="eyebrow">03 / PLATFORM ARCHITECTURE</div><h2>From parcel input to review-ready evidence.</h2><p>Production processing belongs in a secured backend — not inside the browser.</p></div><span className="section-index">03 — 04</span></div>
+            <div className="section-heading"><div><div className="eyebrow">04 / PLATFORM ARCHITECTURE</div><h2>From parcel input to review-ready evidence.</h2><p>Production processing belongs in a secured backend — not inside the browser.</p></div><span className="section-index">04 — 05</span></div>
             <div className="workflow">
               <div className="workflow-step"><i>01</i><span>⌖</span><h3>Parcel input</h3><p>District, mandal, village and survey reference.</p><small>USER WORKSPACE</small></div><b className="workflow-arrow">→</b>
               <div className="workflow-step"><i>02</i><span>▦</span><h3>Boundary check</h3><p>Resolve and validate an official parcel polygon.</p><small>CADASTRAL SOURCE</small></div><b className="workflow-arrow">→</b>
@@ -144,7 +182,7 @@ export default function Home() {
           </section>
 
           <section className="pilot-section" id="pilot">
-            <div className="pilot-copy"><div className="eyebrow">04 / FIELD VALIDATION</div><h2>Prove the workflow<br /><em>with five villages.</em></h2><p>Start with a small, supervised pilot in the Bhimavaram / West Godavari region. Validate parcel matching, observation quality and reviewer usefulness before scaling.</p><div className="pilot-location"><span>⌖</span><div><b>Bhimavaram, Andhra Pradesh</b><small>Proposed pilot region · location reference only</small></div></div></div>
+            <div className="pilot-copy"><div className="eyebrow">05 / FIELD VALIDATION</div><h2>Prove the workflow<br /><em>with five villages.</em></h2><p>Start with a small, supervised pilot in the Bhimavaram / West Godavari region. Validate parcel matching, observation quality and reviewer usefulness before scaling.</p><div className="pilot-location"><span>⌖</span><div><b>Bhimavaram, Andhra Pradesh</b><small>Proposed pilot region · location reference only</small></div></div></div>
             <form className="pilot-form" onSubmit={pilot}><span className="panel-kicker">PILOT INTEREST</span><h3>Request a 5-village pilot</h3><label>Your name<input value={pilotName} onChange={e=>setPilotName(e.target.value)} placeholder="Name" required /></label><label>Institution / organisation<input value={institution} onChange={e=>setInstitution(e.target.value)} placeholder="Bank, PACS or organisation" required /></label><button className="button button-primary button-wide" type="submit">Prepare pilot request →</button>{pilotMessage&&<p className="inline-feedback">{pilotMessage}</p>}<small className="form-footnote">This demo form prepares a local draft only. A verified contact email / submission endpoint must be configured before requests can be sent.</small></form>
           </section>
 
