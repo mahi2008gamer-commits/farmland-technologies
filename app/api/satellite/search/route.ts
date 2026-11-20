@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
         platform: String(feature.properties?.platform || feature.properties?.constellation || "Sentinel"),
         cloudCover: typeof feature.properties?.["eo:cloud_cover"] === "number" ? feature.properties["eo:cloud_cover"] : null,
         assets: Object.keys(feature.assets || {}).filter((key) => ["visual", "thumbnail", "red", "green", "blue", "nir", "vv", "vh"].includes(key)).slice(0, 8),
+        previewUrl: typeof (feature.assets?.thumbnail?.href || feature.assets?.visual?.href || feature.assets?.rendered_preview?.href) === "string" ? (feature.assets.thumbnail?.href || feature.assets.visual?.href || feature.assets.rendered_preview?.href) : null,
         itemUrl: String((feature.links || []).find((link: any) => link.rel === "self")?.href || ("https://earth-search.aws.element84.com/v1/collections/" + collection + "/items/" + feature.id))
       }));
     }));
