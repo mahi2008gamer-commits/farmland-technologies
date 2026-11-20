@@ -1,468 +1,156 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
-import LandMap from "./components/LandMap";
-type Assessment = {
-  id: number;
-  survey: string;
-  village: string;
-  district: string;
-  owner: string;
-  extent: string;
-  score: number;
-  status: string;
+import { useState } from "react";
+
+type Sample = {
+  title: string; district: string; mandal: string; village: string; survey: string;
+  extent: string; declaredUse: string; finding: string; terrain: string; terrainNote: string;
 };
 
-const initialAssessments: Assessment[] = [
-  {
-    id: 1,
-    survey: "142/2A",
-    village: "Demo Village",
-    district: "Guntur",
-    owner: "Ravi Kumar",
-    extent: "2.50 acres",
-    score: 782,
-    status: "Demo data"
-  },
-  {
-    id: 2,
-    survey: "88/1B",
-    village: "Demo Village",
-    district: "Guntur",
-    owner: "Lakshmi Devi",
-    extent: "1.75 acres",
-    score: 694,
-    status: "Demo data"
-  },
-  {
-    id: 3,
-    survey: "210/3",
-    village: "Demo Village",
-    district: "Guntur",
-    owner: "Suresh Reddy",
-    extent: "3.20 acres",
-    score: 825,
-    status: "Demo data"
-  }
-];
-
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0
-  }).format(amount);
+const paddy: Sample = {
+  title: "West Godavari paddy parcel", district: "West Godavari", mandal: "Bhimavaram",
+  village: "Vendra", survey: "214/2A", extent: "3.40 acres",
+  declaredUse: "Kharif paddy (sample declaration)",
+  finding: "Illustrative standing-paddy scenario",
+  terrain: "Delta Lowland",
+  terrainNote: "Low-lying delta context. Drainage and flood exposure require verified elevation and hydrology data."
+};
+const aqua: Sample = {
+  title: "Undi aquaculture discrepancy", district: "West Godavari", mandal: "Undi",
+  village: "Chilukuru", survey: "88/1B", extent: "4.85 acres",
+  declaredUse: "Paddy (sample loan-application declaration)",
+  finding: "Illustrative open-water / aquaculture scenario",
+  terrain: "Riverside / Riparian",
+  terrainNote: "Drainage-channel proximity is a review prompt, not a verified finding."
+};
+const districts = ["West Godavari","East Godavari","Eluru","Konaseema","Kakinada","Krishna","NTR","Guntur","Bapatla","Palnadu","Prakasam","Visakhapatnam","Anakapalli","Srikakulam","Vizianagaram","Tirupati","Chittoor","Annamayya","YSR Kadapa","Kurnool","Nandyal","Ananthapuramu"];
 
 export default function Home() {
-  const [assessments, setAssessments] =
-    useState<Assessment[]>(initialAssessments);
-  const [active, setActive] = useState<Assessment>(initialAssessments[0]);
-  const [search, setSearch] = useState("");
-  const [survey, setSurvey] = useState("");
-  const [village, setVillage] = useState("Demo Village");
-  const [district, setDistrict] = useState("Guntur");
-  const [owner, setOwner] = useState("");
-  const [extent, setExtent] = useState("");
-  const [notice, setNotice] = useState("");
+  const [sample, setSample] = useState<Sample>(paddy);
+  const [district, setDistrict] = useState(paddy.district);
+  const [mandal, setMandal] = useState(paddy.mandal);
+  const [village, setVillage] = useState(paddy.village);
+  const [survey, setSurvey] = useState(paddy.survey);
+  const [request, setRequest] = useState("");
+  const [pilotName, setPilotName] = useState("");
+  const [institution, setInstitution] = useState("");
+  const [pilotMessage, setPilotMessage] = useState("");
 
-  const filtered = useMemo(
-    () =>
-      assessments.filter((item) =>
-        `${item.survey} ${item.owner} ${item.village}`
-          .toLowerCase()
-          .includes(search.toLowerCase())
-      ),
-    [assessments, search]
-  );
-
-  function createAssessment(e: React.FormEvent<HTMLFormElement>) {
+  function load(item: Sample) {
+    setSample(item); setDistrict(item.district); setMandal(item.mandal);
+    setVillage(item.village); setSurvey(item.survey); setRequest("");
+  }
+  function lookup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    if (!survey.trim() || !owner.trim() || !extent.trim()) {
-      setNotice("Please fill in all required fields.");
-      return;
-    }
-
-    const next: Assessment = {
-      id: Date.now(),
-      survey: survey.trim(),
-      village: village.trim(),
-      district: district.trim(),
-      owner: owner.trim(),
-      extent: extent.trim(),
-      score: 650 + Math.floor(Math.random() * 220),
-      status: "Manual demo entry"
-    };
-
-    setAssessments((old) => [next, ...old]);
-    setActive(next);
-    setSurvey("");
-    setOwner("");
-    setExtent("");
-    setNotice("Demo assessment created successfully.");
-    document.getElementById("overview")?.scrollIntoView({
-      behavior: "smooth"
+    setSample({
+      title: "Parcel request summary", district, mandal, village, survey,
+      extent: "Awaiting verified parcel boundary", declaredUse: "Not supplied",
+      finding: "No observation available yet", terrain: "Pending assessment",
+      terrainNote: "A verified parcel polygon and elevation data are required. This prototype does not submit a live processing job."
     });
+    setRequest("Request details prepared locally. Live parcel lookup is not connected.");
+  }
+  function pilot(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setPilotMessage("Pilot request draft prepared in this browser. No message was sent because a verified contact endpoint is not configured.");
   }
 
-  function downloadDossier() {
-    window.print();
-  }
-
-  const scoreLabel =
-    active.score >= 750
-      ? "Higher demo score"
-      : active.score >= 600
-      ? "Moderate demo score"
-      : "Lower demo score";
+  const isSample = sample.title !== "Parcel request summary";
 
   return (
-    <main>
+    <main className="app-shell">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">F</div>
-          <div>
-            <strong>FARMLAND</strong>
-            <span>TECHNOLOGIES</span>
-          </div>
-        </div>
-
-        <div className="nav-label">WORKSPACE</div>
-        <a className="nav-item selected" href="#overview">▦ Dashboard</a>
-        <a className="nav-item" href="#assessments">▤ Assessments</a>
-        <a className="nav-item" href="#new-assessment">＋ New assessment</a>
-        <a className="nav-item" href="#satellite">◎ Satellite insights</a>
-        <a className="nav-item" href="#report">▧ Reports</a>
-
-        <div className="sidebar-bottom">
-          <div className="demo-tag">DEMO ENVIRONMENT</div>
-          <p>Land intelligence for smarter agricultural finance.</p>
-          <span>Version 1.0 · Prototype</span>
-        </div>
+        <a className="brand" href="#top"><span className="brand-mark">F</span><span><b>FARMLAND</b><small>TECHNOLOGIES</small></span></a>
+        <p className="side-kicker">ANTHARIKSH PLATFORM</p>
+        <nav className="side-nav">
+          <a className="active" href="#workspace"><i>01</i> Workspace</a>
+          <a href="#workflow"><i>02</i> How it works</a>
+          <a href="#report"><i>03</i> Sample report</a>
+          <a href="#pilot"><i>04</i> Pilot programme</a>
+        </nav>
+        <div className="sidebar-foot"><span className="prototype-dot" /><div><b>Prototype environment</b><small>Live data integrations are not enabled</small></div></div>
       </aside>
 
-      <section className="main">
-        <header className="topbar">
-          <div>
-            <div className="eyebrow">FARMLAND INTELLIGENCE PLATFORM</div>
-            <h1>Land Assessment Dashboard</h1>
-          </div>
-          <div className="top-right">
-            <span className="live-dot"></span>
-            Prototype mode
-          </div>
-        </header>
-
-        <div className="content">
-          <div className="notice">
-            <strong>DEMO DATA:</strong> This prototype uses illustrative
-            records. No government land records, bank databases or live
-            satellite services are connected.
-          </div>
-
-          <section id="overview">
-            <div className="section-heading">
-              <div>
-                <h2>Overview</h2>
-                <p>Your agricultural land intelligence at a glance.</p>
-              </div>
-              <a className="primary-btn" href="#new-assessment">
-                + New assessment
-              </a>
+      <div className="main-area" id="top">
+        <header className="topbar"><div className="mobile-brand"><span className="brand-mark">F</span><b>FARMLAND</b></div><div className="topbar-meta">GEOSPATIAL INTELLIGENCE <span /> ANDHRA PRADESH</div><a href="#pilot" className="topbar-link">Discuss a pilot ↗</a></header>
+        <div className="page-content">
+          <section className="hero">
+            <div className="hero-copy">
+              <div className="eyebrow"><span /> LAND OBSERVATION & PARCEL INTELLIGENCE</div>
+              <h1>See the land.<br /><em>Understand the risk.</em></h1>
+              <p>Satellite-informed agricultural land observations designed to support review by banks, PACS institutions and field teams.</p>
+              <div className="hero-actions"><a className="button button-primary" href="#workspace">Explore workspace ↓</a><a className="button button-quiet" href="#workflow">Platform architecture ↗</a></div>
+              <div className="hero-note">ⓘ &nbsp; Demonstration only — this prototype does not verify ownership, title, creditworthiness or lending eligibility.</div>
             </div>
+            <div className="hero-visual"><div className="visual-grid" /><div className="field field-a" /><div className="field field-b" /><div className="field field-c" /><div className="field field-d" /><div className="map-pin" /><div className="visual-label">SAMPLE PARCEL VIEW<small>Illustrative graphic · not live imagery</small></div><div className="visual-coordinates">16.54° N · 81.52° E<small>REFERENCE AREA ONLY</small></div></div>
+          </section>
 
-            <div className="stats-grid">
-              <div className="stat-card">
-                <span>Total assessments</span>
-                <strong>{assessments.length}</strong>
-                <small>Illustrative records</small>
-              </div>
-              <div className="stat-card">
-                <span>Average farmland score</span>
-                <strong>
-                  {Math.round(
-                    assessments.reduce((a, b) => a + b.score, 0) /
-                      assessments.length
-                  )}
-                </strong>
-                <small>Experimental score / 900</small>
-              </div>
-              <div className="stat-card">
-                <span>Total land assessed</span>
-                <strong>
-                  {assessments
-                    .reduce(
-                      (sum, item) =>
-                        sum + (parseFloat(item.extent) || 0),
-                      0
-                    )
-                    .toFixed(2)}
-                </strong>
-                <small>Acres · based on demo entries</small>
-              </div>
-              <div className="stat-card">
-                <span>Data connections</span>
-                <strong>0</strong>
-                <small>Live integrations pending</small>
+          <div className="trust-strip"><div><b>01</b> Transparent data status</div><div><b>02</b> Parcel-first workflow</div><div><b>03</b> Auditable observations</div><div><b>04</b> Human review required</div></div>
+
+          <section className="section-block" id="workspace">
+            <div className="section-heading"><div><div className="eyebrow">01 / LAND VERIFICATION WORKSPACE</div><h2>Start with a parcel.</h2><p>Enter a location or load a sample scenario to explore the review experience.</p></div><span className="section-index">01 — 04</span></div>
+            <div className="workspace-grid">
+              <form className="panel lookup-panel" onSubmit={lookup}>
+                <div className="panel-top"><div><span className="panel-kicker">PARCEL IDENTIFICATION</span><h3>Find a land parcel</h3></div><span className="step-number">A</span></div>
+                <label>District<select value={district} onChange={e=>setDistrict(e.target.value)}>{districts.map(d=><option key={d}>{d}</option>)}</select></label>
+                <div className="input-pair"><label>Mandal<input value={mandal} onChange={e=>setMandal(e.target.value)} placeholder="e.g. Bhimavaram" required /></label><label>Revenue village<input value={village} onChange={e=>setVillage(e.target.value)} placeholder="e.g. Vendra" required /></label></div>
+                <label>Survey number<input value={survey} onChange={e=>setSurvey(e.target.value)} placeholder="e.g. 214/2A" required /></label>
+                <button className="button button-primary button-wide" type="submit">Prepare parcel request →</button>
+                {request && <p className="inline-feedback">{request}</p>}
+                <p className="form-footnote">A survey number alone may not uniquely identify a parcel. A verified cadastral boundary is required before analysis.</p>
+              </form>
+
+              <div className="panel sample-panel">
+                <div className="panel-top"><div><span className="panel-kicker">ONE-CLICK DEMONSTRATION</span><h3>Explore sample outputs</h3></div><span className="sample-tag">SAMPLE DATA</span></div>
+                <button className={"sample-choice "+(sample.title===paddy.title?"chosen":"")} type="button" onClick={()=>load(paddy)}><span className="sample-thumb paddy-thumb" /><span className="sample-choice-copy"><b>West Godavari paddy parcel</b><small>Bhimavaram · Vendra · 214/2A</small><em>Illustrative healthy-crop scenario</em></span><span className="choice-arrow">↗</span></button>
+                <button className={"sample-choice "+(sample.title===aqua.title?"chosen":"")} type="button" onClick={()=>load(aqua)}><span className="sample-thumb water-thumb" /><span className="sample-choice-copy"><b>Undi aquaculture discrepancy</b><small>Undi · Chilukuru · 88/1B</small><em>Illustrative land-use review scenario</em></span><span className="choice-arrow">↗</span></button>
+                <div className="sample-disclaimer"><b>Important:</b> Fictional demonstration records only. Not verified parcels, satellite findings or government records.</div>
               </div>
             </div>
           </section>
 
-          <section className="two-column" id="assessments">
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Land assessments</h2>
-                  <p>Search and select a sample land parcel.</p>
-                </div>
+          <section className="section-block dossier-section" id="report">
+            <div className="section-heading"><div><div className="eyebrow">02 / PARCEL OBSERVATION DOSSIER</div><h2>{sample.title}</h2><p>{sample.village} · {sample.mandal} · {sample.district} &nbsp; / &nbsp; Survey {sample.survey}</p></div><span className="status-chip"><i /> {isSample?"SAMPLE SCENARIO":"REQUEST PENDING"}</span></div>
+            <div className="dossier-grid">
+              <div className="panel dossier-main">
+                <div className="dossier-banner"><div><span className="panel-kicker">PARCEL REFERENCE</span><h3>{sample.survey}</h3><p>{sample.extent} <span>·</span> {sample.declaredUse}</p></div><div className="parcel-stamp">FT<small>OBSERVATION</small></div></div>
+                <div className="dossier-details"><div><small>DISTRICT</small><b>{sample.district}</b></div><div><small>MANDAL</small><b>{sample.mandal}</b></div><div><small>VILLAGE</small><b>{sample.village}</b></div><div><small>SURVEY NUMBER</small><b>{sample.survey}</b></div></div>
+                <div className="finding-block"><span>⌁</span><div><small>OBSERVATION SUMMARY</small><b>{sample.finding}</b><p>{isSample?"Demonstration scenario. No satellite scene was processed.":"No live observation is available. Connect a verified processing pipeline."}</p></div></div>
+                <div className="indicator-grid"><div className="indicator-card"><small>NDVI · VEGETATION</small><b>Not measured</b><span>Satellite connection pending</span></div><div className="indicator-card"><small>NDWI · WATER</small><b>Not measured</b><span>Satellite connection pending</span></div></div>
+                <div className="dossier-foot"><span>DATA QUALITY</span><b>Awaiting live integration</b></div>
               </div>
-              <input
-                className="search-input"
-                placeholder="Search survey number or owner..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-
-              <div className="assessment-list">
-                {filtered.map((item) => (
-                  <button
-                    key={item.id}
-                    className={`assessment-row ${
-                      active.id === item.id ? "active-row" : ""
-                    }`}
-                    onClick={() => setActive(item)}
-                  >
-                    <div className="parcel-icon">⌂</div>
-                    <div className="parcel-info">
-                      <strong>Survey No. {item.survey}</strong>
-                      <span>{item.owner} · {item.extent}</span>
-                    </div>
-                    <div className="row-score">{item.score}</div>
-                  </button>
-                ))}
-                {filtered.length === 0 && (
-                  <p className="empty">No matching assessments found.</p>
-                )}
+              <div className="dossier-side">
+                <div className="panel status-panel"><div className="panel-top"><div><span className="panel-kicker">VERIFICATION CHECKLIST</span><h3>Evidence status</h3></div><span className="step-number">B</span></div>
+                  <div className="evidence-row"><span>○</span><div><b>Cadastral boundary</b><small>Not connected / not verified</small></div><em>PENDING</em></div>
+                  <div className="evidence-row"><span>○</span><div><b>Satellite imagery</b><small>ESA / Copernicus not connected</small></div><em>PENDING</em></div>
+                  <div className="evidence-row"><span>○</span><div><b>e-Panta cross-check</b><small>Government source not connected</small></div><em>PENDING</em></div>
+                  <div className="evidence-row"><span>○</span><div><b>Ownership / title</b><small>Outside current prototype scope</small></div><em>MANUAL</em></div>
+                </div>
+                <div className="panel terrain-panel"><span className="panel-kicker">TERRAIN CONTEXT</span><h3>{sample.terrain}</h3><p>{sample.terrainNote}</p><div className="terrain-note">Contextual review prompt — not a measured risk rating.</div></div>
               </div>
             </div>
-
-            <div className="panel selected-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Selected parcel</h2>
-                  <p>Illustrative parcel information</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-
-              <div className="parcel-title">
-                <div>
-                  <span className="muted">SURVEY NUMBER</span>
-                  <h2>{active.survey}</h2>
-                </div>
-                <div className="score-circle">
-                  <strong>{active.score}</strong>
-                  <span>/ 900</span>
-                </div>
-              </div>
-
-              <div className="details-grid">
-                <div><span>Owner</span><strong>{active.owner}</strong></div>
-                <div><span>Extent</span><strong>{active.extent}</strong></div>
-                <div><span>Village</span><strong>{active.village}</strong></div>
-                <div><span>District</span><strong>{active.district}</strong></div>
-              </div>
-
-              <div className="score-description">
-                <strong>{scoreLabel}</strong>
-                <p>
-                  Experimental prototype indicator only. Not a credit
-                  rating, title certification or lending recommendation.
-                </p>
-              </div>
-
-              <button className="primary-btn full-btn" onClick={downloadDossier}>
-                ↓ Generate 3-page dossier (Print / PDF)
-              </button>
-            </div>
+            <div className="report-action-row"><div><b>Need a shareable review document?</b><small>Print a clearly labelled sample observation report for discussion.</small></div><button className="button button-dark" onClick={()=>window.print()}>Print / Save report ↓</button></div>
           </section>
 
-          <section className="panel map-panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Parcel boundary preview</h2>
-                <p>Illustrative boundary — not a cadastral survey map.</p>
-              </div>
-              <span className="status-pill">SAMPLE GEOMETRY</span>
+          <section className="section-block" id="workflow">
+            <div className="section-heading"><div><div className="eyebrow">03 / PLATFORM ARCHITECTURE</div><h2>From parcel input to review-ready evidence.</h2><p>Production processing belongs in a secured backend — not inside the browser.</p></div><span className="section-index">03 — 04</span></div>
+            <div className="workflow">
+              <div className="workflow-step"><i>01</i><span>⌖</span><h3>Parcel input</h3><p>District, mandal, village and survey reference.</p><small>USER WORKSPACE</small></div><b className="workflow-arrow">→</b>
+              <div className="workflow-step"><i>02</i><span>▦</span><h3>Boundary check</h3><p>Resolve and validate an official parcel polygon.</p><small>CADASTRAL SOURCE</small></div><b className="workflow-arrow">→</b>
+              <div className="workflow-step"><i>03</i><span>◉</span><h3>Observation engine</h3><p>Process optical, radar and terrain datasets.</p><small>BACKEND PIPELINE</small></div><b className="workflow-arrow">→</b>
+              <div className="workflow-step"><i>04</i><span>▤</span><h3>Evidence dossier</h3><p>Show dates, sources, indicators and limitations.</p><small>HUMAN REVIEW</small></div>
             </div>
-
-            <div className="map">
-              <div className="map-label">DEMO LAND PARCEL</div>
-              <svg viewBox="0 0 800 300" role="img" aria-label="Illustrative land parcel boundary">
-                <path d="M0 80 L800 35 M0 220 L800 250 M130 0 L170 300 M600 0 L560 300" className="map-road"/>
-                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-shape"/>
-                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-outline"/>
-                <text x="365" y="145" className="map-text">SURVEY {active.survey}</text>
-                <text x="365" y="165" className="map-subtext">Illustrative boundary</text>
-              </svg>
-              <div className="map-legend"><span></span> Sample parcel boundary</div>
-            </div>
+            <div className="integration-note"><div><b>Integration status</b><p>Google Earth Engine, ESA Copernicus, cadastral records and e-Panta are not connected in this prototype.</p></div><span>NOT CONNECTED</span></div>
           </section>
 
-          <section className="two-column" id="satellite">
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Satellite indicators</h2>
-                  <p>Illustrative vegetation and water indicators.</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-              <div className="indicator">
-                <div><span>NDVI</span><strong>0.72</strong></div>
-                <div className="meter"><span style={{ width: "72%" }} /></div>
-                <small>Illustrative vegetation index value</small>
-              </div>
-              <div className="indicator">
-                <div><span>NDWI</span><strong>0.31</strong></div>
-                <div className="meter water"><span style={{ width: "31%" }} /></div>
-                <small>Illustrative water index value</small>
-              </div>
-              <div className="data-note">
-                No satellite imagery has been processed for this parcel.
-                Values above are sample values, not observations.
-              </div>
-            </div>
-
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Financial exposure</h2>
-                  <p>Example loan and encumbrance entries.</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-              <div className="loan-row">
-                <div><strong>Sample crop loan</strong><span>Illustrative bank record</span></div>
-                <strong>{money(85000)}</strong>
-              </div>
-              <div className="loan-row">
-                <div><strong>Sample agricultural loan</strong><span>Illustrative bank record</span></div>
-                <strong>{money(40000)}</strong>
-              </div>
-              <div className="loan-total">
-                <span>Total sample exposure</span>
-                <strong>{money(125000)}</strong>
-              </div>
-              <div className="data-note">
-                No bank or cross-bank database is connected. These are
-                not verified debts or liens.
-              </div>
-            </div>
+          <section className="pilot-section" id="pilot">
+            <div className="pilot-copy"><div className="eyebrow">04 / FIELD VALIDATION</div><h2>Prove the workflow<br /><em>with five villages.</em></h2><p>Start with a small, supervised pilot in the Bhimavaram / West Godavari region. Validate parcel matching, observation quality and reviewer usefulness before scaling.</p><div className="pilot-location"><span>⌖</span><div><b>Bhimavaram, Andhra Pradesh</b><small>Proposed pilot region · location reference only</small></div></div></div>
+            <form className="pilot-form" onSubmit={pilot}><span className="panel-kicker">PILOT INTEREST</span><h3>Request a 5-village pilot</h3><label>Your name<input value={pilotName} onChange={e=>setPilotName(e.target.value)} placeholder="Name" required /></label><label>Institution / organisation<input value={institution} onChange={e=>setInstitution(e.target.value)} placeholder="Bank, PACS or organisation" required /></label><button className="button button-primary button-wide" type="submit">Prepare pilot request →</button>{pilotMessage&&<p className="inline-feedback">{pilotMessage}</p>}<small className="form-footnote">This demo form prepares a local draft only. A verified contact email / submission endpoint must be configured before requests can be sent.</small></form>
           </section>
 
-          <section className="panel create-panel" id="new-assessment">
-            <div className="panel-heading">
-              <div>
-                <h2>Create a land assessment</h2>
-                <p>Enter a sample parcel to add it to the dashboard.</p>
-              </div>
-              <span className="status-pill">MANUAL DEMO ENTRY</span>
-            </div>
-
-            <form onSubmit={createAssessment}>
-              <div className="form-grid">
-                <label>
-                  Survey number *
-                  <input value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder="e.g. 142/2A" required />
-                </label>
-                <label>
-                  Owner name *
-                  <input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Enter sample owner name" required />
-                </label>
-                <label>
-                  Land extent *
-                  <input value={extent} onChange={(e) => setExtent(e.target.value)} placeholder="e.g. 2.5 acres" required />
-                </label>
-                <label>
-                  Village
-                  <input value={village} onChange={(e) => setVillage(e.target.value)} required />
-                </label>
-                <label>
-                  District
-                  <input value={district} onChange={(e) => setDistrict(e.target.value)} required />
-                </label>
-              </div>
-              <button className="primary-btn" type="submit">Create demo assessment</button>
-              {notice && <p className="form-notice">{notice}</p>}
-            </form>
-          </section>
-
-          <section className="report-print" id="report">
-            <div className="report-page">
-              <div className="report-brand">FARMLAND TECHNOLOGIES</div>
-              <h1>AGRICULTURAL LAND UNDERWRITING DOSSIER</h1>
-              <p className="report-subtitle">Page 1 of 3 · Digital land profile</p>
-              <div className="report-warning">DEMO REPORT — NOT AN OFFICIAL LAND RECORD OR TITLE CERTIFICATE</div>
-              <h2>1. Parcel identification</h2>
-              <p><b>Survey number:</b> {active.survey}</p>
-              <p><b>Owner entered:</b> {active.owner}</p>
-              <p><b>Extent entered:</b> {active.extent}</p>
-              <p><b>Village / District:</b> {active.village}, {active.district}</p>
-              <h2>2. Title and ownership verification</h2>
-              <p>Verification status: <b>Not connected / Not verified</b></p>
-              <p>Official land records and cadastral maps have not been accessed. Ownership details above are manual demo entries.</p>
-              <h2>3. Parcel boundary</h2>
-              <p>Boundary status: illustrative sample geometry only. Not suitable for legal, lending or surveying purposes.</p>
-              <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-
-            <div className="report-page">
-              <div className="report-brand">FARMLAND TECHNOLOGIES</div>
-              <h1>FINANCIAL EXPOSURE PROFILE</h1>
-              <p className="report-subtitle">Page 2 of 3 · Illustrative financial entries</p>
-              <div className="report-warning">DEMO REPORT — NO BANK DATA CONNECTION</div>
-              <h2>4. Sample loan records</h2>
-              <table>
-                <tbody>
-                  <tr><th>Record</th><th>Illustrative amount</th></tr>
-                  <tr><td>Sample crop loan</td><td>{money(85000)}</td></tr>
-                  <tr><td>Sample agricultural loan</td><td>{money(40000)}</td></tr>
-                  <tr><th>Total sample exposure</th><th>{money(125000)}</th></tr>
-                </tbody>
-              </table>
-              <h2>5. Encumbrance review</h2>
-              <p>Status: <b>Not verified</b></p>
-              <p>No institutional loan, lien, mortgage or cross-bank database has been queried. The sample entries above must not be interpreted as actual liabilities.</p>
-              <h2>6. Data limitations</h2>
-              <p>Bank records require authorized institutional access or verified documents supplied through an approved workflow.</p>
-              <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-
-            <div className="report-page">
-              <div className="report-brand">FARMLAND TECHNOLOGIES</div>
-              <h1>SATELLITE INDICATORS & EXPERIMENTAL SCORE</h1>
-              <p className="report-subtitle">Page 3 of 3 · Illustrative analysis</p>
-              <div className="report-warning">DEMO REPORT — NO SATELLITE PROCESSING PERFORMED</div>
-              <h2>7. Sample earth observation indicators</h2>
-              <p><b>NDVI:</b> 0.72 — illustrative value, not a measured observation.</p>
-              <p><b>NDWI:</b> 0.31 — illustrative value, not a measured observation.</p>
-              <p><b>Observation date:</b> Not available.</p>
-              <h2>8. Experimental Farmland Score</h2>
-              <div className="report-score">{active.score} <span>/ 900</span></div>
-              <p>This score is randomly generated for demonstration. It is not a validated model, credit rating, risk decision or lending recommendation.</p>
-              <h2>9. Important disclaimer</h2>
-              <p>This prototype dossier contains manually entered and illustrative information. It does not establish land ownership, legal title, boundaries, debt exposure, crop status or land-use classification. Independent verification is required before any financial or legal decision.</p>
-              <div className="report-footer">Farmland Technologies · Prototype report · {new Date().toLocaleDateString("en-IN")}</div>
-            </div>
-          </section>
-
-          <footer className="footer">
-            © 2026 Farmland Technologies · Investor demo prototype · All sample data is illustrative.
-          </footer>
+          <footer className="footer"><div className="footer-brand"><span className="brand-mark">F</span><div><b>FARMLAND TECHNOLOGIES</b><small>Geospatial intelligence for agricultural land review.</small></div></div><div className="footer-location">Bhimavaram · Andhra Pradesh, India</div><div className="footer-bottom"><span>© 2026 Farmland Technologies</span><span>Prototype · Sample information only · No live data connection</span><span>Contact email and LinkedIn profile: to be configured</span></div></footer>
         </div>
-      </section>
+      </div>
     </main>
   );
 }
