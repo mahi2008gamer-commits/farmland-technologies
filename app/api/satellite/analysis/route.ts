@@ -61,16 +61,16 @@ export async function POST(request: Request) {
 function setup() {
   return {
     input: [{ bands: ["B03", "B04", "B08", "dataMask"], units: "REFLECTANCE" }],
-    output: { id: "indices", bands: 2, sampleType: "FLOAT32" }
+    output: [{ id: "indices", bands: 2, sampleType: "FLOAT32" }, { id: "dataMask", bands: 1, sampleType: "UINT8" }]
   };
 }
 function evaluatePixel(s) {
-  if (s.dataMask === 0) return [NaN, NaN];
+  if (s.dataMask === 0) return { indices: [0, 0], dataMask: [0] };
   const ndviDenominator = s.B08 + s.B04;
   const ndwiDenominator = s.B03 + s.B08;
   const ndvi = ndviDenominator === 0 ? NaN : (s.B08 - s.B04) / ndviDenominator;
   const ndwi = ndwiDenominator === 0 ? NaN : (s.B03 - s.B08) / ndwiDenominator;
-  return [ndvi, ndwi];
+  return { indices: [ndvi, ndwi], dataMask: [s.dataMask] };
 }`;
 
     const statsResponse = await fetch(STATS_URL, {
