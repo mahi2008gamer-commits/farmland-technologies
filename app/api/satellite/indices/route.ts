@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
 
 const TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token";
-const STATS_URL = "https://sh.dataspace.copernicus.eu/api/v1/statistics";
+const STATS_URL = "https://sh.dataspace.copernicus.eu/statistics/v1";
 
 const EVALSCRIPT = `//VERSION=3
 function setup() {
