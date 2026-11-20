@@ -7,18 +7,31 @@ type SearchForm = {
   district: string;
   mandal: string;
   village: string;
-  surveyNumber: string;
+  latitude: string;
+  longitude: string;
   pattadarName: string;
 };
 
 type SearchStatus = "idle" | "checking" | "unavailable" | "demo";
+
+type SatelliteAnalysis = {
+  status: "ready" | "partial" | "unavailable";
+  message: string;
+  ndviMean?: number;
+  ndwiMean?: number;
+  observationDate?: string;
+  sceneId?: string;
+  validPixelCount?: number;
+  imageDataUrl?: string;
+};
 
 const initialForm: SearchForm = {
   state: "Andhra Pradesh",
   district: "",
   mandal: "",
   village: "",
-  surveyNumber: "",
+  latitude: "",
+  longitude: "",
   pattadarName: ""
 };
 
@@ -49,8 +62,10 @@ export default function Home() {
   const [reportOpen, setReportOpen] = useState(false);
   const [activeReportTab, setActiveReportTab] = useState(1);
   const [reportId, setReportId] = useState("");
+  const [satellite, setSatellite] = useState<SatelliteAnalysis | null>(null);
 
-  const hasLocation = Boolean(form.district.trim() && form.mandal.trim() && form.village.trim() && form.surveyNumber.trim());
+  const hasCoordinates = Number.isFinite(Number(form.latitude)) && Number.isFinite(Number(form.longitude)) && form.latitude.trim() !== "" && form.longitude.trim() !== "" && Number(form.latitude) >= -90 && Number(form.latitude) <= 90 && Number(form.longitude) >= -180 && Number(form.longitude) <= 180;
+  const hasLocation = Boolean(form.district.trim() && form.mandal.trim() && form.village.trim() && hasCoordinates);
 
   const update = (key: keyof SearchForm, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -63,14 +78,15 @@ export default function Home() {
   async function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!hasLocation) {
-      setMessage("District, Mandal, Village and Survey Number are required.");
+      setMessage("District, Mandal, Village, valid latitude and valid longitude are required.");
       return;
     }
     setStatus("checking");
     setReportOpen(true);
     setActiveReportTab(1);
     setReportId("FT-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-DEMO");
-    setMessage("Checking whether an authorised live land-record connection is available…");
+    setSatellite(null);
+    setMessage("Checking official land-record availability and requesting Sentinel-2 satellite analysis…");
     try {
       const response = await fetch("/api/land-records/search", {
         method: "POST",
@@ -78,6 +94,16 @@ export default function Home() {
         body: JSON.stringify(form)
       });
       const result = await response.json();
+      try {
+        const satelliteResponse = await fetch("/api/satellite/analysis", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ latitude: Number(form.latitude), longitude: Number(form.longitude) })
+        });
+        const satelliteResult = await satelliteResponse.json();
+        setSatellite(satelliteResult);
+      } catch {
+        setSatellite({ status: "unavailable", message: "Satellite analysis service could not be reached." });
+      }
       if (response.ok && result.verified === true) {
         setStatus("unavailable");
         setMessage("A live source response was received. Review each source and its verification timestamp before relying on it.");
@@ -88,6 +114,7 @@ export default function Home() {
     } catch {
       setStatus("unavailable");
       setMessage("The land-record connector is not available in this deployment. Your inputs are shown only as an unverified draft.");
+      setSatellite({ status: "unavailable", message: "Satellite analysis could not be completed. Check the Copernicus credentials and try again." });
     }
   }
 
@@ -97,14 +124,19 @@ export default function Home() {
       district: "Guntur",
       mandal: "Demo Mandal",
       village: "Demo Village",
-      surveyNumber: "142/2A",
+      latitude: "16.3067",
+      longitude: "80.4365",
       pattadarName: "Sample Pattadar (DEMO)"
     });
+    setSatellite(null);
     setStatus("demo");
     setMessage("Illustrative sample loaded. These values are fictional and are not connected to a government record.");
     setReportId("FT-DEMO-1422A");
     setReportOpen(true);
     setActiveReportTab(1);
+    fetch("/api/satellite/analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ latitude: 16.3067, longitude: 80.4365 }) })
+      .then((response) => response.json()).then((result) => setSatellite(result))
+      .catch(() => setSatellite({ status: "unavailable", message: "Satellite analysis is unavailable for this sample preview." }));
   }
 
   const reportSections = useMemo(() => [
@@ -165,8 +197,8 @@ export default function Home() {
       <section className="search-section" id="land-search">
         <div className="section-intro">
           <div className="eyebrow dark-eyebrow">01 / LAND VERIFICATION WORKSPACE</div>
-          <h2>Start with a<br /><em>survey number.</em></h2>
-          <p>Enter the parcel’s administrative location and survey reference. The workspace will prepare a verification dossier and show which official sources still need to be checked.</p>
+          <h2>Start with<br /><em>coordinates.</em></h2>
+          <p>Enter the parcel’s administrative location and map coordinates. Only the survey-number input is replaced; the rest of the website remains unchanged.</p>
           <div className="source-assurance"><Icon name="shield" /><span><strong>No fabricated records</strong><small>Live government integration is not yet connected in this prototype.</small></span></div>
         </div>
         <div className="search-card">
@@ -181,10 +213,11 @@ export default function Home() {
               <label>Village <input value={form.village} onChange={(e) => update("village", e.target.value)} placeholder="Enter village" required /></label>
             </div>
             <div className="form-row">
-              <label>Survey number <input value={form.surveyNumber} onChange={(e) => update("surveyNumber", e.target.value)} placeholder="e.g. 142/2A" required /></label>
-              <label>Pattadar name <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label>
+              <label>Latitude <input inputMode="decimal" type="number" step="any" min="-90" max="90" value={form.latitude} onChange={(e) => update("latitude", e.target.value)} placeholder="e.g. 16.3067" required /></label>
+              <label>Longitude <input inputMode="decimal" type="number" step="any" min="-180" max="180" value={form.longitude} onChange={(e) => update("longitude", e.target.value)} placeholder="e.g. 80.4365" required /></label>
             </div>
-            <div className="privacy-note"><Icon name="shield" /><span>Do not enter Aadhaar, bank account numbers, phone numbers or other sensitive identifiers.</span></div>
+            <div className="form-row"><label>Pattadar name <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">WGS84 coordinates · Decimal degrees</div></div>
+            <div className="privacy-note"><Icon name="shield" /><span>Coordinates identify a map point, not a legally verified cadastral boundary. Do not enter Aadhaar or other sensitive identifiers.</span></div>
             <div className="form-actions">
               <button className="button button-dark" type="submit" disabled={status === "checking"}>{status === "checking" ? "Checking sources…" : "Prepare verification dossier"} <Icon name="arrow" /></button>
               <button className="demo-button" type="button" onClick={loadDemo}>Load sample preview</button>
@@ -205,12 +238,12 @@ export default function Home() {
             {reportSections.map((item) => <button key={item.id} role="tab" aria-selected={activeReportTab === item.id} className={activeReportTab === item.id ? "active" : ""} onClick={() => setActiveReportTab(item.id)}><span>0{item.id}</span><b>{item.title}</b><small>{item.subtitle}</small></button>)}
           </div>
           <div className="report-page-preview">
-            <ReportPage form={form} page={activeReportTab} status={status} reportId={reportId} />
+            <ReportPage form={form} page={activeReportTab} status={status} reportId={reportId} satellite={satellite} />
           </div>
           <div className="print-all-pages" aria-hidden="true">
-            <ReportPage form={form} page={1} status={status} reportId={reportId} />
-            <ReportPage form={form} page={2} status={status} reportId={reportId} />
-            <ReportPage form={form} page={3} status={status} reportId={reportId} />
+            <ReportPage form={form} page={1} status={status} reportId={reportId} satellite={satellite} />
+            <ReportPage form={form} page={2} status={status} reportId={reportId} satellite={satellite} />
+            <ReportPage form={form} page={3} status={status} reportId={reportId} satellite={satellite} />
           </div>
           <div className="report-footnote"><Icon name="shield" /> This dossier is a workflow preview, not a title certificate, encumbrance certificate, legal opinion or credit decision.</div>
         </section>
@@ -265,14 +298,14 @@ export default function Home() {
   );
 }
 
-function ReportPage({ form, page, status, reportId }: { form: SearchForm; page: number; status: SearchStatus; reportId: string }) {
+function ReportPage({ form, page, status, reportId, satellite }: { form: SearchForm; page: number; status: SearchStatus; reportId: string; satellite: SatelliteAnalysis | null }) {
   const demo = status === "demo";
   const stateLabel = demo ? "DEMO INPUT" : "USER-ENTERED · NOT VERIFIED";
   if (page === 1) {
-    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 01</div><h3>Parcel identity<br /><em>& source context.</em></h3><div className="dossier-alert">{demo ? "ILLUSTRATIVE SAMPLE — NOT A GOVERNMENT RECORD" : "DRAFT DOSSIER — OFFICIAL RECORDS NOT YET VERIFIED"}</div><div className="dossier-fields"><div><small>STATE</small><strong>{form.state || "—"}</strong></div><div><small>DISTRICT</small><strong>{form.district || "—"}</strong></div><div><small>MANDAL / TALUK</small><strong>{form.mandal || "—"}</strong></div><div><small>VILLAGE</small><strong>{form.village || "—"}</strong></div><div><small>SURVEY NUMBER</small><strong>{form.surveyNumber || "—"}</strong></div><div><small>PATTADAR NAME · OPTIONAL</small><strong>{form.pattadarName || "Not provided"}</strong></div></div><div className="dossier-section"><span>01</span><div><h4>Parcel reference</h4><p>The location and survey reference above are supplied as search inputs. They do not independently establish ownership, possession, extent or legal title.</p></div></div><div className="dossier-section"><span>02</span><div><h4>Source provenance</h4><p>Reference ID: {reportId || "Pending"}<br />Input status: {stateLabel}<br />Government source response: Not received</p></div></div><div className="dossier-footer"><span>CONFIDENTIAL WORKFLOW PREVIEW · VERIFY AGAINST ORIGINAL GOVERNMENT RECORDS</span><b>01 / 03</b></div></article>;
+    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 01</div><h3>Parcel identity<br /><em>& source context.</em></h3><div className="dossier-alert">{demo ? "ILLUSTRATIVE SAMPLE — NOT A GOVERNMENT RECORD" : "DRAFT DOSSIER — OFFICIAL RECORDS NOT YET VERIFIED"}</div><div className="dossier-fields"><div><small>STATE</small><strong>{form.state || "—"}</strong></div><div><small>DISTRICT</small><strong>{form.district || "—"}</strong></div><div><small>MANDAL / TALUK</small><strong>{form.mandal || "—"}</strong></div><div><small>VILLAGE</small><strong>{form.village || "—"}</strong></div><div><small>LATITUDE</small><strong>{form.latitude || "—"}</strong></div><div><small>LONGITUDE</small><strong>{form.longitude || "—"}</strong></div><div><small>PATTADAR NAME · OPTIONAL</small><strong>{form.pattadarName || "Not provided"}</strong></div></div><div className="dossier-section"><span>01</span><div><h4>Parcel reference</h4><p>The location and survey reference above are supplied as search inputs. They do not independently establish ownership, possession, extent or legal title.</p></div></div><div className="dossier-section"><span>02</span><div><h4>Source provenance</h4><p>Reference ID: {reportId || "Pending"}<br />Input status: {stateLabel}<br />Government source response: Not received</p></div></div><div className="dossier-footer"><span>CONFIDENTIAL WORKFLOW PREVIEW · VERIFY AGAINST ORIGINAL GOVERNMENT RECORDS</span><b>01 / 03</b></div></article>;
   }
   if (page === 2) {
-    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 02</div><h3>Record verification<br /><em>& document checks.</em></h3><div className="dossier-alert">NO LIVE 1-B / ADANGAL CONNECTION IS CONFIGURED</div><div className="verification-table"><div className="table-head"><span>RECORD / FIELD</span><span>STATUS</span><span>SOURCE</span></div>{[["1-B / Record of Rights","Not verified","MeeBhoomi"],["Adangal / crop record","Not verified","MeeBhoomi"],["Pattadar details","Not verified","MeeBhoomi"],["Land extent","Not available","Official extract"],["Mutation / changes","Not verified","Revenue source"],["Encumbrance / mortgage","Not checked","Registration source"]].map((row) => <div className="table-row" key={row[0]}><strong>{row[0]}</strong><span className="status-unchecked">{row[1]}</span><small>{row[2]}</small></div>)}</div><div className="dossier-section"><span>03</span><div><h4>What is required to verify</h4><p>Open the official state portal, select the matching revenue jurisdiction, retrieve the current extract and compare the survey subdivision, pattadar and extent. Record the document date and source URL.</p></div></div><div className="dossier-source-links"><a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">OPEN MEEBHOOMI ↗</a><a href="https://dilrmp.gov.in/dilrmpold/State-RoR-Web" target="_blank" rel="noreferrer">STATE RoR LINKS ↗</a></div><div className="dossier-footer"><span>NO OWNERSHIP OR LIABILITY CONCLUSION HAS BEEN DRAWN</span><b>02 / 03</b></div></article>;
+    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 02</div><h3>Record verification<br /><em>& document checks.</em></h3><div className="dossier-alert">NO LIVE 1-B / ADANGAL CONNECTION IS CONFIGURED</div><div className="verification-table"><div className="table-head"><span>RECORD / FIELD</span><span>STATUS</span><span>SOURCE</span></div>{[["1-B / Record of Rights","Not verified","MeeBhoomi"],["Adangal / crop record","Not verified","MeeBhoomi"],["Pattadar details","Not verified","MeeBhoomi"],["Land extent","Not available","Official extract"],["Mutation / changes","Not verified","Revenue source"],["Encumbrance / mortgage","Not checked","Registration source"]].map((row) => <div className="table-row" key={row[0]}><strong>{row[0]}</strong><span className="status-unchecked">{row[1]}</span><small>{row[2]}</small></div>)}</div><div className="satellite-index-panel"><h4>Satellite-derived indicators</h4><div className="satellite-index-grid"><div><small>NDVI · VEGETATION</small><strong>{satellite?.ndviMean != null ? satellite.ndviMean.toFixed(3) : "Not measured"}</strong></div><div><small>NDWI · WATER</small><strong>{satellite?.ndwiMean != null ? satellite.ndwiMean.toFixed(3) : "Not measured"}</strong></div></div><p>{satellite?.message || "Awaiting a real Sentinel-2 observation and Copernicus processing."}</p><small>Observation: {satellite?.observationDate || "Not available"} · Valid pixels: {satellite?.validPixelCount ?? "—"}</small></div><div className="dossier-section"><span>03</span><div><h4>What is required to verify</h4><p>Open the official state portal, select the matching revenue jurisdiction, retrieve the current extract and compare the survey subdivision, pattadar and extent. Record the document date and source URL.</p></div></div><div className="dossier-source-links"><a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">OPEN MEEBHOOMI ↗</a><a href="https://dilrmp.gov.in/dilrmpold/State-RoR-Web" target="_blank" rel="noreferrer">STATE RoR LINKS ↗</a></div><div className="dossier-footer"><span>NO OWNERSHIP OR LIABILITY CONCLUSION HAS BEEN DRAWN</span><b>02 / 03</b></div></article>;
   }
-  return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 03</div><h3>Parcel map<br /><em>& spatial evidence.</em></h3><div className="map-placeholder"><div className="map-grid-lines" /><div className="map-placeholder-center"><Icon name="map" /><strong>CADASTRAL MAP NOT LOADED</strong><small>Official parcel geometry requires BhuNaksha lookup</small></div><span className="map-placeholder-tag">NO SURVEY BOUNDARY CLAIMED</span></div><div className="dossier-section"><span>04</span><div><h4>Map evidence status</h4><p>Survey boundary, subdivision geometry, area measurement and adjoining parcels have not been retrieved. The schematic map on the marketing page is not cadastral evidence.</p></div></div><div className="dossier-source-links"><a href="https://bhunaksha.ap.gov.in/bhunakshalpm" target="_blank" rel="noreferrer">OPEN BHUNAKSHA AP ↗</a><a href="https://apsac.ap.gov.in/?page_id=6966" target="_blank" rel="noreferrer">APSSAC MAP SERVICES ↗</a></div><div className="dossier-disclaimer"><strong>IMPORTANT LIMITATION</strong><p>This report is a workflow draft only. It is not a title certificate, encumbrance certificate, survey sketch, legal opinion, valuation or credit recommendation. A bank must independently verify current official records and obtain required customer authorisation before any lending decision.</p></div><div className="dossier-footer"><span>END OF DOSSIER · SOURCE VERIFICATION REQUIRED</span><b>03 / 03</b></div></article>;
+  return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 03</div><h3>Parcel map<br /><em>& spatial evidence.</em></h3><div className="satellite-image-frame">{satellite?.imageDataUrl ? <img src={satellite.imageDataUrl} alt="Sentinel-2 satellite image for the entered coordinate point" /> : <div className="map-placeholder"><div className="map-grid-lines" /><div className="map-placeholder-center"><Icon name="map" /><strong>SATELLITE IMAGE NOT AVAILABLE</strong><small>{satellite?.message || "Waiting for a Copernicus observation"}</small></div><span className="map-placeholder-tag">POINT VIEW · NOT A CADASTRAL BOUNDARY</span></div>}</div><div className="dossier-section"><span>04</span><div><h4>Satellite observation & map evidence</h4><p>Coordinate: {form.latitude}, {form.longitude}. Scene: {satellite?.sceneId || "Not available"}. Acquisition: {satellite?.observationDate || "Not available"}. This is a point-centred satellite view, not an official survey boundary or land-record extract.</p></div></div><div className="dossier-source-links"><a href="https://bhunaksha.ap.gov.in/bhunakshalpm" target="_blank" rel="noreferrer">OPEN BHUNAKSHA AP ↗</a><a href="https://apsac.ap.gov.in/?page_id=6966" target="_blank" rel="noreferrer">APSSAC MAP SERVICES ↗</a></div><div className="dossier-disclaimer"><strong>IMPORTANT LIMITATION</strong><p>This report is a workflow draft only. It is not a title certificate, encumbrance certificate, survey sketch, legal opinion, valuation or credit recommendation. A bank must independently verify current official records and obtain required customer authorisation before any lending decision.</p></div><div className="dossier-footer"><span>END OF DOSSIER · SOURCE VERIFICATION REQUIRED</span><b>03 / 03</b></div></article>;
 }
