@@ -92,7 +92,7 @@ export default function Home() {
 
   async function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!hasLocation) {
+    if (!hasLocation || !selectedGeometry) {
       setMessage("Map lo parcel area select cheyyandi.");
       return;
     }
@@ -101,35 +101,27 @@ export default function Home() {
     setActiveReportTab(1);
     setReportId("FT-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-DRAFT");
     setSatellite(null);
-    setMessage("Checking official land-record availability and requesting Sentinel-2 satellite analysis…");
-    try {
-      const response = await fetch("/api/land-records/search", {
+    setMessage("Selected parcel ki public satellite imagery, NDVI + NDWI calculate chesthunnam…");
+    const [recordResponse, satelliteResponse] = await Promise.all([
+      fetch("/api/land-records/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, selectedGeometry })
-      });
-      const result = await response.json();
-      try {
-        const satelliteResponse = await fetch("/api/satellite/analysis", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ latitude: Number(form.latitude), longitude: Number(form.longitude), geometry: selectedGeometry })
-        });
-        const satelliteResult = await satelliteResponse.json();
-        setSatellite(satelliteResult);
-      } catch {
-        setSatellite({ status: "unavailable", message: "Satellite analysis service could not be reached." });
-      }
-      if (response.ok && result.verified === true) {
-        setStatus("unavailable");
-        setMessage("A live source response was received. Review each source and its verification timestamp before relying on it.");
-      } else {
-        setStatus("unavailable");
-        setMessage(result.message || "No authorised government data connection is configured. No land record has been verified.");
-      }
-    } catch {
-      setStatus("unavailable");
-      setMessage("The land-record connector is not available in this deployment. Your inputs are shown only as an unverified draft.");
-      setSatellite({ status: "unavailable", message: "Satellite analysis could not be completed. The public imagery service may be temporarily unavailable." });
+      }).catch(() => null),
+      fetch("/api/satellite/analysis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ latitude: Number(form.latitude), longitude: Number(form.longitude), geometry: selectedGeometry })
+      }).catch(() => null)
+    ]);
+    const recordResult = recordResponse ? await recordResponse.json().catch(() => null) : null;
+    const satelliteResult = satelliteResponse ? await satelliteResponse.json().catch(() => null) : null;
+    setSatellite(satelliteResult || { status: "unavailable", message: "Public satellite analysis service could not be reached." });
+    setStatus("unavailable");
+    if (recordResponse?.ok && recordResult?.verified === true) {
+      setMessage("Government source response received. Review source and verification timestamp before relying on it.");
+    } else {
+      setMessage(recordResult?.message || "Government land-record API is not connected. Satellite evidence is processed separately; land ownership remains unverified.");
     }
   }
 
