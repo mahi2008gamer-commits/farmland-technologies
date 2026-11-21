@@ -87,3 +87,40 @@
   .report-fullscreen{padding:0!important}
   .report-actions{display:none!important}
 }
+
+
+/* Multi-vertex parcel boundary selection */
+.point-count-control{display:inline-flex;align-items:center;gap:7px;padding:0 7px;color:#718176;font:8px "DM Mono";letter-spacing:.6px}
+.point-count-control select{height:30px;min-width:42px;border:1px solid #d7e0d7;background:#fff;color:#314a39;padding:0 7px;font:10px "DM Mono"}
+.point-progress{font:8px "DM Mono";color:#28704d;padding:0 4px;white-space:nowrap}
+.map-actions button:disabled{opacity:.4;cursor:not-allowed}
+.parcel-map-polygon-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.parcel-map-final-polygon{fill:#d8ee5b35;stroke:#f2f88b;stroke-width:3;vector-effect:non-scaling-stroke}
+.parcel-map-draft-polygon{fill:#d8ee5b20;stroke:#fff;stroke-width:2;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}
+.parcel-map-vertex{position:absolute;z-index:3;transform:translate(-50%,-50%);width:24px;height:24px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font:10px "DM Mono";box-shadow:0 2px 8px #0006;pointer-events:none}
+.draft-vertex{background:#174d36;color:#fff}
+.final-vertex{background:#d6e85d;color:#173d2b;border-color:#173d2b}
+.parcel-map-crosshair{display:none}
+.parcel-map-canvas.selecting{cursor:crosshair}
+@media(max-width:700px){
+ .map-actions{gap:5px}
+ .point-count-control{padding:0 3px}
+ .point-count-control select{height:29px}
+ .map-actions button{font-size:8px;padding:7px 8px}
+}
+
+/* Full-height India overview: fit the complete north-to-south outline */
+.india-hero-visual{height:540px;transform:translateY(0);display:flex;flex-direction:column}
+.india-hero-visual .parcel-map-shell{flex:1;min-height:0}
+.india-hero-visual .parcel-map-canvas{height:440px;min-height:440px}
+.india-hero-visual .visual-topline{font-size:8px;letter-spacing:.7px}
+.india-hero-visual .visual-caption{padding:10px 5px 2px}
+@media(max-width:950px){
+ .india-hero-visual{height:500px}
+ .india-hero-visual .parcel-map-canvas{height:400px;min-height:400px}
+}
+@media(max-width:700px){
+ .india-hero-visual{height:430px;padding:10px}
+ .india-hero-visual .parcel-map-canvas{height:350px;min-height:350px}
+ .india-hero-visual .visual-topline{font-size:7px;letter-spacing:.35px}
+}
