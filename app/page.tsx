@@ -165,7 +165,8 @@ export default function Home() {
   ], []);
 
   return (
-    <main>
+    <main className={reportOpen ? "dossier-screen-active" : ""}>
+      {!reportOpen && <>
       <nav className="site-nav">
         <a className="wordmark" href="#home" aria-label="Farmland Technologies home">
           <span className="mark">F<span>.</span></span>
@@ -237,11 +238,13 @@ export default function Home() {
         </div>
       </section>
 
+      </>}
+
       {reportOpen && (
-        <section className="report-workspace" id="report">
+        <section className="report-workspace report-fullscreen" id="report">
           <div className="report-heading">
-            <div><div className="eyebrow dark-eyebrow">02 / VERIFICATION DOSSIER</div><h2>Land intelligence <em>report</em></h2><p>Reference {reportId} · {status === "demo" ? "Illustrative demo" : "Draft · source verification pending"}</p></div>
-            <button className="button button-dark print-button" onClick={() => window.print()}>Print / Save PDF <Icon name="file" /></button>
+            <div className="report-title-group"><div className="eyebrow dark-eyebrow">02 / VERIFICATION DOSSIER</div><h2>Land intelligence <em>report</em></h2><p>Reference {reportId} · {status === "demo" ? "Illustrative demo" : status === "checking" ? "Preparing · source checks in progress" : "Draft · source verification pending"}</p></div>
+            <div className="report-actions"><button className="button button-outline" onClick={() => setReportOpen(false)}>← Back to land search</button><button className="button button-dark print-button" onClick={() => window.print()}>Print / Save PDF <Icon name="file" /></button></div>
           </div>
           <div className="report-tabs" role="tablist" aria-label="Report pages">
             {reportSections.map((item) => <button key={item.id} role="tab" aria-selected={activeReportTab === item.id} className={activeReportTab === item.id ? "active" : ""} onClick={() => setActiveReportTab(item.id)}><span>0{item.id}</span><b>{item.title}</b><small>{item.subtitle}</small></button>)}
@@ -258,6 +261,7 @@ export default function Home() {
         </section>
       )}
 
+      {!reportOpen && <>
       <section className="platform-section" id="platform">
         <div className="platform-heading"><div className="eyebrow dark-eyebrow">03 / THE PLATFORM</div><h2>One parcel. A clearer<br /><em>picture of the land.</em></h2><p>Built around the questions lenders need answered — with evidence, provenance and gaps kept visible.</p></div>
         <div className="platform-grid">
@@ -303,6 +307,7 @@ export default function Home() {
         <p>Land Intelligence · Agriculture · Banking Technology</p>
         <span>© 2026 Farmland Technologies. Prototype experience.</span>
       </footer>
+      </>}
     </main>
   );
 }
