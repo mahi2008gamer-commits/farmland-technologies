@@ -312,8 +312,8 @@ export default function Home() {
         </div>
         <div className="contact-card">
           <div className="contact-card-heading"><span>GET IN TOUCH</span><span className="contact-live-dot" /> <small>CONTACT DETAILS</small></div>
-          <a className="contact-detail" href="mailto:mahi2008gamer@gmail.com"><span className="contact-symbol">✉</span><span><small>PRIMARY EMAIL</small><strong>mahi2008gamer@gmail.com</strong></span><b>↗</b></a>
-          <a className="contact-detail" href="mailto:chellaboinasaiteja7@gmail.com"><span className="contact-symbol">✉</span><span><small>ALTERNATE EMAIL</small><strong>chellaboinasaiteja7@gmail.com</strong></span><b>↗</b></a>
+          <a className="contact-detail" href="mailto:mahi2008gamer@gmail.com"><span className="contact-symbol">✉</span><span><small>EMAIL ADDRESS</small><strong>mahi2008gamer@gmail.com</strong></span><b>↗</b></a>
+          <a className="contact-detail" href="mailto:chellaboinasaiteja7@gmail.com"><span className="contact-symbol">✉</span><span><small>EMAIL ADDRESS</small><strong>chellaboinasaiteja7@gmail.com</strong></span><b>↗</b></a>
           <a className="contact-detail" href="tel:9030537477"><span className="contact-symbol">☎</span><span><small>PHONE</small><strong>9030537477</strong></span><b>↗</b></a>
           <p className="contact-privacy-note">Before making these details public on a production website, confirm that you have permission to publish the phone number and both email addresses.</p>
         </div>
