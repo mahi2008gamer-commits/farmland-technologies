@@ -65,7 +65,7 @@ async function getIndex(itemId: string, polygon: any, expression: string, assets
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/geo+json" },
-      body: JSON.stringify({ geojson: feature }),
+      body: JSON.stringify(feature),
       cache: "no-store",
       signal: AbortSignal.timeout(14000)
     });
