@@ -85,6 +85,7 @@ export default function Home() {
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [message, setMessage] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeReportTab, setActiveReportTab] = useState(1);
   const [reportId, setReportId] = useState("");
   const [satellite, setSatellite] = useState<SatelliteAnalysis | null>(null);
@@ -172,13 +173,18 @@ export default function Home() {
           <span className="mark">F<span>.</span></span>
           <span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span>
         </a>
-        <div className="nav-links">
-          <a href="#platform">Platform</a>
-          <a href="#land-search">Land Intelligence / 01 E</a>
-          <a href="#workflow">How it works</a>
-          <a href="#sources">Data sources</a>
-          <a href="#banking">For banks</a>
-          <a href="#contact">Contact Us</a>
+        <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
+          <span className="menu-toggle-lines" aria-hidden="true"><i /><i /><i /></span>
+          <span>{menuOpen ? "CLOSE" : "MENU"}</span>
+        </button>
+        <div className={"nav-links " + (menuOpen ? "menu-open" : "")} id="site-menu">
+          <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
+          <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
+          <a href="#land-search" onClick={() => setMenuOpen(false)}>Land Intelligence / 01 E</a>
+          <a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a>
+          <a href="#sources" onClick={() => setMenuOpen(false)}>Data sources</a>
+          <a href="#banking" onClick={() => setMenuOpen(false)}>For banks</a>
+          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact Us</a>
         </div>
         <a className="nav-cta" href="#land-search">Open land search <Icon name="arrow" /></a>
       </nav>
@@ -318,11 +324,6 @@ export default function Home() {
           <p className="contact-privacy-note">Before making these details public on a production website, confirm that you have permission to publish the phone number and both email addresses.</p>
         </div>
       </section>
-      <nav className="screen-dots" aria-label="Navigate between website screens">
-        <a href="#home" aria-label="Screen 1: Home" title="Home"><span /></a>
-        <a href="#land-search" aria-label="Screen 2: Land Intelligence" title="Land Intelligence"><span /></a>
-        <a href="#contact" aria-label="Screen 3: Contact Us" title="Contact Us"><span /></a>
-      </nav>
       <footer className="site-footer">
         <a className="wordmark footer-mark" href="#home"><span className="mark">F<span>.</span></span><span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span></a>
         <p>Land Intelligence · Agriculture · Banking Technology</p>
