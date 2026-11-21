@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+type ParcelGeometry = { type: "Polygon"; coordinates: number[][][] };
 
 type SearchForm = {
   state: string;
@@ -27,7 +29,16 @@ type SatelliteAnalysis = {
   cloudCover?: number;
   areaRadiusKm?: number;
   observations?: Array<{ sceneId: string; date?: string | null; cloudCover?: number; ndviMean?: number; ndwiMean?: number }>;
+  geometry?: ParcelGeometry;
+  bbox?: number[];
+  areaSqKm?: number;
 };
+
+function boxAround(lat: number, lon: number, halfKm = 0.5): ParcelGeometry {
+  const dLat = halfKm / 111.32;
+  const dLon = halfKm / (111.32 * Math.max(Math.cos((lat * Math.PI) / 180), 0.01));
+  return { type: "Polygon", coordinates: [[[lon-dLon,lat+dLat],[lon+dLon,lat+dLat],[lon+dLon,lat-dLat],[lon-dLon,lat-dLat],[lon-dLon,lat+dLat]]] };
+}
 
 const initialForm: SearchForm = {
   state: "Andhra Pradesh",
@@ -67,9 +78,9 @@ export default function Home() {
   const [activeReportTab, setActiveReportTab] = useState(1);
   const [reportId, setReportId] = useState("");
   const [satellite, setSatellite] = useState<SatelliteAnalysis | null>(null);
+  const [selectedGeometry, setSelectedGeometry] = useState<ParcelGeometry | null>(null);
 
-  const hasCoordinates = Number.isFinite(Number(form.latitude)) && Number.isFinite(Number(form.longitude)) && form.latitude.trim() !== "" && form.longitude.trim() !== "" && Number(form.latitude) >= -90 && Number(form.latitude) <= 90 && Number(form.longitude) >= -180 && Number(form.longitude) <= 180;
-  const hasLocation = Boolean(form.district.trim() && form.mandal.trim() && form.village.trim() && hasCoordinates);
+  const hasLocation = Boolean(selectedGeometry);
 
   const update = (key: keyof SearchForm, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -82,7 +93,7 @@ export default function Home() {
   async function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!hasLocation) {
-      setMessage("District, Mandal, Village, valid latitude and valid longitude are required.");
+      setMessage("Map lo parcel area select cheyyandi.");
       return;
     }
     setStatus("checking");
@@ -95,13 +106,13 @@ export default function Home() {
       const response = await fetch("/api/land-records/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
+        body: JSON.stringify({ ...form, selectedGeometry })
       });
       const result = await response.json();
       try {
         const satelliteResponse = await fetch("/api/satellite/analysis", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ latitude: Number(form.latitude), longitude: Number(form.longitude) })
+          body: JSON.stringify({ latitude: Number(form.latitude), longitude: Number(form.longitude), geometry: selectedGeometry })
         });
         const satelliteResult = await satelliteResponse.json();
         setSatellite(satelliteResult);
@@ -118,7 +129,7 @@ export default function Home() {
     } catch {
       setStatus("unavailable");
       setMessage("The land-record connector is not available in this deployment. Your inputs are shown only as an unverified draft.");
-      setSatellite({ status: "unavailable", message: "Satellite analysis could not be completed. Check the Copernicus credentials and try again." });
+      setSatellite({ status: "unavailable", message: "Satellite analysis could not be completed. The public imagery service may be temporarily unavailable." });
     }
   }
 
@@ -132,13 +143,15 @@ export default function Home() {
       longitude: "80.4365",
       pattadarName: "Sample Pattadar (DEMO)"
     });
+    const demoArea = boxAround(16.3067, 80.4365, 0.5);
+    setSelectedGeometry(demoArea);
     setSatellite(null);
     setStatus("demo");
     setMessage("Illustrative sample loaded. These values are fictional and are not connected to a government record.");
     setReportId("FT-DEMO-1422A");
     setReportOpen(true);
     setActiveReportTab(1);
-    fetch("/api/satellite/analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ latitude: 16.3067, longitude: 80.4365 }) })
+    fetch("/api/satellite/analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ latitude: 16.3067, longitude: 80.4365, geometry: demoArea }) })
       .then((response) => response.json()).then((result) => setSatellite(result))
       .catch(() => setSatellite({ status: "unavailable", message: "Satellite analysis is unavailable for this sample preview." }));
   }
@@ -216,12 +229,13 @@ export default function Home() {
               <label>Mandal / Taluk <input value={form.mandal} onChange={(e) => update("mandal", e.target.value)} placeholder="Enter mandal" required /></label>
               <label>Village <input value={form.village} onChange={(e) => update("village", e.target.value)} placeholder="Enter village" required /></label>
             </div>
-            <div className="form-row">
-              <label>Latitude <input inputMode="decimal" type="number" step="any" min="-90" max="90" value={form.latitude} onChange={(e) => update("latitude", e.target.value)} placeholder="e.g. 16.3067" required /></label>
-              <label>Longitude <input inputMode="decimal" type="number" step="any" min="-180" max="180" value={form.longitude} onChange={(e) => update("longitude", e.target.value)} placeholder="e.g. 80.4365" required /></label>
+            <div className="parcel-map-block">
+              <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Map ni move / zoom chesi, “Select area” press chesi parcel chuttu drag cheyyandi.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
+              <ParcelMap selectedGeometry={selectedGeometry} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
+              <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · Dossier map and indices use this exact outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
-            <div className="form-row"><label>Pattadar name <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">WGS84 coordinates · Decimal degrees</div></div>
-            <div className="privacy-note"><Icon name="shield" /><span>Coordinates identify a map point, not a legally verified cadastral boundary. Do not enter Aadhaar or other sensitive identifiers.</span></div>
+            <div className="form-row"><label>Pattadar name <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selection polygon · WGS84 · public satellite imagery</div></div>
+            <div className="privacy-note"><Icon name="shield" /><span>Selected map area is used for satellite analysis. It is not an official cadastral boundary. Do not enter Aadhaar or other sensitive identifiers.</span></div>
             <div className="form-actions">
               <button className="button button-dark" type="submit" disabled={status === "checking"}>{status === "checking" ? "Checking sources…" : "Prepare verification dossier"} <Icon name="arrow" /></button>
               <button className="demo-button" type="button" onClick={loadDemo}>Load sample preview</button>
@@ -302,6 +316,115 @@ export default function Home() {
   );
 }
 
+
+function ParcelMap({ selectedGeometry, onSelect }: { selectedGeometry: ParcelGeometry | null; onSelect: (geometry: ParcelGeometry, center: {lat:number;lon:number}) => void }) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 960, height: 480 });
+  const [center, setCenter] = useState({ lat: 16.45, lon: 80.55 });
+  const [zoom, setZoom] = useState(8);
+  const [base, setBase] = useState<"satellite" | "street">("satellite");
+  const [selectMode, setSelectMode] = useState(false);
+  const [drag, setDrag] = useState<{start:{x:number;y:number};end:{x:number;y:number}} | null>(null);
+  const dragMode = useRef<"pan" | "select" | null>(null);
+  const lastPoint = useRef<{x:number;y:number} | null>(null);
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(entries => {
+      const rect = entries[0]?.contentRect;
+      if (rect) setSize({ width: Math.max(320, rect.width), height: Math.max(300, rect.height) });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const world = 256 * Math.pow(2, zoom);
+  const project = (lat:number, lon:number) => {
+    const x = ((lon + 180) / 360) * world;
+    const sin = Math.sin(lat * Math.PI / 180);
+    const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * world;
+    return {x,y};
+  };
+  const unproject = (x:number,y:number) => {
+    const lon = x / world * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * y / world;
+    const lat = 180 / Math.PI * Math.atan(Math.sinh(n));
+    return {lat,lon};
+  };
+  const centerPx = project(center.lat,center.lon);
+  const topLeft = {x:centerPx.x-size.width/2,y:centerPx.y-size.height/2};
+  const tiles = useMemo(() => {
+    const countX = Math.ceil(size.width/256)+2, countY=Math.ceil(size.height/256)+2;
+    const startX=Math.floor(topLeft.x/256), startY=Math.floor(topLeft.y/256);
+    const arr: Array<{key:string;src:string;left:number;top:number}> = [];
+    for(let row=0;row<countY;row++) for(let col=0;col<countX;col++){
+      const tx=startX+col, ty=startY+row, n=Math.pow(2,zoom);
+      if(ty<0 || ty>=n) continue;
+      const wrappedX=((tx%n)+n)%n;
+      const src=base==="satellite"
+        ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wrappedX}`
+        : `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${ty}.png`;
+      arr.push({key:`${zoom}-${tx}-${ty}-${base}`,src,left:col*256-(topLeft.x-startX*256),top:row*256-(topLeft.y-startY*256)});
+    }
+    return arr;
+  },[size,topLeft.x,topLeft.y,zoom,base]);
+  const pointFromEvent = (e: React.PointerEvent) => {
+    const rect=mapRef.current!.getBoundingClientRect();
+    return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+  };
+  const finishSelection = (rect:{start:{x:number;y:number};end:{x:number;y:number}}) => {
+    const left=Math.min(rect.start.x,rect.end.x),right=Math.max(rect.start.x,rect.end.x);
+    const top=Math.min(rect.start.y,rect.end.y),bottom=Math.max(rect.start.y,rect.end.y);
+    if(right-left<18 || bottom-top<18) return;
+    const nw=unproject(centerPx.x-size.width/2+left,centerPx.y-size.height/2+top);
+    const se=unproject(centerPx.x-size.width/2+right,centerPx.y-size.height/2+bottom);
+    const geometry:ParcelGeometry={type:"Polygon",coordinates:[[[nw.lon,nw.lat],[se.lon,nw.lat],[se.lon,se.lat],[nw.lon,se.lat],[nw.lon,nw.lat]]]};
+    onSelect(geometry,{lat:(nw.lat+se.lat)/2,lon:(nw.lon+se.lon)/2});
+    setSelectMode(false);
+  };
+  const handleDown=(e:React.PointerEvent)=>{
+    if((e.target as HTMLElement).closest("button")) return;
+    const p=pointFromEvent(e); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    dragMode.current=selectMode?"select":"pan"; lastPoint.current=p;
+    if(selectMode) setDrag({start:p,end:p});
+  };
+  const handleMove=(e:React.PointerEvent)=>{
+    if(!dragMode.current || !lastPoint.current) return;
+    const p=pointFromEvent(e);
+    if(dragMode.current==="select") setDrag(current=>current?{...current,end:p}:null);
+    else {
+      const dx=p.x-lastPoint.current.x,dy=p.y-lastPoint.current.y;
+      const next=unproject(centerPx.x-dx,centerPx.y-dy);
+      setCenter(next);
+    }
+    lastPoint.current=p;
+  };
+  const handleUp=()=>{
+    if(dragMode.current==="select" && drag) finishSelection(drag);
+    dragMode.current=null;lastPoint.current=null;setDrag(null);
+  };
+  const selectedBox = selectedGeometry ? (() => {
+    const coords=selectedGeometry.coordinates[0];
+    const points=coords.map(([lon,lat])=>{const p=project(lat,lon);return{x:p.x-topLeft.x,y:p.y-topLeft.y};});
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    return {left:Math.min(...xs),top:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};
+  })() : null;
+  const draftBox=drag?{left:Math.min(drag.start.x,drag.end.x),top:Math.min(drag.start.y,drag.end.y),width:Math.abs(drag.end.x-drag.start.x),height:Math.abs(drag.end.y-drag.start.y)}:null;
+  return <div className="parcel-map-shell">
+    <div className="parcel-map-toolbar">
+      <div className="map-base-toggle"><button type="button" className={base==="satellite"?"active":""} onClick={()=>setBase("satellite")}>Satellite</button><button type="button" className={base==="street"?"active":""} onClick={()=>setBase("street")}>Street map</button></div>
+      <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setDrag(null);}}>▧ {selectMode?"Drag on map to select":"Select area"}</button><button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" onClick={()=>{setCenter({lat:16.45,lon:80.55});setZoom(8);}}>Reset</button></div>
+    </div>
+    <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
+      {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
+      {selectedBox && <div className="parcel-map-selected" style={{left:selectedBox.left,top:selectedBox.top,width:selectedBox.width,height:selectedBox.height}}><span>SELECTED AREA</span></div>}
+      {draftBox && <div className="parcel-map-draft" style={{left:draftBox.left,top:draftBox.top,width:draftBox.width,height:draftBox.height}} />}
+      <div className="parcel-map-crosshair">+</div>
+      <div className="parcel-map-attribution">{base==="satellite"?"Imagery © Esri, Maxar, Earthstar Geographics":"© OpenStreetMap contributors"}</div>
+      {selectMode && <div className="parcel-map-instruction">Drag to draw selected parcel area</div>}
+    </div>
+  </div>;
+}
+
 function ReportPage({ form, page, status, reportId, satellite }: { form: SearchForm; page: number; status: SearchStatus; reportId: string; satellite: SatelliteAnalysis | null }) {
   const demo = status === "demo";
   const stateLabel = demo ? "DEMO INPUT" : "USER-ENTERED · NOT VERIFIED";
@@ -309,7 +432,7 @@ function ReportPage({ form, page, status, reportId, satellite }: { form: SearchF
     return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 01</div><h3>Parcel identity<br /><em>& source context.</em></h3><div className="dossier-alert">{demo ? "ILLUSTRATIVE SAMPLE — NOT A GOVERNMENT RECORD" : "DRAFT DOSSIER — OFFICIAL RECORDS NOT YET VERIFIED"}</div><div className="dossier-fields"><div><small>STATE</small><strong>{form.state || "—"}</strong></div><div><small>DISTRICT</small><strong>{form.district || "—"}</strong></div><div><small>MANDAL / TALUK</small><strong>{form.mandal || "—"}</strong></div><div><small>VILLAGE</small><strong>{form.village || "—"}</strong></div><div><small>LATITUDE</small><strong>{form.latitude || "—"}</strong></div><div><small>LONGITUDE</small><strong>{form.longitude || "—"}</strong></div><div><small>PATTADAR NAME · OPTIONAL</small><strong>{form.pattadarName || "Not provided"}</strong></div></div><div className="dossier-section"><span>01</span><div><h4>Parcel reference</h4><p>The location and coordinate reference above are supplied as search inputs. They do not independently establish ownership, possession, extent or legal title.</p></div></div><div className="dossier-section"><span>02</span><div><h4>Source provenance</h4><p>Reference ID: {reportId || "Pending"}<br />Input status: {stateLabel}<br />Government source response: Not received</p></div></div><div className="dossier-footer"><span>CONFIDENTIAL WORKFLOW PREVIEW · VERIFY AGAINST ORIGINAL GOVERNMENT RECORDS</span><b>01 / 03</b></div></article>;
   }
   if (page === 2) {
-    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 02</div><h3>Record verification<br /><em>& document checks.</em></h3><div className="dossier-alert">NO LIVE 1-B / ADANGAL CONNECTION IS CONFIGURED</div><div className="verification-table"><div className="table-head"><span>RECORD / FIELD</span><span>STATUS</span><span>SOURCE</span></div>{[["1-B / Record of Rights","Not verified","MeeBhoomi"],["Adangal / crop record","Not verified","MeeBhoomi"],["Pattadar details","Not verified","MeeBhoomi"],["Land extent","Not available","Official extract"],["Mutation / changes","Not verified","Revenue source"],["Encumbrance / mortgage","Not checked","Registration source"]].map((row) => <div className="table-row" key={row[0]}><strong>{row[0]}</strong><span className="status-unchecked">{row[1]}</span><small>{row[2]}</small></div>)}</div><div className="satellite-index-panel"><h4>Satellite-derived indicators · 1 km radius</h4><div className="satellite-index-grid"><div><small>NDVI · VEGETATION · LATEST</small><strong>{satellite?.ndviMean != null ? satellite.ndviMean.toFixed(3) : "No reading"}</strong></div><div><small>NDWI · WATER · LATEST</small><strong>{satellite?.ndwiMean != null ? satellite.ndwiMean.toFixed(3) : "No reading"}</strong></div></div><p>{satellite?.message || "Awaiting real Sentinel-2 observations and raster statistics."}</p><small>Latest scene: {satellite?.observationDate || "Not available"} · Cloud cover: {satellite?.cloudCover != null ? `${satellite.cloudCover.toFixed(1)}%` : "Not available"} · Radius: {satellite?.areaRadiusKm ?? 1} km</small>{satellite?.observations?.length ? <div className="satellite-history"><strong>RECENT OBSERVATIONS · DATE-WISE</strong><div className="satellite-history-head"><span>DATE</span><span>NDVI</span><span>NDWI</span><span>CLOUD</span></div>{satellite.observations.map((item) => <div className="satellite-history-row" key={item.sceneId}><span>{item.date ? new Date(item.date).toLocaleDateString("en-IN") : "—"}</span><b>{item.ndviMean != null ? item.ndviMean.toFixed(3) : "—"}</b><b>{item.ndwiMean != null ? item.ndwiMean.toFixed(3) : "—"}</b><span>{item.cloudCover != null ? `${item.cloudCover.toFixed(0)}%` : "—"}</span></div>)}</div> : null}</div><div className="dossier-section"><span>03</span><div><h4>What is required to verify</h4><p>Open the official state portal, select the matching revenue jurisdiction, retrieve the current extract and compare the survey subdivision, pattadar and extent. Record the document date and source URL.</p></div></div><div className="dossier-source-links"><a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">OPEN MEEBHOOMI ↗</a><a href="https://dilrmp.gov.in/dilrmpold/State-RoR-Web" target="_blank" rel="noreferrer">STATE RoR LINKS ↗</a></div><div className="dossier-footer"><span>NO OWNERSHIP OR LIABILITY CONCLUSION HAS BEEN DRAWN</span><b>02 / 03</b></div></article>;
+    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 02</div><h3>Record verification<br /><em>& document checks.</em></h3><div className="dossier-alert">NO LIVE 1-B / ADANGAL CONNECTION IS CONFIGURED</div><div className="verification-table"><div className="table-head"><span>RECORD / FIELD</span><span>STATUS</span><span>SOURCE</span></div>{[["1-B / Record of Rights","Not verified","MeeBhoomi"],["Adangal / crop record","Not verified","MeeBhoomi"],["Pattadar details","Not verified","MeeBhoomi"],["Land extent","Not available","Official extract"],["Mutation / changes","Not verified","Revenue source"],["Encumbrance / mortgage","Not checked","Registration source"]].map((row) => <div className="table-row" key={row[0]}><strong>{row[0]}</strong><span className="status-unchecked">{row[1]}</span><small>{row[2]}</small></div>)}</div><div className="satellite-index-panel"><h4>Satellite-derived indicators · selected parcel area</h4><div className="satellite-index-grid"><div><small>NDVI · VEGETATION · LATEST</small><strong>{satellite?.ndviMean != null ? satellite.ndviMean.toFixed(3) : "No reading"}</strong></div><div><small>NDWI · WATER · LATEST</small><strong>{satellite?.ndwiMean != null ? satellite.ndwiMean.toFixed(3) : "No reading"}</strong></div></div><p>{satellite?.message || "Awaiting real Sentinel-2 observations and raster statistics."}</p><small>Selected area: {satellite?.areaSqKm != null ? satellite.areaSqKm.toFixed(2)+" km²" : "Not available"} · Latest scene: {satellite?.observationDate || "Not available"} · Cloud cover: {satellite?.cloudCover != null ? `${satellite.cloudCover.toFixed(1)}%` : "Not available"} · Radius: {satellite?.areaRadiusKm ?? 1} km</small>{satellite?.observations?.length ? <div className="satellite-history"><strong>RECENT OBSERVATIONS · DATE-WISE</strong><div className="satellite-history-head"><span>DATE</span><span>NDVI</span><span>NDWI</span><span>CLOUD</span></div>{satellite.observations.map((item) => <div className="satellite-history-row" key={item.sceneId}><span>{item.date ? new Date(item.date).toLocaleDateString("en-IN") : "—"}</span><b>{item.ndviMean != null ? item.ndviMean.toFixed(3) : "—"}</b><b>{item.ndwiMean != null ? item.ndwiMean.toFixed(3) : "—"}</b><span>{item.cloudCover != null ? `${item.cloudCover.toFixed(0)}%` : "—"}</span></div>)}</div> : null}</div><div className="dossier-section"><span>03</span><div><h4>What is required to verify</h4><p>Open the official state portal, select the matching revenue jurisdiction, retrieve the current extract and compare the survey subdivision, pattadar and extent. Record the document date and source URL.</p></div></div><div className="dossier-source-links"><a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">OPEN MEEBHOOMI ↗</a><a href="https://dilrmp.gov.in/dilrmpold/State-RoR-Web" target="_blank" rel="noreferrer">STATE RoR LINKS ↗</a></div><div className="dossier-footer"><span>NO OWNERSHIP OR LIABILITY CONCLUSION HAS BEEN DRAWN</span><b>02 / 03</b></div></article>;
   }
-  return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 03</div><h3>Parcel map<br /><em>& spatial evidence.</em></h3><div className="satellite-image-frame">{satellite?.imageUrl || satellite?.imageDataUrl ? <><img src={satellite.imageUrl || satellite.imageDataUrl} alt="Sentinel-2 satellite imagery around the entered coordinates" /><div className="radius-overlay"><div className="radius-circle"><span>1 KM RADIUS</span></div><i className="radius-center" /></div><div className="radius-map-legend">2 KM DIAMETER AREA · COORDINATE-CENTRED</div></> : <div className="map-placeholder"><div className="map-grid-lines" /><div className="map-placeholder-center"><Icon name="map" /><strong>NO MATCHING SATELLITE IMAGE</strong><small>{satellite?.message || "Waiting for a public Sentinel-2 observation"}</small></div><span className="map-placeholder-tag">1 KM RADIUS · NOT A CADASTRAL BOUNDARY</span></div>}</div><div className="dossier-section"><span>04</span><div><h4>Satellite observation & map evidence</h4><p>Coordinate: {form.latitude}, {form.longitude}. Scene: {satellite?.sceneId || "Not available"}. Acquisition: {satellite?.observationDate || "Not available"}. This is a 1 km radius satellite observation area centred on the entered coordinates, not an official cadastral boundary or land-record extract.</p></div></div><div className="dossier-source-links"><a href="https://bhunaksha.ap.gov.in/bhunakshalpm" target="_blank" rel="noreferrer">OPEN BHUNAKSHA AP ↗</a><a href="https://apsac.ap.gov.in/?page_id=6966" target="_blank" rel="noreferrer">APSSAC MAP SERVICES ↗</a></div><div className="dossier-disclaimer"><strong>IMPORTANT LIMITATION</strong><p>This report is a workflow draft only. It is not a title certificate, encumbrance certificate, survey sketch, legal opinion, valuation or credit recommendation. A bank must independently verify current official records and obtain required customer authorisation before any lending decision.</p></div><div className="dossier-footer"><span>END OF DOSSIER · SOURCE VERIFICATION REQUIRED</span><b>03 / 03</b></div></article>;
+  return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 03</div><h3>Parcel map<br /><em>& spatial evidence.</em></h3><div className="satellite-image-frame">{satellite?.imageUrl || satellite?.imageDataUrl ? <><img src={satellite.imageUrl || satellite.imageDataUrl} alt="Sentinel-2 satellite imagery for the exact selected parcel area" /><div className="selected-area-image-outline"><span>SELECTED PARCEL AREA</span></div><div className="radius-map-legend">SENTINEL-2 · SELECTED AREA · {satellite?.areaSqKm != null ? satellite.areaSqKm.toFixed(2)+" KM²" : "AREA"}</div></> : <div className="map-placeholder"><div className="map-grid-lines" /><div className="map-placeholder-center"><Icon name="map" /><strong>NO MATCHING SATELLITE IMAGE</strong><small>{satellite?.message || "Select an area and prepare the dossier to request a public Sentinel-2 image."}</small></div><span className="map-placeholder-tag">SELECTED MAP AREA · NOT A CADASTRAL BOUNDARY</span></div>}</div><div className="dossier-section"><span>04</span><div><h4>Satellite observation & map evidence</h4><p>Area centre: {form.latitude}, {form.longitude}. Selected geometry: {satellite?.geometry ? "included" : "not available"}. Scene: {satellite?.sceneId || "Not available"}. Acquisition: {satellite?.observationDate || "Not available"}. This image and NDVI/NDWI statistics are generated for the rectangle selected on the interactive map. The selected shape is user-drawn and is not an official cadastral boundary or land-record extract.</p></div></div><div className="dossier-source-links"><a href="https://bhunaksha.ap.gov.in/bhunakshalpm" target="_blank" rel="noreferrer">OPEN BHUNAKSHA AP ↗</a><a href="https://apsac.ap.gov.in/?page_id=6966" target="_blank" rel="noreferrer">APSSAC MAP SERVICES ↗</a></div><div className="dossier-disclaimer"><strong>IMPORTANT LIMITATION</strong><p>This report is a workflow draft only. It is not a title certificate, encumbrance certificate, survey sketch, legal opinion, valuation or credit recommendation. A bank must independently verify current official records and obtain required customer authorisation before any lending decision.</p></div><div className="dossier-footer"><span>END OF DOSSIER · SOURCE VERIFICATION REQUIRED</span><b>03 / 03</b></div></article>;
 }
