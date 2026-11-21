@@ -174,9 +174,11 @@ export default function Home() {
         </a>
         <div className="nav-links">
           <a href="#platform">Platform</a>
+          <a href="#land-search">Land Intelligence / 01 E</a>
           <a href="#workflow">How it works</a>
           <a href="#sources">Data sources</a>
           <a href="#banking">For banks</a>
+          <a href="#contact">Contact Us</a>
         </div>
         <a className="nav-cta" href="#land-search">Open land search <Icon name="arrow" /></a>
       </nav>
@@ -196,10 +198,10 @@ export default function Home() {
               <span><strong>Source-first by design</strong><small>Unverified data is never presented as an official record.</small></span>
             </div>
           </div>
-          <div className="hero-visual india-hero-visual" aria-label="Interactive overview map of India">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / 01</span><span>28 STATES · 8 UNION TERRITORIES</span></div>
-            <ParcelMap selectedGeometry={null} onSelect={() => {}} initialCenter={{ lat: 22.5, lon: 79 }} initialZoom={4} initialBase="street" showControls={false} />
-            <div className="visual-caption"><span>INDIA ADMINISTRATIVE OVERVIEW</span><span>STATE → DISTRICT → MANDAL → VILLAGE</span></div>
+          <div className="hero-visual orbital-hero-visual" aria-label="Generated orbital Earth view with a satellite scanning the Dwarka coastline">
+            <div className="visual-topline"><span>LAND INTELLIGENCE / 01 E</span><span>DWARKA · GUJARAT SATELLITE VIEW</span></div>
+            <div className="orbital-image-wrap"><img src="/dwarka-orbit.webp" alt="Concept illustration of Earth from orbit with a satellite scanning the Gujarat coast near Dwarka" /></div>
+            <div className="visual-caption"><span>ORBITAL EARTH OBSERVATION</span><span>DWARKA COASTAL SCAN · CONCEPT VISUAL</span></div>
           </div>
         </div>
         <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
@@ -302,6 +304,25 @@ export default function Home() {
         </div>
       </section>
 
+            <section className="contact-section" id="contact">
+        <div className="contact-copy">
+          <div className="eyebrow">07 / CONTACT FARMLAND TECHNOLOGIES</div>
+          <h2>Let’s build a clearer<br /><em>view of every acre.</em></h2>
+          <p>For product enquiries, land-intelligence discussions and collaboration, contact the Farmland Technologies team.</p>
+        </div>
+        <div className="contact-card">
+          <div className="contact-card-heading"><span>GET IN TOUCH</span><span className="contact-live-dot" /> <small>CONTACT DETAILS</small></div>
+          <a className="contact-detail" href="mailto:mahi2008gamer@gmail.com"><span className="contact-symbol">✉</span><span><small>PRIMARY EMAIL</small><strong>mahi2008gamer@gmail.com</strong></span><b>↗</b></a>
+          <a className="contact-detail" href="mailto:chellaboinasaiteja7@gmail.com"><span className="contact-symbol">✉</span><span><small>ALTERNATE EMAIL</small><strong>chellaboinasaiteja7@gmail.com</strong></span><b>↗</b></a>
+          <a className="contact-detail" href="tel:9030537477"><span className="contact-symbol">☎</span><span><small>PHONE</small><strong>9030537477</strong></span><b>↗</b></a>
+          <p className="contact-privacy-note">Before making these details public on a production website, confirm that you have permission to publish the phone number and both email addresses.</p>
+        </div>
+      </section>
+      <nav className="screen-dots" aria-label="Navigate between website screens">
+        <a href="#home" aria-label="Screen 1: Home" title="Home"><span /></a>
+        <a href="#land-search" aria-label="Screen 2: Land Intelligence" title="Land Intelligence"><span /></a>
+        <a href="#contact" aria-label="Screen 3: Contact Us" title="Contact Us"><span /></a>
+      </nav>
       <footer className="site-footer">
         <a className="wordmark footer-mark" href="#home"><span className="mark">F<span>.</span></span><span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span></a>
         <p>Land Intelligence · Agriculture · Banking Technology</p>
