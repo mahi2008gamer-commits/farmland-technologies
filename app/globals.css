@@ -66,3 +66,24 @@
 .india-hero-visual .visual-caption{flex:0 0 auto;padding-top:11px;font-size:8px}
 @media(max-width:950px){.india-hero-visual .parcel-map-canvas{height:305px}}
 @media(max-width:700px){.india-hero-visual{height:330px;padding:10px}.india-hero-visual .parcel-map-canvas{height:250px}.india-hero-visual .visual-topline{font-size:8px}.india-hero-visual .visual-caption{font-size:7px}}
+
+
+/* Dedicated verification dossier screen */
+.dossier-screen-active{min-height:100vh;background:#eef2ec}
+.report-fullscreen{min-height:100vh;padding:34px 6.3% 60px;background:#eef2ec}
+.report-fullscreen .report-heading{max-width:1200px;margin:0 auto}
+.report-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.button-outline{background:#fff;color:var(--forest);border:1px solid #cbd8cc}
+.report-fullscreen .report-tabs{max-width:1200px;margin:32px auto 0}
+.report-fullscreen .report-page-preview{max-width:900px;margin:28px auto}
+.report-fullscreen .print-all-pages{max-width:900px;margin:28px auto}
+.report-fullscreen .report-footnote{max-width:900px;margin:0 auto}
+@media(max-width:700px){
+  .report-fullscreen{padding:25px 5% 45px}
+  .report-actions{width:100%;align-items:stretch}
+  .report-actions .button{flex:1;padding:13px 11px;font-size:10px}
+}
+@media print{
+  .report-fullscreen{padding:0!important}
+  .report-actions{display:none!important}
+}
