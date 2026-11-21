@@ -32,7 +32,9 @@ function readMean(json: any): number | undefined {
 }
 
 async function getIndex(itemId: string, polygon: any, expression: string, assets: string[]) {
-  const url = new URL(`${DATA}/collections/sentinel-2-l2a/items/${encodeURIComponent(itemId)}/statistics`);
+  const url = new URL(`${DATA}/item/statistics`);
+  url.searchParams.set("collection", "sentinel-2-l2a");
+  url.searchParams.set("item", itemId);
   url.searchParams.set("expression", expression);
   url.searchParams.set("asset_as_band", "true");
   url.searchParams.set("max_size", "1024");
@@ -42,8 +44,8 @@ async function getIndex(itemId: string, polygon: any, expression: string, assets
   const feature = { type: "Feature", properties: {}, geometry: polygon };
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/geo+json", Accept: "application/geo+json" },
-    body: JSON.stringify(feature),
+    headers: { "Content-Type": "application/json", Accept: "application/geo+json" },
+    body: JSON.stringify({ geojson: feature }),
     cache: "no-store",
     signal: AbortSignal.timeout(30000)
   });
