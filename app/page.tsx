@@ -21,8 +21,8 @@ function locationRows(payload: any): LocationOption[] {
   const rows = Array.isArray(payload) ? payload : payload?.data ?? payload?.items ?? payload?.results ?? [];
   if (!Array.isArray(rows)) return [];
   return rows.map((item: any) => ({
-    code: String(item.lgdCode ?? item.lgd_code ?? item.code ?? item.id ?? item.villageCode ?? ""),
-    name: String(item.nameEnglish ?? item.name_en ?? item.name ?? item.nameEnglish ?? item.villageName ?? item.subdistrictName ?? item.districtName ?? "")
+    code: String(item.lgdCode ?? item.lgd_code ?? item.stateCode ?? item.districtCode ?? item.subdistrictCode ?? item.villageCode ?? item.code ?? item.id ?? ""),
+    name: String(item.nameEnglish ?? item.name_english ?? item.english_name ?? item.name_en ?? item.state_name ?? item.district_name ?? item.subdistrict_name ?? item.village_name ?? item.stateNameEnglish ?? item.name ?? item.villageName ?? item.subdistrictName ?? item.districtName ?? "")
   })).filter((item: LocationOption) => item.code && item.name).sort((a: LocationOption, b: LocationOption) => a.name.localeCompare(b.name));
 }
 
