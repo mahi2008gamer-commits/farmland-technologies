@@ -21,15 +21,14 @@ function bboxForCircle(lat: number, lon: number, radiusKm = 1) {
 }
 
 function readMean(json: any): number | undefined {
-  const candidates = [
-    json?.statistics?.expression?.mean,
-    json?.statistics?.mean,
-    json?.expression?.mean,
-    json?.mean,
-    ...Object.values(json?.assets ?? {}).map((x: any) => x?.statistics?.mean ?? x?.mean)
-  ];
-  const found = candidates.find((x) => typeof x === "number" && Number.isFinite(x));
-  return typeof found === "number" ? found : undefined;
+  const means: number[] = [];
+  const visit = (value: any) => {
+    if (!value || typeof value !== "object") return;
+    if (typeof value.mean === "number" && Number.isFinite(value.mean)) means.push(value.mean);
+    for (const child of Object.values(value)) visit(child);
+  };
+  visit(json);
+  return means.length ? means[0] : undefined;
 }
 
 async function getIndex(itemId: string, bbox: number[], expression: string, assets: string[]) {
