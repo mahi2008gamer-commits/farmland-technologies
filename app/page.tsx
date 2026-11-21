@@ -197,8 +197,8 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual india-hero-visual" aria-label="Interactive overview map of India">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / 01</span><span>INDIA · 36 STATES & UTs</span></div>
-            <ParcelMap selectedGeometry={null} onSelect={() => {}} initialCenter={{ lat: 22.5, lon: 79 }} initialZoom={5} initialBase="street" showControls={false} />
+            <div className="visual-topline"><span>LAND INTELLIGENCE / 01</span><span>28 STATES · 8 UNION TERRITORIES</span></div>
+            <ParcelMap selectedGeometry={null} onSelect={() => {}} initialCenter={{ lat: 22.5, lon: 79 }} initialZoom={4} initialBase="street" showControls={false} />
             <div className="visual-caption"><span>INDIA ADMINISTRATIVE OVERVIEW</span><span>STATE → DISTRICT → MANDAL → VILLAGE</span></div>
           </div>
         </div>
@@ -222,7 +222,7 @@ export default function Home() {
               if (status !== "idle") { setStatus("idle"); setMessage(""); }
             }} />
             <div className="parcel-map-block">
-              <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Map ni move / zoom chesi, “Select area” press chesi parcel chuttu drag cheyyandi.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
+              <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Map lo 2, 3, 4 leda 5 points tap chesi parcel boundary mark cheyyandi.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
               <ParcelMap selectedGeometry={selectedGeometry} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
               <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · Dossier map and indices use this exact outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
@@ -429,7 +429,8 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   const [zoom, setZoom] = useState(initialZoom ?? 8);
   const [base, setBase] = useState<"satellite" | "street">(initialBase);
   const [selectMode, setSelectMode] = useState(false);
-  const [drag, setDrag] = useState<{start:{x:number;y:number};end:{x:number;y:number}} | null>(null);
+  const [pointCount, setPointCount] = useState(4);
+  const [vertices, setVertices] = useState<Array<{x:number;y:number}>>([]);
   const dragMode = useRef<"pan" | "select" | null>(null);
   const lastPoint = useRef<{x:number;y:number} | null>(null);
   useEffect(() => {
@@ -476,56 +477,60 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     const rect=mapRef.current!.getBoundingClientRect();
     return {x:e.clientX-rect.left,y:e.clientY-rect.top};
   };
-  const finishSelection = (rect:{start:{x:number;y:number};end:{x:number;y:number}}) => {
-    const left=Math.min(rect.start.x,rect.end.x),right=Math.max(rect.start.x,rect.end.x);
-    const top=Math.min(rect.start.y,rect.end.y),bottom=Math.max(rect.start.y,rect.end.y);
-    if(right-left<18 || bottom-top<18) return;
-    const nw=unproject(centerPx.x-size.width/2+left,centerPx.y-size.height/2+top);
-    const se=unproject(centerPx.x-size.width/2+right,centerPx.y-size.height/2+bottom);
-    const geometry:ParcelGeometry={type:"Polygon",coordinates:[[[nw.lon,nw.lat],[se.lon,nw.lat],[se.lon,se.lat],[nw.lon,se.lat],[nw.lon,nw.lat]]]};
-    onSelect(geometry,{lat:(nw.lat+se.lat)/2,lon:(nw.lon+se.lon)/2});
+  const finishSelection = () => {
+    if (vertices.length !== pointCount) return;
+    const geographic = vertices.map(point => unproject(centerPx.x-size.width/2+point.x, centerPx.y-size.height/2+point.y));
+    let ring: Array<[number,number]>;
+    if (geographic.length === 2) {
+      const [a,b] = geographic;
+      ring = [[a.lon,a.lat],[b.lon,a.lat],[b.lon,b.lat],[a.lon,b.lat],[a.lon,a.lat]];
+    } else {
+      ring = geographic.map(point => [point.lon,point.lat] as [number,number]);
+      ring.push(ring[0]);
+    }
+    const geometry:ParcelGeometry={type:"Polygon",coordinates:[ring]};
+    const centerPoint = geographic.reduce((acc,point)=>({lat:acc.lat+point.lat/geographic.length,lon:acc.lon+point.lon/geographic.length}),{lat:0,lon:0});
+    onSelect(geometry,centerPoint);
     setSelectMode(false);
+    setVertices([]);
   };
   const handleDown=(e:React.PointerEvent)=>{
-    if((e.target as HTMLElement).closest("button")) return;
-    const p=pointFromEvent(e); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    dragMode.current=selectMode?"select":"pan"; lastPoint.current=p;
-    if(selectMode) setDrag({start:p,end:p});
+    if((e.target as HTMLElement).closest("button,select")) return;
+    const p=pointFromEvent(e);
+    if(selectMode){
+      if(vertices.length < pointCount) setVertices(current=>[...current,p]);
+      return;
+    }
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    dragMode.current="pan"; lastPoint.current=p;
   };
   const handleMove=(e:React.PointerEvent)=>{
-    if(!dragMode.current || !lastPoint.current) return;
+    if(dragMode.current!=="pan" || !lastPoint.current) return;
     const p=pointFromEvent(e);
-    if(dragMode.current==="select") setDrag(current=>current?{...current,end:p}:null);
-    else {
-      const dx=p.x-lastPoint.current.x,dy=p.y-lastPoint.current.y;
-      const next=unproject(centerPx.x-dx,centerPx.y-dy);
-      setCenter(next);
-    }
+    const dx=p.x-lastPoint.current.x,dy=p.y-lastPoint.current.y;
+    const next=unproject(centerPx.x-dx,centerPx.y-dy);
+    setCenter(next);
     lastPoint.current=p;
   };
   const handleUp=()=>{
-    if(dragMode.current==="select" && drag) finishSelection(drag);
-    dragMode.current=null;lastPoint.current=null;setDrag(null);
+    dragMode.current=null;lastPoint.current=null;
   };
-  const selectedBox = selectedGeometry ? (() => {
-    const coords=selectedGeometry.coordinates[0];
-    const points=coords.map(([lon,lat])=>{const p=project(lat,lon);return{x:p.x-topLeft.x,y:p.y-topLeft.y};});
-    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
-    return {left:Math.min(...xs),top:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};
-  })() : null;
-  const draftBox=drag?{left:Math.min(drag.start.x,drag.end.x),top:Math.min(drag.start.y,drag.end.y),width:Math.abs(drag.end.x-drag.start.x),height:Math.abs(drag.end.y-drag.start.y)}:null;
+  const selectedPoints = selectedGeometry ? selectedGeometry.coordinates[0].map(([lon,lat])=>{const p=project(lat,lon);return{x:p.x-topLeft.x,y:p.y-topLeft.y};}) : [];
+  const selectedSvgPoints = selectedPoints.map(p=>`${p.x},${p.y}`).join(" ");
+  const draftSvgPoints = vertices.map(p=>`${p.x},${p.y}`).join(" ");
   return <div className={"parcel-map-shell " + (!showControls ? "india-overview-shell" : "")}>
     {showControls && <div className="parcel-map-toolbar">
       <div className="map-base-toggle"><button type="button" className={base==="satellite"?"active":""} onClick={()=>setBase("satellite")}>Satellite</button><button type="button" className={base==="street"?"active":""} onClick={()=>setBase("street")}>Street map</button></div>
-      <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setDrag(null);}}>▧ {selectMode?"Drag on map to select":"Select area"}</button><button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);}}>Reset</button></div>
+      <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setVertices([]);}}>⌖ {selectMode?"Point selection active":"Select by points"}</button><label className="point-count-control">POINTS <select value={pointCount} onChange={e=>{setPointCount(Number(e.target.value));setVertices([]);}}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></label>{selectMode && <><span className="point-progress">{vertices.length}/{pointCount} points</span><button type="button" disabled={vertices.length!==pointCount} onClick={finishSelection}>Finish boundary</button><button type="button" onClick={()=>setVertices([])}>Clear points</button></>}<button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);}}>Reset</button></div>
     </div>}
     <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
       {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
-      {selectedBox && <div className="parcel-map-selected" style={{left:selectedBox.left,top:selectedBox.top,width:selectedBox.width,height:selectedBox.height}}><span>SELECTED AREA</span></div>}
-      {draftBox && <div className="parcel-map-draft" style={{left:draftBox.left,top:draftBox.top,width:draftBox.width,height:draftBox.height}} />}
+      {(selectedPoints.length>0 || vertices.length>0) && <svg className="parcel-map-polygon-overlay" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none"><polygon points={selectedSvgPoints} className="parcel-map-final-polygon"/>{vertices.length>1 && <polyline points={draftSvgPoints} className="parcel-map-draft-polygon"/>}</svg>}
+      {selectedPoints.slice(0,-1).map((point,index)=><span key={index} className="parcel-map-vertex final-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
+      {vertices.map((point,index)=><span key={index} className="parcel-map-vertex draft-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       <div className="parcel-map-crosshair">+</div>
       <div className="parcel-map-attribution">{base==="satellite"?"Imagery © Esri, Maxar, Earthstar Geographics":"© OpenStreetMap contributors"}</div>
-      {selectMode && <div className="parcel-map-instruction">Drag to draw selected parcel area</div>}
+      {selectMode && <div className="parcel-map-instruction">Tap {pointCount} boundary points · {vertices.length}/{pointCount} marked</div>}
     </div>
   </div>;
 }
