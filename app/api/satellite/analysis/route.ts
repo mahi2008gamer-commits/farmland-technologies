@@ -31,16 +31,22 @@ function readMean(json: any): number | undefined {
   return means.length ? means[0] : undefined;
 }
 
-async function getIndex(itemId: string, bbox: number[], expression: string, assets: string[]) {
-  const url = new URL(`${DATA}/item/statistics`);
-  url.searchParams.set("collection", "sentinel-2-l2a");
-  url.searchParams.set("item", itemId);
-  url.searchParams.set("bbox", bbox.join(","));
+async function getIndex(itemId: string, polygon: any, expression: string, assets: string[]) {
+  const url = new URL(`${DATA}/collections/sentinel-2-l2a/items/${encodeURIComponent(itemId)}/statistics`);
   url.searchParams.set("expression", expression);
+  url.searchParams.set("asset_as_band", "true");
+  url.searchParams.set("max_size", "1024");
+  url.searchParams.set("nodata", "0");
+  url.searchParams.set("p", "2");
   for (const asset of assets) url.searchParams.append("assets", asset);
-  url.searchParams.set("max_size", "512");
-  url.searchParams.set("p", "2,50,98");
-  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(25000) });
+  const feature = { type: "Feature", properties: {}, geometry: polygon };
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/geo+json", Accept: "application/geo+json" },
+    body: JSON.stringify(feature),
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000)
+  });
   if (!response.ok) return { value: undefined, httpStatus: response.status };
   const json = await response.json();
   return { value: readMean(json), httpStatus: response.status };
@@ -96,16 +102,21 @@ export async function POST(request: Request) {
     previewUrl.searchParams.set("format", "png");
 
     const [ndvi, ndwi] = await Promise.all([
-      getIndex(itemId, bbox, "(B08-B04)/(B08+B04)", ["B08", "B04"]),
-      getIndex(itemId, bbox, "(B03-B08)/(B03+B08)", ["B03", "B08"])
+      getIndex(itemId, intersects, "(B08-B04)/(B08+B04)", ["B08", "B04"]),
+      getIndex(itemId, intersects, "(B03-B08)/(B03+B08)", ["B03", "B08"])
     ]);
     const ndviMean = ndvi.value;
     const ndwiMean = ndwi.value;
     const hasIndices = Number.isFinite(ndviMean) && Number.isFinite(ndwiMean);
     const date = item.properties?.datetime ?? item.properties?.["start_datetime"] ?? null;
     const cloudCover = item.properties?.["eo:cloud_cover"];
-    const imageResponse = await fetch(previewUrl, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
-    const imageAvailable = Boolean(imageResponse?.ok);
+    const imageResponse = await fetch(previewUrl, { cache: "no-store", signal: AbortSignal.timeout(20000) }).catch(() => null);
+    let imageDataUrl: string | undefined;
+    if (imageResponse?.ok && (imageResponse.headers.get("content-type") || "").includes("image")) {
+      const bytes = Buffer.from(await imageResponse.arrayBuffer());
+      imageDataUrl = `data:image/png;base64,${bytes.toString("base64")}`;
+    }
+    const imageAvailable = Boolean(imageDataUrl);
     const message = hasIndices
       ? "NDVI and NDWI were requested from public Sentinel-2 L2A reflectance assets for the 1 km radius area. These are area-level indicators, not a cadastral parcel measurement."
       : "A real Sentinel-2 scene was found, but the public raster statistics endpoint did not return both index means. No values have been fabricated.";
@@ -113,7 +124,7 @@ export async function POST(request: Request) {
       status: hasIndices && imageAvailable ? "ready" : hasIndices || imageAvailable ? "partial" : "unavailable",
       message,
       ...(hasIndices ? { ndviMean, ndwiMean } : {}),
-      imageUrl: imageAvailable ? previewUrl.toString() : undefined,
+      imageDataUrl,
       sceneId: itemId,
       observationDate: date,
       cloudCover: typeof cloudCover === "number" ? cloudCover : undefined,
