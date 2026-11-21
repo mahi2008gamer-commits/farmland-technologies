@@ -67,7 +67,7 @@ async function getIndex(itemId: string, polygon: any, expression: string, assets
       headers: { "Content-Type": "application/json", Accept: "application/geo+json" },
       body: JSON.stringify({ geojson: feature }),
       cache: "no-store",
-      signal: AbortSignal.timeout(18000)
+      signal: AbortSignal.timeout(14000)
     });
     if (!response.ok) return { value: undefined, httpStatus: response.status };
     const json = await response.json();
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
         limit: 40
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(25000)
+      signal: AbortSignal.timeout(18000)
     });
     if (!searchResponse.ok) {
       return NextResponse.json({ status: "unavailable", message: `Public Sentinel-2 catalogue returned HTTP ${searchResponse.status}. No index values were reported.` }, { status: 502 });
@@ -157,7 +157,7 @@ export async function POST(request: Request) {
     previewUrl.searchParams.set("format", "png");
 
     let imageDataUrl: string | undefined;
-    const imageResponse = await fetch(previewUrl, { cache: "no-store", signal: AbortSignal.timeout(20000) }).catch(() => null);
+    const imageResponse = await fetch(previewUrl, { cache: "no-store", signal: AbortSignal.timeout(16000) }).catch(() => null);
     if (imageResponse?.ok && (imageResponse.headers.get("content-type") || "").includes("image")) {
       const bytes = Buffer.from(await imageResponse.arrayBuffer());
       imageDataUrl = `data:image/png;base64,${bytes.toString("base64")}`;
