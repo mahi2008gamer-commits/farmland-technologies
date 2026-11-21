@@ -15,6 +15,16 @@ type SearchForm = {
 };
 
 type SearchStatus = "idle" | "checking" | "unavailable" | "demo";
+type LocationOption = { code: string; name: string };
+
+function locationRows(payload: any): LocationOption[] {
+  const rows = Array.isArray(payload) ? payload : payload?.data ?? payload?.items ?? payload?.results ?? [];
+  if (!Array.isArray(rows)) return [];
+  return rows.map((item: any) => ({
+    code: String(item.lgdCode ?? item.lgd_code ?? item.code ?? item.id ?? item.villageCode ?? ""),
+    name: String(item.nameEnglish ?? item.name_en ?? item.name ?? item.nameEnglish ?? item.villageName ?? item.subdistrictName ?? item.districtName ?? "")
+  })).filter((item: LocationOption) => item.code && item.name).sort((a: LocationOption, b: LocationOption) => a.name.localeCompare(b.name));
+}
 
 type SatelliteAnalysis = {
   status: "ready" | "partial" | "unavailable";
@@ -185,19 +195,10 @@ export default function Home() {
               <span><strong>Source-first by design</strong><small>Unverified data is never presented as an official record.</small></span>
             </div>
           </div>
-          <div className="hero-visual" aria-label="Illustrative aerial agricultural landscape and parcel mapping">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / 01</span><span>AP · INDIA</span></div>
-            <div className="terrain">
-              <div className="field field-a" /><div className="field field-b" /><div className="field field-c" /><div className="field field-d" />
-              <svg className="parcel-lines" viewBox="0 0 620 500" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M60 30 260 80 245 220 60 180Z M260 80 460 25 540 180 245 220Z M60 180 245 220 300 430 45 390Z M245 220 540 180 570 390 300 430Z" />
-                <path className="parcel-highlight" d="M260 80 460 25 540 180 245 220Z" />
-                <path className="contour" d="M0 110 C130 70 210 130 320 85S500 65 620 95 M0 300 C120 260 220 340 360 285S510 260 620 300" />
-              </svg>
-              <div className="map-pin"><span /><b>PARCEL VIEW</b><small>Illustrative boundary</small></div>
-              <div className="visual-coord">NOT TO SCALE <span>SCHEMATIC ONLY</span></div>
-            </div>
-            <div className="visual-caption"><span>GEOSPATIAL CONTEXT</span><span>01 / 03</span></div>
+          <div className="hero-visual india-hero-visual" aria-label="Interactive overview map of India">
+            <div className="visual-topline"><span>LAND INTELLIGENCE / 01</span><span>INDIA · 36 STATES & UTs</span></div>
+            <ParcelMap selectedGeometry={null} onSelect={() => {}} initialCenter={{ lat: 22.5, lon: 79 }} initialZoom={5} initialBase="street" showControls={false} />
+            <div className="visual-caption"><span>INDIA ADMINISTRATIVE OVERVIEW</span><span>STATE → DISTRICT → MANDAL → VILLAGE</span></div>
           </div>
         </div>
         <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
@@ -213,14 +214,12 @@ export default function Home() {
         <div className="search-card">
           <div className="card-top"><div><span className="step-label">PARCEL LOOKUP</span><h3>Land record search</h3></div><span className="secure-label">SECURE WORKSPACE</span></div>
           <form onSubmit={submitSearch}>
-            <div className="form-row">
-              <label>State <select value={form.state} onChange={(e) => update("state", e.target.value)}><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Other state (connector pending)</option></select></label>
-              <label>District <input value={form.district} onChange={(e) => update("district", e.target.value)} placeholder="e.g. Guntur" /></label>
-            </div>
-            <div className="form-row">
-              <label>Mandal / Taluk <input value={form.mandal} onChange={(e) => update("mandal", e.target.value)} placeholder="Enter mandal (optional)" /></label>
-              <label>Village <input value={form.village} onChange={(e) => update("village", e.target.value)} placeholder="Enter village (optional)" /></label>
-            </div>
+            <LocationPicker form={form} onChange={(next) => {
+              setForm(current => ({ ...current, ...next }));
+              setSelectedGeometry(null);
+              setSatellite(null);
+              if (status !== "idle") { setStatus("idle"); setMessage(""); }
+            }} />
             <div className="parcel-map-block">
               <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Map ni move / zoom chesi, “Select area” press chesi parcel chuttu drag cheyyandi.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
               <ParcelMap selectedGeometry={selectedGeometry} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
@@ -309,12 +308,121 @@ export default function Home() {
 }
 
 
-function ParcelMap({ selectedGeometry, onSelect }: { selectedGeometry: ParcelGeometry | null; onSelect: (geometry: ParcelGeometry, center: {lat:number;lon:number}) => void }) {
+function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next: Partial<SearchForm>) => void }) {
+  const [states, setStates] = useState<LocationOption[]>([]);
+  const [districts, setDistricts] = useState<LocationOption[]>([]);
+  const [subdistricts, setSubdistricts] = useState<LocationOption[]>([]);
+  const [villages, setVillages] = useState<LocationOption[]>([]);
+  const [stateCode, setStateCode] = useState("");
+  const [districtCode, setDistrictCode] = useState("");
+  const [subdistrictCode, setSubdistrictCode] = useState("");
+  const [loading, setLoading] = useState({ states: true, districts: false, subdistricts: false, villages: false });
+  const [error, setError] = useState("");
+  const api = "https://api.dharun.dev/v1/lgd";
+  const readList = async (url: string) => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Location directory request failed (" + response.status + ")");
+    const payload = await response.json();
+    if (payload?.success === false) throw new Error(payload?.error?.message || "Location directory unavailable");
+    return locationRows(payload);
+  };
+  useEffect(() => {
+    let alive = true;
+    readList(api + "/states").then(rows => {
+      if (!alive) return;
+      setStates(rows);
+      const match = rows.find(row => row.name.toLowerCase() === form.state.toLowerCase()) || rows.find(row => row.name.toLowerCase() === "andhra pradesh");
+      if (match) setStateCode(match.code);
+      setLoading(v => ({ ...v, states: false }));
+    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, states: false })); } });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    if (!stateCode) return;
+    let alive = true;
+    setLoading(v => ({ ...v, districts: true }));
+    readList(api + "/districts?state=" + encodeURIComponent(stateCode)).then(rows => {
+      if (alive) { setDistricts(rows); setLoading(v => ({ ...v, districts: false })); }
+    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, districts: false })); } });
+    return () => { alive = false; };
+  }, [stateCode]);
+  useEffect(() => {
+    if (!districtCode) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
+    let alive = true;
+    setLoading(v => ({ ...v, subdistricts: true }));
+    readList(api + "/subdistricts?district=" + encodeURIComponent(districtCode)).then(rows => {
+      if (alive) { setSubdistricts(rows); setLoading(v => ({ ...v, subdistricts: false })); }
+    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, subdistricts: false })); } });
+    return () => { alive = false; };
+  }, [districtCode]);
+  useEffect(() => {
+    if (!subdistrictCode) { setVillages([]); return; }
+    let alive = true;
+    setLoading(v => ({ ...v, villages: true }));
+    readList(api + "/villages?subdistrict=" + encodeURIComponent(subdistrictCode)).then(rows => {
+      if (alive) { setVillages(rows); setLoading(v => ({ ...v, villages: false })); }
+    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, villages: false })); } });
+    return () => { alive = false; };
+  }, [subdistrictCode]);
+  const chooseState = (code: string) => {
+    const item = states.find(row => row.code === code);
+    setStateCode(code); setDistrictCode(""); setDistricts([]); setSubdistricts([]); setSubdistrictCode(""); setVillages([]); setError("");
+    onChange({ state: item?.name || "", district: "", mandal: "", village: "" });
+  };
+  const chooseDistrict = (code: string) => {
+    const item = districts.find(row => row.code === code);
+    setDistrictCode(code); setSubdistrictCode(""); setSubdistricts([]); setVillages([]); setError("");
+    onChange({ district: item?.name || "", mandal: "", village: "" });
+  };
+  const chooseSubdistrict = (code: string) => {
+    const item = subdistricts.find(row => row.code === code);
+    setSubdistrictCode(code); setVillages([]); setError("");
+    onChange({ mandal: item?.name || "", village: "" });
+  };
+  const selectOptions = (rows: LocationOption[]) => rows.map(row => <option key={row.code} value={row.code}>{row.name}</option>);
+  return <div className="location-hierarchy">
+    <div className="form-row">
+      <label>State / Union Territory
+        <select value={stateCode} disabled={loading.states} onChange={e => chooseState(e.target.value)}>
+          <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state / UT"}</option>{selectOptions(states)}
+        </select>
+      </label>
+      <label>District
+        <select value={districtCode} disabled={!stateCode || loading.districts} onChange={e => chooseDistrict(e.target.value)}>
+          <option value="">{loading.districts ? "Loading districts…" : "Select district"}</option>{selectOptions(districts)}
+        </select>
+      </label>
+    </div>
+    <div className="form-row">
+      <label>Mandal / Taluk / Tehsil
+        <select value={subdistrictCode} disabled={!districtCode || loading.subdistricts} onChange={e => chooseSubdistrict(e.target.value)}>
+          <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal / taluk"}</option>{selectOptions(subdistricts)}
+        </select>
+      </label>
+      <label>Village
+        <select value={villages.find(row => row.name === form.village)?.code || ""} disabled={!subdistrictCode || loading.villages} onChange={e => onChange({ village: villages.find(row => row.code === e.target.value)?.name || "" })}>
+          <option value="">{loading.villages ? "Loading villages…" : "Select village"}</option>{selectOptions(villages)}
+        </select>
+      </label>
+    </div>
+    <div className="location-data-note">Location hierarchy: Government of India Local Government Directory (LGD) · refreshed dataset</div>
+    {error && <div className="location-api-error" role="status">{error} — please retry or continue with map selection.</div>}
+  </div>;
+}
+
+function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, initialBase = "satellite", showControls = true }: {
+  selectedGeometry: ParcelGeometry | null;
+  onSelect: (geometry: ParcelGeometry, center: {lat:number;lon:number}) => void;
+  initialCenter?: {lat:number;lon:number};
+  initialZoom?: number;
+  initialBase?: "satellite" | "street";
+  showControls?: boolean;
+}) {
   const mapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 960, height: 480 });
-  const [center, setCenter] = useState({ lat: 16.45, lon: 80.55 });
-  const [zoom, setZoom] = useState(8);
-  const [base, setBase] = useState<"satellite" | "street">("satellite");
+  const [center, setCenter] = useState(initialCenter || { lat: 16.45, lon: 80.55 });
+  const [zoom, setZoom] = useState(initialZoom ?? 8);
+  const [base, setBase] = useState<"satellite" | "street">(initialBase);
   const [selectMode, setSelectMode] = useState(false);
   const [drag, setDrag] = useState<{start:{x:number;y:number};end:{x:number;y:number}} | null>(null);
   const dragMode = useRef<"pan" | "select" | null>(null);
@@ -401,11 +509,11 @@ function ParcelMap({ selectedGeometry, onSelect }: { selectedGeometry: ParcelGeo
     return {left:Math.min(...xs),top:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};
   })() : null;
   const draftBox=drag?{left:Math.min(drag.start.x,drag.end.x),top:Math.min(drag.start.y,drag.end.y),width:Math.abs(drag.end.x-drag.start.x),height:Math.abs(drag.end.y-drag.start.y)}:null;
-  return <div className="parcel-map-shell">
-    <div className="parcel-map-toolbar">
+  return <div className={"parcel-map-shell " + (!showControls ? "india-overview-shell" : "")}>
+    {showControls && <div className="parcel-map-toolbar">
       <div className="map-base-toggle"><button type="button" className={base==="satellite"?"active":""} onClick={()=>setBase("satellite")}>Satellite</button><button type="button" className={base==="street"?"active":""} onClick={()=>setBase("street")}>Street map</button></div>
-      <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setDrag(null);}}>▧ {selectMode?"Drag on map to select":"Select area"}</button><button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" onClick={()=>{setCenter({lat:16.45,lon:80.55});setZoom(8);}}>Reset</button></div>
-    </div>
+      <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setDrag(null);}}>▧ {selectMode?"Drag on map to select":"Select area"}</button><button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);}}>Reset</button></div>
+    </div>}
     <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
       {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
       {selectedBox && <div className="parcel-map-selected" style={{left:selectedBox.left,top:selectedBox.top,width:selectedBox.width,height:selectedBox.height}}><span>SELECTED AREA</span></div>}
