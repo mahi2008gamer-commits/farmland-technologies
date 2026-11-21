@@ -86,7 +86,7 @@ export async function POST(request: Request) {
   }
 
   const now = new Date();
-  const start = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000);
+  const start = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
   const suppliedGeometry = body?.geometry;
   const geometryPoints = suppliedGeometry?.type === "Polygon" ? suppliedGeometry.coordinates?.[0] : null;
   const validGeometry = Array.isArray(geometryPoints) && geometryPoints.length >= 4 &&
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
         datetime: `${start.toISOString()}/${now.toISOString()}`,
         query: { "eo:cloud_cover": { lte: 80 } },
         sortby: [{ field: "properties.datetime", direction: "desc" }],
-        limit: 40
+        limit: 60
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(18000)
@@ -119,14 +119,15 @@ export async function POST(request: Request) {
     const catalog = await searchResponse.json();
     const features = Array.isArray(catalog.features) ? catalog.features : [];
     if (!features.length) {
-      return NextResponse.json({ status: "unavailable", message: "No Sentinel-2 L2A observations were found over this 1 km radius in the last 120 days." });
+      return NextResponse.json({ status: "unavailable", message: "No Sentinel-2 L2A observations were found over this 1 km radius in the last 180 days." });
     }
 
-    // Prefer clearer scenes, but retain recent partly-cloudy scenes if needed for a useful date series.
-    const withCloud = features.filter((item: any) => typeof item.properties?.["eo:cloud_cover"] === "number");
-    const clear = withCloud.filter((item: any) => item.properties["eo:cloud_cover"] <= 40);
-    const moderate = withCloud.filter((item: any) => item.properties["eo:cloud_cover"] > 40 && item.properties["eo:cloud_cover"] <= 70);
-    const selected = [...clear, ...moderate, ...features.filter((item: any) => !withCloud.includes(item))].slice(0, 5);
+    // Keep the newest observations first; exclude only scenes with very high cloud cover.
+    const usable = features.filter((item: any) => {
+      const cloud = item.properties?.["eo:cloud_cover"];
+      return typeof cloud !== "number" || cloud <= 80;
+    });
+    const selected = usable.slice(0, 5);
     const observations = await Promise.all(selected.map(async (item: any) => {
       const itemId = String(item.id);
       const [ndvi, ndwi] = await Promise.all([
