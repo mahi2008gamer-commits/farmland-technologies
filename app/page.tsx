@@ -200,8 +200,8 @@ export default function Home() {
       <section className="search-section" id="land-search">
         <div className="section-intro">
           <div className="eyebrow dark-eyebrow">01 / LAND VERIFICATION WORKSPACE</div>
-          <h2>Start with a<br /><em>survey number.</em></h2>
-          <p>Enter the parcel’s administrative location and survey reference. The workspace will prepare a verification dossier and show which official sources still need to be checked.</p>
+          <h2>Start with<br /><em>coordinates.</em></h2>
+          <p>Enter the administrative location and map coordinates. The satellite section will search public Sentinel-2 imagery and calculate area indicators for a 1 km radius around the point.</p>
           <div className="source-assurance"><Icon name="shield" /><span><strong>No fabricated records</strong><small>Live government integration is not yet connected in this prototype.</small></span></div>
         </div>
         <div className="search-card">
