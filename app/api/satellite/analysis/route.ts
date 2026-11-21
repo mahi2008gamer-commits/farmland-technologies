@@ -15,6 +15,23 @@ function circlePolygon(lat: number, lon: number, radiusKm = 1) {
   return { type: "Polygon", coordinates: [points] };
 }
 
+function polygonBbox(polygon: any) {
+  const points = Array.isArray(polygon?.coordinates?.[0]) ? polygon.coordinates[0] : [];
+  const lons = points.map((p: number[]) => Number(p[0])).filter(Number.isFinite);
+  const lats = points.map((p: number[]) => Number(p[1])).filter(Number.isFinite);
+  if (lons.length < 4 || lats.length < 4) return null;
+  return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)];
+}
+function polygonAreaKm2(polygon: any) {
+  const points = polygon?.coordinates?.[0] as number[][] | undefined;
+  if (!points || points.length < 4) return 0;
+  const lat0 = points.reduce((sum, p) => sum + p[1], 0) / points.length * Math.PI / 180;
+  const xs = points.map(p => p[0] * 111.32 * Math.cos(lat0));
+  const ys = points.map(p => p[1] * 111.32);
+  let area = 0;
+  for (let i=0;i<points.length-1;i++) area += xs[i]*ys[i+1]-xs[i+1]*ys[i];
+  return Math.abs(area)/2;
+}
 function bboxForCircle(lat: number, lon: number, radiusKm = 1) {
   const dLat = radiusKm / 111.32;
   const dLon = radiusKm / (111.32 * Math.max(Math.cos((lat * Math.PI) / 180), 0.01));
@@ -70,8 +87,16 @@ export async function POST(request: Request) {
 
   const now = new Date();
   const start = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000);
-  const bbox = bboxForCircle(latitude, longitude, 1);
-  const intersects = circlePolygon(latitude, longitude, 1);
+  const suppliedGeometry = body?.geometry;
+  const geometryPoints = suppliedGeometry?.type === "Polygon" ? suppliedGeometry.coordinates?.[0] : null;
+  const validGeometry = Array.isArray(geometryPoints) && geometryPoints.length >= 4 &&
+    geometryPoints.every((point: any) => Array.isArray(point) && point.length >= 2 &&
+      Number.isFinite(Number(point[0])) && Number.isFinite(Number(point[1])) &&
+      Math.abs(Number(point[0])) <= 180 && Math.abs(Number(point[1])) <= 90);
+  const intersects = validGeometry ? suppliedGeometry : circlePolygon(latitude, longitude, 1);
+  const bbox = validGeometry ? polygonBbox(intersects) : bboxForCircle(latitude, longitude, 1);
+  if (!bbox) return NextResponse.json({ status: "unavailable", message: "Selected map area is invalid. Please draw the area again." }, { status: 400 });
+  const areaSqKm = validGeometry ? polygonAreaKm2(intersects) : Math.PI;
 
   try {
     const searchResponse = await fetch(STAC, {
@@ -81,6 +106,7 @@ export async function POST(request: Request) {
         collections: ["sentinel-2-l2a"],
         intersects,
         datetime: `${start.toISOString()}/${now.toISOString()}`,
+        query: { "eo:cloud_cover": { lte: 80 } },
         sortby: [{ field: "properties.datetime", direction: "desc" }],
         limit: 40
       }),
@@ -156,7 +182,9 @@ export async function POST(request: Request) {
       observationDate: latestImageItem.properties?.datetime ?? latestImageItem.properties?.["start_datetime"] ?? null,
       cloudCover: typeof latestImageItem.properties?.["eo:cloud_cover"] === "number" ? latestImageItem.properties["eo:cloud_cover"] : undefined,
       source: "Microsoft Planetary Computer public STAC + Sentinel-2 L2A",
-      areaRadiusKm: 1,
+      areaRadiusKm: validGeometry ? undefined : 1,
+      areaSqKm,
+      geometry: intersects,
       bbox,
       observationCount: observations.length
     });
