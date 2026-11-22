@@ -478,3 +478,18 @@ body{background:#050d17;color:#edf8f3}
 @media(prefers-reduced-motion:reduce){
  .radar-sweep,.radar-ping{animation:none!important}
 }
+
+
+/* CINEMATIC EARTH VIDEO + DEPTH LAYERS */
+.cinematic-world{transform-style:preserve-3d;background:radial-gradient(ellipse at 58% 42%,#153b4b 0%,#091b2b 44%,#030811 100%)}
+.cinematic-planet{transform-style:preserve-3d;isolation:isolate}
+.cinematic-planet-video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;opacity:.94;filter:saturate(1.18) contrast(1.08);border-radius:50%;z-index:0}
+.cinematic-planet:before{z-index:1;pointer-events:none;background:radial-gradient(circle at 30% 28%,transparent 20%,rgba(2,8,20,.12) 48%,rgba(1,5,15,.9) 100%),linear-gradient(90deg,rgba(1,8,18,.08) 35%,rgba(1,8,18,.5) 100%)}
+.cinematic-planet:after{z-index:2;pointer-events:none;border-color:rgba(166,244,200,.26);box-shadow:0 0 48px rgba(88,217,164,.2),inset 0 0 60px rgba(88,217,164,.1)}
+.planet-glint{z-index:3;pointer-events:none}
+.orbital-hero-visual{perspective:1200px;transform-style:preserve-3d}
+.orbital-image-wrap{transform:rotateY(-4deg) rotateX(1deg);transform-style:preserve-3d;box-shadow:0 30px 85px rgba(0,0,0,.34),inset 0 0 55px rgba(166,244,200,.07)}
+.orbital-image-wrap img{transform:scale(1.06) translateZ(22px);transform-origin:center;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.orbital-hero-visual:hover .orbital-image-wrap img{transform:scale(1.1) translateZ(34px)}
+@media(max-width:700px){.orbital-image-wrap{transform:none}.orbital-hero-visual:hover .orbital-image-wrap img{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.cinematic-planet-video{display:none}}
