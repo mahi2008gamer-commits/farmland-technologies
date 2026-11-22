@@ -93,6 +93,82 @@ export default function Home() {
 
   const hasLocation = Boolean(selectedGeometry);
 
+  useEffect(() => {
+    if (reportOpen) return;
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealTargets = document.querySelectorAll(
+      ".hero-copy, .orbital-hero-visual, .section-intro, .search-card, .platform-heading, .feature-card, .workflow-intro, .workflow-item, .sources-heading, .source-row, .integration-note, .banking-copy, .banking-visual, .contact-copy, .contact-card"
+    );
+    revealTargets.forEach((node, index) => {
+      node.setAttribute("data-reveal", "");
+      (node as HTMLElement).style.setProperty("--rd", `${Math.min(index % 6, 5) * 85}ms`);
+    });
+
+    let observer: IntersectionObserver | null = null;
+    if (reduceMotion) {
+      revealTargets.forEach(node => node.classList.add("in"));
+    } else {
+      observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            observer?.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: "0px 0px -7% 0px" });
+      revealTargets.forEach(node => observer?.observe(node));
+    }
+
+    const nav = document.querySelector(".site-nav");
+    let raf = 0;
+    let current = 0;
+    let target = 0;
+    const stops = (items: Array<{ p: number; v: number }>, p: number) => {
+      for (let i = 0; i < items.length - 1; i++) {
+        if (p <= items[i + 1].p) {
+          const span = items[i + 1].p - items[i].p;
+          const raw = Math.max(0, Math.min(1, (p - items[i].p) / span));
+          const t = raw * raw * (3 - 2 * raw);
+          return items[i].v + (items[i + 1].v - items[i].v) * t;
+        }
+      }
+      return items[items.length - 1].v;
+    };
+    const onScroll = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      target = Math.max(0, Math.min(1, window.scrollY / max));
+      nav?.classList.toggle("nav-scrolled", window.scrollY > 32);
+    };
+    const frame = () => {
+      current += (target - current) * 0.075;
+      const x = stops([{p:0,v:0},{p:.32,v:-8},{p:.64,v:8},{p:1,v:0}], current);
+      const y = stops([{p:0,v:7},{p:.32,v:-2},{p:.64,v:2},{p:1,v:-1}], current);
+      const scale = stops([{p:0,v:1.12},{p:.32,v:.82},{p:.64,v:.76},{p:1,v:.9}], current);
+      const rotation = stops([{p:0,v:-12},{p:.32,v:8},{p:.64,v:-8},{p:1,v:0}], current);
+      root.style.setProperty("--planet-x", `${x}vw`);
+      root.style.setProperty("--planet-y", `${y}vh`);
+      root.style.setProperty("--planet-scale", String(scale));
+      root.style.setProperty("--planet-rotate", `${rotation}deg`);
+      root.style.setProperty("--scroll-progress", String(current));
+      raf = window.requestAnimationFrame(frame);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (!reduceMotion) raf = window.requestAnimationFrame(frame);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+      observer?.disconnect();
+      root.style.removeProperty("--planet-x");
+      root.style.removeProperty("--planet-y");
+      root.style.removeProperty("--planet-scale");
+      root.style.removeProperty("--planet-rotate");
+      root.style.removeProperty("--scroll-progress");
+    };
+  }, [reportOpen]);
+
+
   const update = (key: keyof SearchForm, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
     if (status !== "idle") {
@@ -167,6 +243,13 @@ export default function Home() {
 
   return (
     <main className={reportOpen ? "dossier-screen-active" : ""}>
+      {!reportOpen && <div className="cinematic-world" aria-hidden="true">
+        <div className="cinematic-starfield" />
+        <div className="cinematic-orbit cinematic-orbit-one" />
+        <div className="cinematic-orbit cinematic-orbit-two" />
+        <div className="cinematic-planet"><span className="planet-glint" /></div>
+        <div className="cinematic-scanline" />
+      </div>}
       {!reportOpen && <>
       <nav className="site-nav">
         <a className="wordmark" href="#home" aria-label="Farmland Technologies home">
