@@ -102,7 +102,7 @@ export default function Home() {
     );
     revealTargets.forEach((node, index) => {
       node.setAttribute("data-reveal", "");
-      node.style.setProperty("--rd", `${Math.min(index % 6, 5) * 85}ms`);
+      (node as HTMLElement).style.setProperty("--rd", `${Math.min(index % 6, 5) * 85}ms`);
     });
 
     let observer: IntersectionObserver | null = null;
