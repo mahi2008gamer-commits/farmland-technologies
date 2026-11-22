@@ -119,7 +119,7 @@ export async function POST(request: Request) {
     const catalog = await searchResponse.json();
     const features = Array.isArray(catalog.features) ? catalog.features : [];
     if (!features.length) {
-      return NextResponse.json({ status: "unavailable", message: "No Sentinel-2 L2A observations were found over this 1 km radius in the last 180 days." });
+      return NextResponse.json({ status: "unavailable", message: "No Sentinel-2 L2A observations were found over the selected map area in the last 180 days." });
     }
 
     // Keep the newest observations first; exclude only scenes with very high cloud cover.
@@ -170,7 +170,7 @@ export async function POST(request: Request) {
     const completeCount = observations.filter((item) => Number.isFinite(item.ndviMean) && Number.isFinite(item.ndwiMean)).length;
     const imageAvailable = Boolean(imageDataUrl);
     const message = hasAnyIndices
-      ? `Real Sentinel-2 observations processed for the 1 km radius. ${completeCount} date(s) have both NDVI and NDWI; other missing readings are left blank. Values are area averages, not cadastral parcel measurements.`
+      ? `Real Sentinel-2 observations processed for the selected polygon. ${completeCount} date(s) have both NDVI and NDWI; other missing readings are left blank. Values are area averages, not cadastral parcel measurements.`
       : "Sentinel-2 scenes were found, but the public raster statistics service did not return usable NDVI/NDWI means. No values have been fabricated.";
     return NextResponse.json({
       status: hasAnyIndices && imageAvailable ? "ready" : hasAnyIndices || imageAvailable ? "partial" : "unavailable",
