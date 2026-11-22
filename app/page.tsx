@@ -169,6 +169,23 @@ export default function Home() {
   }, [reportOpen]);
 
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      const nav = document.querySelector(".site-nav");
+      if (nav && event.target instanceof Node && !nav.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+    };
+  }, [menuOpen]);
+
   const update = (key: keyof SearchForm, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
     if (status !== "idle") {
@@ -256,11 +273,11 @@ export default function Home() {
           <span className="mark">F<span>.</span></span>
           <span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span>
         </a>
-        <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
+        <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} onClick={() => setMenuOpen(open => !open)}>
           <span className="menu-toggle-lines" aria-hidden="true"><i /><i /><i /></span>
           <span>{menuOpen ? "CLOSE" : "MENU"}</span>
         </button>
-        <div className={"nav-links " + (menuOpen ? "menu-open" : "")} id="site-menu">
+        <div className={"nav-links " + (menuOpen ? "menu-open" : "")} id="site-menu" aria-hidden={!menuOpen}>
           <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
           <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
           <a href="#land-search" onClick={() => setMenuOpen(false)}>Land Intelligence / 01 E</a>
