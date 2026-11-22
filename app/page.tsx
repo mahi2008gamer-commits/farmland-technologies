@@ -293,7 +293,7 @@ export default function Home() {
         <div className="hero-grid">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> LAND INTELLIGENCE FOR AGRICULTURAL FINANCE</div>
-            <h1>Know the land.<br /><em>Understand</em> the risk.</h1>
+            <h1>Know the land.<br /><em>See the bigger picture.</em></h1>
             <p className="hero-lede">A clearer starting point for agricultural land assessment — bringing public land-record sources, parcel mapping and lender workflows into one considered workspace.</p>
             <div className="hero-actions">
               <a className="button button-light" href="#land-search">Start land verification <Icon name="arrow" /></a>
@@ -306,11 +306,16 @@ export default function Home() {
           </div>
           <div className="hero-visual orbital-hero-visual" aria-label="Generated orbital Earth view with a satellite scanning the Dwarka coastline">
             <div className="visual-topline"><span>LAND INTELLIGENCE / 01 E</span><span>DWARKA · GUJARAT SATELLITE VIEW</span></div>
-            <div className="orbital-image-wrap"><img src="/dwarka-orbit.webp" alt="Concept illustration of Earth from orbit with a satellite scanning the Gujarat coast near Dwarka" /></div>
+            <div className="orbital-image-wrap">
+              <img src="/dwarka-orbit.webp" alt="Concept illustration of Earth from orbit with a satellite scanning the Gujarat coast near Dwarka" />
+              <div className="ascend-radar" aria-hidden="true"><span className="radar-ring radar-ring-one" /><span className="radar-ring radar-ring-two" /><span className="radar-ring radar-ring-three" /><span className="radar-sweep" /><i className="radar-ping radar-ping-one" /><i className="radar-ping radar-ping-two" /><i className="radar-ping radar-ping-three" /></div>
+              <div className="orbit-chip orbit-chip-top"><span className="orbit-chip-dot" /> ORBITAL LAND VIEW <b>CONCEPT</b></div>
+              <div className="orbit-chip orbit-chip-bottom"><span>01</span><strong>PARCEL SIGNAL</strong><small>MAP · RECORDS · EARTH OBSERVATION</small></div>
+            </div>
             <div className="visual-caption"><span>ORBITAL EARTH OBSERVATION</span><span>DWARKA COASTAL SCAN · CONCEPT VISUAL</span></div>
           </div>
         </div>
-        <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
+        <div className="hero-bottom"><span>01 / LAND RECORDS</span><span>02 / PARCEL INTELLIGENCE</span><span>03 / EARTH OBSERVATION</span><span>04 / AGRICULTURAL FINANCE</span></div>
       </section>
 
       <section className="search-section" id="land-search">
