@@ -264,7 +264,12 @@ export default function Home() {
         <div className="cinematic-starfield" />
         <div className="cinematic-orbit cinematic-orbit-one" />
         <div className="cinematic-orbit cinematic-orbit-two" />
-        <div className="cinematic-planet"><span className="planet-glint" /></div>
+        <div className="cinematic-planet">
+          <video className="cinematic-planet-video" autoPlay muted loop playsInline preload="metadata" poster="/dwarka-orbit.webp" aria-hidden="true">
+            <source src="https://svs.gsfc.nasa.gov/vis/a000000/a004100/a004129/fromearth_1080p30.mp4" type="video/mp4" />
+          </video>
+          <span className="planet-glint" />
+        </div>
         <div className="cinematic-scanline" />
       </div>}
       {!reportOpen && <>
