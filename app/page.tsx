@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import LandMap from "./components/LandMap";
+import Image from "next/image";
 type Assessment = {
   id: number;
   survey: string;
@@ -288,29 +288,28 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="panel map-panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Parcel boundary preview</h2>
-                <p>Illustrative boundary — not a cadastral survey map.</p>
-              </div>
-              <span className="status-pill">SAMPLE GEOMETRY</span>
+          <section className="land-intelligence-hero" id="satellite">
+            <div className="land-intelligence-copy">
+              <span className="land-intelligence-kicker">LAND INTELLIGENCE / 01</span>
+              <h2>Andhra Pradesh from orbit</h2>
+              <p>Satellite-inspired regional overview · India</p>
             </div>
-
-            <div className="map">
-              <div className="map-label">DEMO LAND PARCEL</div>
-              <svg viewBox="0 0 800 300" role="img" aria-label="Illustrative land parcel boundary">
-                <path d="M0 80 L800 35 M0 220 L800 250 M130 0 L170 300 M600 0 L560 300" className="map-road"/>
-                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-shape"/>
-                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-outline"/>
-                <text x="365" y="145" className="map-text">SURVEY {active.survey}</text>
-                <text x="365" y="165" className="map-subtext">Illustrative boundary</text>
-              </svg>
-              <div className="map-legend"><span></span> Sample parcel boundary</div>
+            <div className="land-intelligence-image">
+              <Image
+                src="/andhra-pradesh-satellite.svg"
+                alt="Orbital satellite-inspired view highlighting Andhra Pradesh beside the Bay of Bengal"
+                fill
+                priority
+                sizes="(max-width: 720px) 100vw, 1200px"
+                unoptimized
+              />
             </div>
+            <p className="land-intelligence-disclaimer">
+              Illustrative visual only — not live satellite imagery, official state boundaries or cadastral data.
+            </p>
           </section>
 
-          <section className="two-column" id="satellite">
+          <section className="two-column" id="satellite-indicators">
             <div className="panel">
               <div className="panel-heading">
                 <div>
