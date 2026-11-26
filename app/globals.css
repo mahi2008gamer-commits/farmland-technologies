@@ -358,3 +358,40 @@ html { scroll-behavior: smooth; }
   .cinematic-starfield, .planet-glint { animation: none !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* Desktop spacing refinement and repeatable scroll reveals */
+@media (min-width: 951px) {
+  .search-section,
+  .platform-section,
+  .workflow-section,
+  .sources-section,
+  .banking-section,
+  .contact-section {
+    min-height: 0;
+    padding-top: clamp(54px, 5vw, 76px);
+    padding-bottom: clamp(54px, 5vw, 76px);
+  }
+  .search-section { align-content: start; }
+  .contact-section { align-items: center; }
+  .hero { min-height: calc(100svh - 72px); }
+}
+[data-reveal] {
+  transition:
+    opacity .62s cubic-bezier(.22,.7,.2,1),
+    transform .62s cubic-bezier(.22,.7,.2,1);
+}
+[data-reveal]:not(.in) {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(.992);
+}
+[data-reveal].in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal]:not(.in), [data-reveal].in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
