@@ -110,9 +110,13 @@ export default function Home() {
     } else {
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) { entry.target.classList.add("in"); observer?.unobserve(entry.target); }
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+          } else {
+            entry.target.classList.remove("in");
+          }
         });
-      }, { threshold: 0.1, rootMargin: "0px 0px -5% 0px" });
+      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
       revealTargets.forEach(node => observer?.observe(node));
     }
     const nav = document.querySelector(".site-nav");
