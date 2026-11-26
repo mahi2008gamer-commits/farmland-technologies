@@ -1034,3 +1034,106 @@ h2 {
     height: 300px;
   }
 }
+
+
+/* Smooth, low-overhead motion and off-screen rendering */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+
+.content > section,
+.content > .notice {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+.land-intelligence-hero {
+  margin: 0 0 20px;
+  overflow: hidden;
+  border: 1px solid #18394a;
+  border-radius: 16px;
+  background: #061522;
+  color: #eaf8ff;
+  contain: layout paint;
+}
+
+.land-intelligence-copy {
+  padding: 22px 24px 16px;
+}
+
+.land-intelligence-kicker {
+  color: #65e8dc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.land-intelligence-copy h2 {
+  margin-top: 8px;
+  color: #f1fbff;
+  font-size: clamp(20px, 2.4vw, 30px);
+  letter-spacing: .2px;
+}
+
+.land-intelligence-copy p {
+  margin: 6px 0 0;
+  color: #a9c3ce;
+  font-size: 12px;
+}
+
+.land-intelligence-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 240px;
+  overflow: hidden;
+  background: #061522;
+}
+
+.land-intelligence-image img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.land-intelligence-disclaimer {
+  margin: 0;
+  padding: 11px 20px 14px;
+  color: #9ab4bf;
+  font-size: 10px;
+  line-height: 1.5;
+  border-top: 1px solid #1b3b4b;
+}
+
+@keyframes farmland-section-enter {
+  from { opacity: .82; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Native scroll timelines animate only opacity/transform; no JS scroll handlers. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .content > section {
+      animation: farmland-section-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22%;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .land-intelligence-copy { padding: 17px 16px 13px; }
+  .land-intelligence-image { aspect-ratio: 4 / 3; min-height: 220px; }
+  .land-intelligence-disclaimer { padding: 10px 14px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
