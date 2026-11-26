@@ -333,3 +333,28 @@ main:not(.dossier-screen-active)>:not(.cinematic-world){position:relative;z-inde
   .site-nav .nav-links,.site-nav .nav-links a{transition:none!important;transform:none!important}
   .site-nav .nav-links a{opacity:1}
 }
+
+
+/* Production performance pass: keep the cinematic design without a perpetual JS animation loop. */
+html { scroll-behavior: smooth; }
+.cinematic-planet {
+  background-image: linear-gradient(115deg,rgba(3,12,28,.1),rgba(3,10,25,.58) 72%),url('/andhra-pradesh-satellite.svg');
+  will-change: auto;
+}
+.cinematic-starfield { animation-duration: 90s; }
+.orbital-image-wrap img { object-position: center; }
+[data-reveal] { will-change: auto; }
+@media (hover: none), (max-width: 700px) {
+  .site-nav, .hero-visual, .feature-card, .banking-visual, .contact-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .cinematic-starfield { animation: none; }
+  .cinematic-scanline { display: none; }
+  .cinematic-planet { box-shadow: inset -35px -15px 70px rgba(0,0,0,.72), 0 0 45px rgba(51,139,201,.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cinematic-starfield, .planet-glint { animation: none !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}

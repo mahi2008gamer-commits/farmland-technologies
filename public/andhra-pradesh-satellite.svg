@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Andhra Pradesh orbital land intelligence</title><desc id="desc">Illustrative orbital view of the Indian peninsula and Bay of Bengal, with Andhra Pradesh highlighted.</desc>
+<defs>
+<radialGradient id="space"><stop stop-color="#102943"/><stop offset="1" stop-color="#020713"/></radialGradient>
+<radialGradient id="land" cx="42%" cy="35%" r="78%"><stop stop-color="#b7b17b"/><stop offset=".32" stop-color="#71885c"/><stop offset=".7" stop-color="#315c49"/><stop offset="1" stop-color="#173746"/></radialGradient>
+<linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#14758a"/><stop offset=".35" stop-color="#07506d"/><stop offset="1" stop-color="#03182e"/></linearGradient>
+<linearGradient id="edge" x2="1"><stop stop-color="#52f1d0"/><stop offset="1" stop-color="#d7ff91"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="22"/></filter><filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="earth"><ellipse cx="675" cy="530" rx="1050" ry="650"/></clipPath>
+</defs>
+<rect width="1600" height="900" fill="url(#space)"/><g fill="#d7efff" opacity=".6"><circle cx="120" cy="140" r="2"/><circle cx="390" cy="70" r="1.5"/><circle cx="1280" cy="130" r="2"/><circle cx="1480" cy="310" r="1.5"/><circle cx="1370" cy="760" r="2"/><circle cx="230" cy="730" r="1.5"/><circle cx="940" cy="45" r="1"/></g>
+<ellipse cx="675" cy="530" rx="1050" ry="650" fill="none" stroke="#42bff4" stroke-width="24" opacity=".42" filter="url(#soft)"/>
+<g clip-path="url(#earth)"><rect width="1600" height="900" fill="url(#land)"/>
+<path d="M0 0H1600V250Q1370 340 1190 260T850 300T510 230T0 330Z" fill="#c0ae78" opacity=".32"/><path d="M0 430Q210 340 390 420T760 390T1120 450T1600 360V900H0Z" fill="#b09b69" opacity=".32"/><path d="M0 610Q240 520 450 600T850 570T1230 620T1600 530V900H0Z" fill="#285a43" opacity=".5"/>
+<path d="M130 160l170 30 120 80-40 90-190-15-130-85Z" fill="#d1b77b" opacity=".3"/><path d="M520 80l150 55 95 115-80 80-150-45-65-105Z" fill="#cdb37a" opacity=".26"/><path d="M780 0l160 85 100 130-80 105-160-40-65-130Z" fill="#d3c18a" opacity=".2"/>
+<path d="M0 520Q220 455 420 520T790 500T1030 560" fill="none" stroke="#e4d5a4" stroke-width="9" opacity=".2"/><path d="M80 700Q290 620 470 680T800 650" fill="none" stroke="#d9c58e" stroke-width="7" opacity=".17"/>
+<path d="M950 0Q1010 150 1000 260Q990 345 1050 420Q1100 490 1060 570Q1030 650 1080 740L1110 900H1600V0Z" fill="url(#ocean)"/><path d="M950 0Q1010 150 1000 260Q990 345 1050 420Q1100 490 1060 570Q1030 650 1080 740L1110 900" fill="none" stroke="#5bcab7" stroke-width="5" opacity=".75"/>
+<path d="M1010 250L1040 290L1055 350L1080 400L1098 455L1088 510L1108 560L1096 620L1118 680L1110 740" fill="none" stroke="url(#edge)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/><path d="M1010 250L1040 290L1055 350L1080 400L1098 455L1088 510L1108 560L1096 620L1118 680L1110 740" fill="none" stroke="#e7ffb1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<ellipse cx="675" cy="530" rx="1050" ry="650" fill="none" stroke="#8bdcff" stroke-width="3" opacity=".78"/>
+<g font-family="Arial,sans-serif" fill="#eafaff"><text x="58" y="72" font-size="25" letter-spacing="4">LAND INTELLIGENCE / 01</text><path d="M58 92H335" stroke="#42e3ce" stroke-width="3"/><text x="1250" y="72" font-size="15" letter-spacing="2" opacity=".82">ORBITAL LANDSCAPE</text>
+<path d="M1090 485H1190" stroke="#dfff9c" stroke-width="2"/><circle cx="1090" cy="485" r="7" fill="#e7ffb1" filter="url(#glow)"/><rect x="1190" y="455" width="345" height="60" rx="8" fill="#04182b" fill-opacity=".9" stroke="#38d9c9" stroke-width="2"/><text x="1212" y="492" font-size="22" font-weight="bold" letter-spacing="1.2">ANDHRA PRADESH</text><text x="58" y="850" font-size="14" letter-spacing="2" opacity=".75">INDIA · CONCEPT SATELLITE VIEW</text><text x="1320" y="850" font-size="14" letter-spacing="2" opacity=".75">BAY OF BENGAL</text></g></svg>

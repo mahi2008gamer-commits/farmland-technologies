@@ -102,72 +102,44 @@ export default function Home() {
     );
     revealTargets.forEach((node, index) => {
       node.setAttribute("data-reveal", "");
-      (node as HTMLElement).style.setProperty("--rd", `${Math.min(index % 6, 5) * 85}ms`);
+      (node as HTMLElement).style.setProperty("--rd", (Math.min(index % 6, 5) * 65) + "ms");
     });
-
     let observer: IntersectionObserver | null = null;
-    if (reduceMotion) {
+    if (reduceMotion || !("IntersectionObserver" in window)) {
       revealTargets.forEach(node => node.classList.add("in"));
     } else {
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-            observer?.unobserve(entry.target);
-          }
+          if (entry.isIntersecting) { entry.target.classList.add("in"); observer?.unobserve(entry.target); }
         });
-      }, { threshold: 0.14, rootMargin: "0px 0px -7% 0px" });
+      }, { threshold: 0.1, rootMargin: "0px 0px -5% 0px" });
       revealTargets.forEach(node => observer?.observe(node));
     }
-
     const nav = document.querySelector(".site-nav");
-    let raf = 0;
-    let current = 0;
-    let target = 0;
-    const stops = (items: Array<{ p: number; v: number }>, p: number) => {
-      for (let i = 0; i < items.length - 1; i++) {
-        if (p <= items[i + 1].p) {
-          const span = items[i + 1].p - items[i].p;
-          const raw = Math.max(0, Math.min(1, (p - items[i].p) / span));
-          const t = raw * raw * (3 - 2 * raw);
-          return items[i].v + (items[i + 1].v - items[i].v) * t;
-        }
-      }
-      return items[items.length - 1].v;
-    };
-    const onScroll = () => {
+    let scrollFrame = 0;
+    const updateScrollState = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      target = Math.max(0, Math.min(1, window.scrollY / max));
+      const progress = Math.max(0, Math.min(1, window.scrollY / max));
       nav?.classList.toggle("nav-scrolled", window.scrollY > 32);
+      root.style.setProperty("--scroll-progress", String(progress));
+      if (!reduceMotion) {
+        root.style.setProperty("--planet-x", ((progress - 0.5) * 10) + "vw");
+        root.style.setProperty("--planet-y", ((0.5 - progress) * 5) + "vh");
+        root.style.setProperty("--planet-scale", String(0.94 + progress * 0.08));
+        root.style.setProperty("--planet-rotate", ((0.5 - progress) * 5) + "deg");
+      }
+      scrollFrame = 0;
     };
-    const frame = () => {
-      current += (target - current) * 0.075;
-      const x = stops([{p:0,v:0},{p:.32,v:-8},{p:.64,v:8},{p:1,v:0}], current);
-      const y = stops([{p:0,v:7},{p:.32,v:-2},{p:.64,v:2},{p:1,v:-1}], current);
-      const scale = stops([{p:0,v:1.12},{p:.32,v:.82},{p:.64,v:.76},{p:1,v:.9}], current);
-      const rotation = stops([{p:0,v:-12},{p:.32,v:8},{p:.64,v:-8},{p:1,v:0}], current);
-      root.style.setProperty("--planet-x", `${x}vw`);
-      root.style.setProperty("--planet-y", `${y}vh`);
-      root.style.setProperty("--planet-scale", String(scale));
-      root.style.setProperty("--planet-rotate", `${rotation}deg`);
-      root.style.setProperty("--scroll-progress", String(current));
-      raf = window.requestAnimationFrame(frame);
-    };
-    onScroll();
+    const onScroll = () => { if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollState); };
+    updateScrollState();
     window.addEventListener("scroll", onScroll, { passive: true });
-    if (!reduceMotion) raf = window.requestAnimationFrame(frame);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      if (raf) window.cancelAnimationFrame(raf);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       observer?.disconnect();
-      root.style.removeProperty("--planet-x");
-      root.style.removeProperty("--planet-y");
-      root.style.removeProperty("--planet-scale");
-      root.style.removeProperty("--planet-rotate");
-      root.style.removeProperty("--scroll-progress");
+      ["--planet-x", "--planet-y", "--planet-scale", "--planet-rotate", "--scroll-progress"].forEach(key => root.style.removeProperty(key));
     };
   }, [reportOpen]);
-
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -280,7 +252,7 @@ export default function Home() {
         <div className={"nav-links " + (menuOpen ? "menu-open" : "")} id="site-menu" aria-hidden={!menuOpen}>
           <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
           <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
-          <a href="#land-search" onClick={() => setMenuOpen(false)}>Land Intelligence / 01 E</a>
+          <a href="#land-search" onClick={() => setMenuOpen(false)}>Land Intelligence / 01</a>
           <a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a>
           <a href="#sources" onClick={() => setMenuOpen(false)}>Data sources</a>
           <a href="#banking" onClick={() => setMenuOpen(false)}>For banks</a>
@@ -304,10 +276,10 @@ export default function Home() {
               <span><strong>Source-first by design</strong><small>Unverified data is never presented as an official record.</small></span>
             </div>
           </div>
-          <div className="hero-visual orbital-hero-visual" aria-label="Generated orbital Earth view with a satellite scanning the Dwarka coastline">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / 01 E</span><span>DWARKA · GUJARAT SATELLITE VIEW</span></div>
-            <div className="orbital-image-wrap"><img src="/dwarka-orbit.webp" alt="Concept illustration of Earth from orbit with a satellite scanning the Gujarat coast near Dwarka" /></div>
-            <div className="visual-caption"><span>ORBITAL EARTH OBSERVATION</span><span>DWARKA COASTAL SCAN · CONCEPT VISUAL</span></div>
+          <div className="hero-visual orbital-hero-visual" aria-label="Orbital Earth concept visual highlighting Andhra Pradesh">
+            <div className="visual-topline"><span>LAND INTELLIGENCE / 01</span><span>ANDHRA PRADESH · INDIA SATELLITE VIEW</span></div>
+            <div className="orbital-image-wrap"><img src="/andhra-pradesh-satellite.svg" alt="Illustrative orbital view of Andhra Pradesh beside the Bay of Bengal" /></div>
+            <div className="visual-caption"><span>ORBITAL EARTH OBSERVATION</span><span>ANDHRA PRADESH · CONCEPT VISUAL</span></div>
           </div>
         </div>
         <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
