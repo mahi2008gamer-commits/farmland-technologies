@@ -395,3 +395,210 @@ html { scroll-behavior: smooth; }
     transition: none !important;
   }
 }
+
+
+
+/* Live-site glassmorphism refinement — layered surfaces, restrained glow, accessible motion */
+:root {
+  --glass-border: rgba(170, 218, 224, .2);
+  --glass-fill: rgba(10, 27, 43, .64);
+  --glass-fill-strong: rgba(8, 22, 38, .82);
+  --glass-mint: #8de8b8;
+  --glass-shadow: 0 24px 70px rgba(0, 0, 0, .26);
+}
+.site-nav {
+  background: rgba(5, 13, 27, .58);
+  border-bottom: 1px solid rgba(157, 207, 218, .17);
+  -webkit-backdrop-filter: saturate(145%) blur(22px);
+  backdrop-filter: saturate(145%) blur(22px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .12);
+}
+.site-nav.nav-scrolled {
+  background: rgba(4, 12, 25, .84);
+  border-bottom-color: rgba(141, 232, 184, .24);
+}
+.wordmark .mark {
+  box-shadow: 0 0 24px rgba(105, 222, 170, .18), inset 0 1px rgba(255,255,255,.16);
+}
+.nav-cta {
+  border: 1px solid rgba(141, 232, 184, .3);
+  box-shadow: 0 8px 26px rgba(20, 130, 95, .22), inset 0 1px rgba(255,255,255,.12);
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.nav-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(20, 160, 112, .3), inset 0 1px rgba(255,255,255,.18);
+}
+.hero-visual, .search-card, .feature-card, .banking-visual, .contact-card,
+.integration-note, .satellite-index-panel, .parcel-map-block {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px rgba(255,255,255,.08);
+}
+.hero-visual {
+  background: linear-gradient(145deg, rgba(22, 54, 70, .58), rgba(5, 19, 36, .78));
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+.hero-visual:after, .search-card:after, .feature-card:after, .banking-visual:after,
+.contact-card:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.09), transparent 34%, transparent 72%, rgba(119,225,190,.045));
+  z-index: -1;
+}
+.search-card {
+  color: #edf8f3;
+  background: linear-gradient(145deg, rgba(19, 43, 58, .84), rgba(7, 20, 36, .9));
+  border-color: rgba(151, 214, 207, .25);
+  border-radius: 22px;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 28px 80px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.1);
+}
+.search-card .card-top,
+.search-card .step-label,
+.search-card .secure-label,
+.search-card .privacy-note,
+.search-card .location-data-note,
+.search-card .coordinate-hint {
+  color: #b3c9cb;
+}
+.search-card input, .search-card select {
+  color: #f1f8f5;
+  background: rgba(3, 14, 28, .55);
+  border: 1px solid rgba(157, 201, 211, .24);
+  border-radius: 10px;
+  transition: border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.search-card input::placeholder { color: #829ba4; }
+.search-card input:focus, .search-card select:focus {
+  outline: none;
+  border-color: rgba(141, 232, 184, .72);
+  background: rgba(4, 22, 35, .82);
+  box-shadow: 0 0 0 3px rgba(94, 218, 161, .12), 0 0 22px rgba(94, 218, 161, .08);
+}
+.form-actions .button, .form-actions button {
+  box-shadow: 0 12px 28px rgba(10, 122, 86, .22), inset 0 1px rgba(255,255,255,.12);
+}
+.feature-card {
+  background: linear-gradient(145deg, rgba(20, 42, 61, .76), rgba(7, 21, 38, .84));
+  border-color: rgba(151, 195, 220, .2);
+  box-shadow: 0 20px 56px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.07);
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s ease, box-shadow .35s ease, background .35s ease;
+}
+.feature-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(141, 232, 184, .5);
+  background: linear-gradient(145deg, rgba(25, 58, 70, .88), rgba(8, 26, 42, .92));
+  box-shadow: 0 30px 76px rgba(0,0,0,.3), 0 0 34px rgba(80, 206, 157, .1), inset 0 1px rgba(255,255,255,.1);
+}
+.feature-icon { box-shadow: inset 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(44,171,129,.1); }
+.workflow-item {
+  transition: background .28s ease, padding .28s ease, border-color .28s ease;
+  border-radius: 14px;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.workflow-item:hover {
+  background: rgba(122, 206, 185, .055);
+  border-bottom-color: rgba(141, 232, 184, .3);
+}
+.source-row {
+  border-radius: 12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  transition: background .25s ease, transform .25s ease, border-color .25s ease;
+}
+.source-row:hover {
+  background: rgba(120, 207, 184, .06);
+  transform: translateX(4px);
+  border-color: rgba(141, 232, 184, .3);
+}
+.integration-note, .satellite-index-panel {
+  background: linear-gradient(145deg, rgba(19, 43, 58, .78), rgba(7, 20, 36, .86));
+  color: #e9f5f0;
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.banking-visual, .contact-card {
+  background: linear-gradient(145deg, rgba(17, 43, 57, .78), rgba(5, 18, 34, .88));
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  box-shadow: 0 28px 76px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.09);
+}
+.banking-visual { border-radius: 24px; }
+.contact-card { border-radius: 24px; }
+.bank-kpis > div {
+  background: linear-gradient(145deg, rgba(150, 209, 199, .09), rgba(12, 37, 50, .3));
+  border-color: rgba(151, 210, 220, .18);
+  box-shadow: inset 0 1px rgba(255,255,255,.07);
+}
+.parcel-map-block {
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(6, 19, 34, .72);
+}
+.parcel-map-shell {
+  border-color: rgba(151, 210, 220, .28);
+  border-radius: 14px;
+  box-shadow: inset 0 0 35px rgba(0,0,0,.12);
+}
+.map-base-toggle, .map-actions button, .point-count-control {
+  border: 1px solid rgba(151, 210, 220, .22);
+  border-radius: 9px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.14), inset 0 1px rgba(255,255,255,.08);
+}
+.button, .primary-btn, .button-outline, .print-button {
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease, background .24s ease;
+}
+.button:hover, .primary-btn:hover, .button-outline:hover, .print-button:hover {
+  transform: translateY(-2px);
+}
+.contact-detail {
+  transition: color .22s ease, background .22s ease, padding-left .22s ease;
+  border-radius: 10px;
+}
+.contact-detail:hover {
+  padding-left: 10px;
+  background: rgba(126, 231, 173, .055);
+}
+.cinematic-scanline { opacity: .22; }
+.cinematic-starfield { opacity: .56; }
+@media (max-width: 700px) {
+  .site-nav {
+    background: rgba(5, 13, 27, .84);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .search-card, .hero-visual, .feature-card, .banking-visual, .contact-card {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .feature-card:hover { transform: none; }
+  .workflow-item:hover, .source-row:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-cta, .feature-card, .workflow-item, .source-row, .button, .primary-btn,
+  .button-outline, .print-button, .contact-detail, .search-card input, .search-card select {
+    transition: none !important;
+  }
+  .nav-cta:hover, .feature-card:hover, .button:hover, .primary-btn:hover,
+  .button-outline:hover, .print-button:hover, .source-row:hover, .contact-detail:hover {
+    transform: none !important;
+  }
+}
+@media print {
+  .site-nav, .cinematic-world { display: none !important; }
+  .search-card, .feature-card, .banking-visual, .contact-card, .integration-note,
+  .satellite-index-panel, .parcel-map-block {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
