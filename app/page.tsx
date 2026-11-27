@@ -98,7 +98,7 @@ export default function Home() {
     const root = document.documentElement;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const revealTargets = document.querySelectorAll(
-      ".hero-copy, .orbital-hero-visual, .section-intro, .search-card, .platform-heading, .feature-card, .workflow-intro, .workflow-item, .sources-heading, .source-row, .integration-note, .banking-copy, .banking-visual, .contact-copy, .contact-card"
+      ".hero-copy, .orbital-hero-visual, .section-intro, .search-card, .platform-heading, .feature-card, .workflow-intro, .workflow-item, .banking-copy, .banking-visual, .contact-copy, .contact-card"
     );
     revealTargets.forEach((node, index) => {
       node.setAttribute("data-reveal", "");
@@ -368,15 +368,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sources-section" id="sources">
-        <div className="eyebrow dark-eyebrow">05 / OFFICIAL DATA ECOSYSTEM</div>
-        <div className="sources-heading"><h2>Connected to the<br /><em>right sources.</em></h2><p>These government portals are the current verification destinations. Public viewing portals and map services do not automatically provide a free, documented developer API.</p></div>
-        <div className="source-list">{officialLinks.map((link, index) => <a className="source-row" href={link.url} target="_blank" rel="noreferrer" key={link.label}><span className="source-index">0{index + 1}</span><span className="source-name"><strong>{link.label}</strong><small>{link.note}</small></span><span className="source-open">OPEN OFFICIAL SOURCE ↗</span></a>)}</div>
-        <div className="integration-note"><span className="integration-dot" /><span><strong>Integration status</strong><small>Official portal links available · API credentials / authorised integration pending</small></span><span className="pending-pill">PENDING</span></div>
-      </section>
+
 
       <section className="banking-section" id="banking">
-        <div className="banking-copy"><div className="eyebrow">06 / INSTITUTIONAL WORKSPACE</div><h2>Designed for the<br /><em>people who review.</em></h2><p>Bring land-document checks, map evidence and reviewer notes into a repeatable process for banks, NBFCs and agricultural finance teams.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
+        <div className="banking-copy"><div className="eyebrow">05 / INSTITUTIONAL WORKSPACE</div><h2>Designed for the<br /><em>people who review.</em></h2><p>Bring land-document checks, map evidence and reviewer notes into a repeatable process for banks, NBFCs and agricultural finance teams.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
           <div className="bank-panel-top"><span>LAND REVIEW / OVERVIEW</span><span className="review-status">PROTOTYPE</span></div>
           <div className="bank-kpis"><div><small>RECORD SOURCES</small><strong>03</strong><span>Official destinations</span></div><div><small>VERIFIED FIELDS</small><strong>—</strong><span>Awaiting live connector</span></div></div>
@@ -388,7 +383,7 @@ export default function Home() {
 
             <section className="contact-section" id="contact">
         <div className="contact-copy">
-          <div className="eyebrow">07 / CONTACT FARMLAND TECHNOLOGIES</div>
+          <div className="eyebrow">06 / CONTACT FARMLAND TECHNOLOGIES</div>
           <h2>Let’s build a clearer<br /><em>view of every acre.</em></h2>
           <p>For product enquiries, land-intelligence discussions and collaboration, contact the Farmland Technologies team.</p>
         </div>
