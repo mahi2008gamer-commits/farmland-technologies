@@ -258,7 +258,6 @@ export default function Home() {
           <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
           <a href="#land-search" onClick={() => setMenuOpen(false)}>Land Intelligence / 01</a>
           <a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a>
-          <a href="#sources" onClick={() => setMenuOpen(false)}>Data sources</a>
           <a href="#banking" onClick={() => setMenuOpen(false)}>For banks</a>
           <a href="#contact" onClick={() => setMenuOpen(false)}>Contact Us</a>
         </div>
