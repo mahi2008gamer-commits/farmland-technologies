@@ -16,8 +16,8 @@ function normalizeRows(payload: any): Row[] {
           ? payload.results
           : [];
   return source.map((item: any) => ({
-    code: String(item?.lgdCode ?? item?.lgd_code ?? item?.lgdcode ?? item?.code ?? item?.id ?? ""),
-    name: String(item?.nameEnglish ?? item?.name_english ?? item?.english_name ?? item?.name_en ?? item?.state_name ?? item?.district_name ?? item?.subdistrict_name ?? item?.village_name ?? item?.name ?? item?.villageName ?? item?.subdistrictName ?? item?.districtName ?? "")
+    code: String(item?.lgdCode ?? item?.lgd_code ?? item?.lgdcode ?? item?.villageCode ?? item?.village_code ?? item?.code ?? item?.id ?? ""),
+    name: String(item?.nameEnglish ?? item?.name_english ?? item?.english_name ?? item?.name_en ?? item?.state_name ?? item?.district_name ?? item?.subdistrict_name ?? item?.village_name ?? item?.village_name_english ?? item?.name ?? item?.villageName ?? item?.subdistrictName ?? item?.districtName ?? "")
   })).filter((row: Row) => row.code && row.name).sort((a: Row, b: Row) => a.name.localeCompare(b.name, "en"));
 }
 
@@ -42,6 +42,28 @@ async function firstWorking(urls: string[]): Promise<Row[]> {
   }
   throw lastError instanceof Error ? lastError : new Error("All location sources are unavailable");
 }
+
+async function getVillagePages(baseUrl: string): Promise<Row[]> {
+  const all: Row[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const separator = baseUrl.includes("?") ? "&" : "?";
+    const response = await fetch(`${baseUrl}${separator}page=${page}`, {
+      headers: { Accept: "application/json" },
+      next: { revalidate: 21600 },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error(`Village source returned ${response.status}`);
+    const payload = await response.json();
+    if (payload?.success === false || payload?.error) throw new Error(payload?.error?.message || "Village source returned an error");
+    const rows = normalizeRows(payload);
+    if (!rows.length) break;
+    all.push(...rows);
+    if (rows.length < 100) break;
+  }
+  if (!all.length) throw new Error("Village source returned no records");
+  return all;
+}
+
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -72,10 +94,14 @@ export async function GET(request: NextRequest) {
         `https://india-lgd-index-api.vercel.app/v1/subdistricts?district=${district}`
       ]);
     } else if (level === "villages" && numeric(subdistrict)) {
-      rows = await firstWorking([
-        `https://api.dharun.dev/v1/lgd/villages?subdistrict=${subdistrict}`,
-        `https://lgd-json-api.vercel.app/api/villages?subdistrictCode=${subdistrict}&limit=100`
-      ]);
+      try {
+        rows = await getVillagePages(`https://www.voiceofvillage.com/api/v1/mandals/${subdistrict}/villages`);
+      } catch {
+        rows = await firstWorking([
+          `https://api.dharun.dev/v1/lgd/villages?subdistrict=${subdistrict}`,
+          `https://lgd-json-api.vercel.app/api/villages?subdistrictCode=${subdistrict}&limit=100`
+        ]);
+      }
     } else {
       return NextResponse.json({ error: "Invalid location level or missing parent code." }, { status: 400 });
     }
