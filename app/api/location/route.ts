@@ -49,6 +49,35 @@ async function firstWorking(urls: string[]): Promise<Row[]> {
   throw lastError instanceof Error ? lastError : new Error("All location sources are unavailable");
 }
 
+async function getVoiceRows(url: string): Promise<any[]> {
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    next: { revalidate: 21600 },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error(`VoiceOfVillage returned ${response.status}`);
+  const payload = await response.json();
+  if (payload?.error) throw new Error(payload.error.message || "VoiceOfVillage request failed");
+  const rows = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+  if (!rows.length) throw new Error("VoiceOfVillage returned no location records");
+  return rows;
+}
+
+async function getVoiceMandalId(stateCode: string, districtCode: string, subdistrictCode: string): Promise<string> {
+  const states = await getVoiceRows("https://www.voiceofvillage.com/api/v1/states");
+  const state = states.find(row => String(row.lgd_code ?? row.lgdCode ?? "") === stateCode);
+  if (!state?.slug) throw new Error("State was not found in the village directory");
+
+  const districts = await getVoiceRows(`https://www.voiceofvillage.com/api/v1/states/${encodeURIComponent(String(state.slug))}/districts`);
+  const district = districts.find(row => String(row.lgd_code ?? row.lgdCode ?? "") === districtCode);
+  if (!district?.id) throw new Error("District was not found in the village directory");
+
+  const mandals = await getVoiceRows(`https://www.voiceofvillage.com/api/v1/districts/${encodeURIComponent(String(district.id))}/mandals`);
+  const mandal = mandals.find(row => String(row.lgd_code ?? row.lgdCode ?? "") === subdistrictCode);
+  if (!mandal?.id) throw new Error("Mandal was not found in the village directory");
+  return String(mandal.id);
+}
+
 async function getVillagePages(baseUrl: string): Promise<Row[]> {
   const all: Row[] = [];
   for (let page = 1; page <= 50; page++) {
@@ -80,19 +109,6 @@ export async function GET(request: NextRequest) {
   const numeric = (value: string) => /^\d{1,8}$/.test(value);
 
   try {
-    const debugLevel = level;
-    const debugUrl = debugLevel === "debug-vov-states"
-      ? "https://www.voiceofvillage.com/api/v1/states"
-      : debugLevel === "debug-vov-districts" && searchParams.get("stateSlug")
-        ? `https://www.voiceofvillage.com/api/v1/states/${encodeURIComponent(searchParams.get("stateSlug") || "")}/districts`
-        : debugLevel === "debug-vov-mandals" && searchParams.get("districtId")
-          ? `https://www.voiceofvillage.com/api/v1/districts/${encodeURIComponent(searchParams.get("districtId") || "")}/mandals`
-          : "";
-    if (debugUrl) {
-      const response = await fetch(debugUrl, { headers: { Accept: "application/json" }, next: { revalidate: 21600 }, signal: AbortSignal.timeout(10000) });
-      const payload = await response.json();
-      return NextResponse.json(payload, { status: response.status });
-    }
     let rows: Row[];
     if (level === "states") {
       rows = await firstWorking([
@@ -112,9 +128,10 @@ export async function GET(request: NextRequest) {
         `https://lgd-json-api.vercel.app/api/subdistricts?districtCode=${district}&limit=100`,
         `https://india-lgd-index-api.vercel.app/v1/subdistricts?district=${district}`
       ]);
-    } else if (level === "villages" && numeric(subdistrict)) {
+    } else if (level === "villages" && numeric(state) && numeric(district) && numeric(subdistrict)) {
       try {
-        rows = await getVillagePages(`https://www.voiceofvillage.com/api/v1/mandals/${subdistrict}/villages`);
+        const voiceMandalId = await getVoiceMandalId(state, district, subdistrict);
+        rows = await getVillagePages(`https://www.voiceofvillage.com/api/v1/mandals/${voiceMandalId}/villages`);
       } catch {
         rows = await firstWorking([
           `https://api.dharun.dev/v1/lgd/villages?subdistrict=${subdistrict}`,
