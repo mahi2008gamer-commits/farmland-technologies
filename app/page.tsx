@@ -110,13 +110,9 @@ export default function Home() {
     } else {
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-          } else {
-            entry.target.classList.remove("in");
-          }
+          if (entry.isIntersecting) entry.target.classList.add("in");
         });
-      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+      }, { threshold: 0.06, rootMargin: "0px 0px 2% 0px" });
       revealTargets.forEach(node => observer?.observe(node));
     }
     const nav = document.querySelector(".site-nav");
@@ -173,7 +169,7 @@ export default function Home() {
   async function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!hasLocation || !selectedGeometry) {
-      setMessage("Map lo parcel area select cheyyandi.");
+      setMessage("Select a parcel area on the map to continue.");
       return;
     }
     setStatus("checking");
@@ -181,7 +177,7 @@ export default function Home() {
     setActiveReportTab(1);
     setReportId("FT-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-DRAFT");
     setSatellite(null);
-    setMessage("Selected parcel ki public satellite imagery, NDVI + NDWI calculate chesthunnam…");
+    setMessage("Analysing public satellite imagery and calculating NDVI and NDWI for the selected parcel…");
     const [recordResponse, satelliteResponse] = await Promise.all([
       fetch("/api/land-records/search", {
         method: "POST",
@@ -294,7 +290,7 @@ export default function Home() {
           <div className="eyebrow dark-eyebrow">01 / LAND VERIFICATION WORKSPACE</div>
           <h2>Choose your<br /><em>parcel.</em></h2>
           <p>Choose the land area directly on the interactive map. The dossier uses the selected boundary to retrieve satellite imagery and calculate NDVI + NDWI for that exact area.</p>
-          <div className="source-assurance"><Icon name="shield" /><span><strong>No fabricated records</strong><small>Live government integration is not yet connected in this prototype.</small></span></div>
+          <div className="source-assurance"><Icon name="shield" /><span><strong>No fabricated records</strong><small>Official source portals are available for independent record review.</small></span></div>
         </div>
         <div className="search-card">
           <div className="card-top"><div><span className="step-label">PARCEL LOOKUP</span><h3>Land record search</h3></div><span className="secure-label">SECURE WORKSPACE</span></div>
@@ -306,7 +302,7 @@ export default function Home() {
               if (status !== "idle") { setStatus("idle"); setMessage(""); }
             }} />
             <div className="parcel-map-block">
-              <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Map lo 2, 3, 4 leda 5 points tap chesi parcel boundary mark cheyyandi.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
+              <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Select 2–5 points on the map to outline the parcel boundary.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
               <ParcelMap selectedGeometry={selectedGeometry} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
               <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · Dossier map and indices use this exact outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
@@ -327,7 +323,7 @@ export default function Home() {
       {reportOpen && (
         <section className="report-workspace report-fullscreen" id="report">
           <div className="report-heading">
-            <div className="report-title-group"><div className="eyebrow dark-eyebrow">02 / VERIFICATION DOSSIER</div><h2>Land intelligence <em>report</em></h2><p>Reference {reportId} · {status === "demo" ? "Illustrative demo" : status === "checking" ? "Preparing · source checks in progress" : "Draft · source verification pending"}</p></div>
+            <div className="report-title-group"><div className="eyebrow dark-eyebrow">VERIFICATION DOSSIER / REPORT</div><h2>Land intelligence <em>report</em></h2><p>Reference {reportId} · {status === "demo" ? "Illustrative demo" : status === "checking" ? "Preparing · source checks in progress" : "Draft · source verification pending"}</p></div>
             <div className="report-actions"><button className="button button-outline" onClick={() => setReportOpen(false)}>← Back to land search</button><button className="button button-dark print-button" onClick={() => window.print()}>Print / Save PDF <Icon name="file" /></button></div>
           </div>
           <div className="report-tabs" role="tablist" aria-label="Report pages">
@@ -347,7 +343,7 @@ export default function Home() {
 
       {!reportOpen && <>
       <section className="platform-section" id="platform">
-        <div className="platform-heading"><div className="eyebrow dark-eyebrow">03 / THE PLATFORM</div><h2>One parcel. A clearer<br /><em>picture of the land.</em></h2><p>Built around the questions lenders need answered — with evidence, provenance and gaps kept visible.</p></div>
+        <div className="platform-heading"><div className="eyebrow dark-eyebrow">02 / THE PLATFORM</div><h2>One parcel. A clearer<br /><em>picture of the land.</em></h2><p>Built around the questions lenders need answered — with evidence, provenance and gaps kept visible.</p></div>
         <div className="platform-grid">
           <article className="feature-card feature-large"><div className="feature-icon"><Icon name="file" /></div><span className="feature-number">01 — RECORDS</span><h3>Land record intelligence</h3><p>Organise 1-B, Adangal, pattadar and survey references with a clear source and verification status for every field.</p><div className="feature-footer">SOURCE ATTRIBUTION / RECORD STATUS</div></article>
           <article className="feature-card"><div className="feature-icon"><Icon name="map" /></div><span className="feature-number">02 — GEOSPATIAL</span><h3>Parcel mapping</h3><p>Bring cadastral maps and administrative geography into the same review workflow.</p><div className="feature-footer">BOUNDARIES / MAP EVIDENCE</div></article>
@@ -357,7 +353,7 @@ export default function Home() {
       </section>
 
       <section className="workflow-section" id="workflow">
-        <div className="workflow-intro"><div className="eyebrow">04 / REVIEW WORKFLOW</div><h2>Evidence before<br /><em>assessment.</em></h2><p>A disciplined process from a parcel reference to an auditable lending review.</p></div>
+        <div className="workflow-intro"><div className="eyebrow">03 / REVIEW WORKFLOW</div><h2>Evidence before<br /><em>assessment.</em></h2><p>A disciplined process from a parcel reference to an auditable lending review.</p></div>
         <div className="workflow-list">
           {[
             ["01", "Identify the parcel", "Select the parcel boundary directly on the map and record its area coordinates."],
@@ -369,26 +365,31 @@ export default function Home() {
       </section>
 
       <section className="sources-section" id="sources">
-        <div className="eyebrow dark-eyebrow">05 / OFFICIAL DATA ECOSYSTEM</div>
+        <div className="eyebrow dark-eyebrow">04 / OFFICIAL DATA ECOSYSTEM</div>
         <div className="sources-heading"><h2>Connected to the<br /><em>right sources.</em></h2><p>These government portals are the current verification destinations. Public viewing portals and map services do not automatically provide a free, documented developer API.</p></div>
         <div className="source-list">{officialLinks.map((link, index) => <a className="source-row" href={link.url} target="_blank" rel="noreferrer" key={link.label}><span className="source-index">0{index + 1}</span><span className="source-name"><strong>{link.label}</strong><small>{link.note}</small></span><span className="source-open">OPEN OFFICIAL SOURCE ↗</span></a>)}</div>
-        <div className="integration-note"><span className="integration-dot" /><span><strong>Integration status</strong><small>Official portal links available · API credentials / authorised integration pending</small></span><span className="pending-pill">PENDING</span></div>
+        <div className="integration-note"><span className="integration-dot" /><span><strong>Official source directory</strong><small>Government portals are linked for source-level review and independent verification.</small></span></div>
       </section>
 
       <section className="banking-section" id="banking">
-        <div className="banking-copy"><div className="eyebrow">06 / INSTITUTIONAL WORKSPACE</div><h2>Designed for the<br /><em>people who review.</em></h2><p>Bring land-document checks, map evidence and reviewer notes into a repeatable process for banks, NBFCs and agricultural finance teams.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
+        <div className="banking-copy"><div className="eyebrow">05 / INSTITUTIONAL WORKSPACE</div><h2>Designed for the<br /><em>people who review.</em></h2><p>Bring land-document checks, map evidence and reviewer notes into a repeatable process for banks, NBFCs and agricultural finance teams.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
-          <div className="bank-panel-top"><span>LAND REVIEW / OVERVIEW</span><span className="review-status">PROTOTYPE</span></div>
-          <div className="bank-kpis"><div><small>RECORD SOURCES</small><strong>03</strong><span>Official destinations</span></div><div><small>VERIFIED FIELDS</small><strong>—</strong><span>Awaiting live connector</span></div></div>
-          <div className="review-line"><span>01</span><div><strong>Parcel identity</strong><small>Location & survey reference</small></div><b className="review-pending">INPUT REQUIRED</b></div>
-          <div className="review-line"><span>02</span><div><strong>Ownership record</strong><small>1-B / Adangal source check</small></div><b className="review-pending">NOT CONNECTED</b></div>
-          <div className="review-line"><span>03</span><div><strong>Cadastral map</strong><small>Official parcel boundary</small></div><b className="review-pending">NOT CONNECTED</b></div>
+          <div className="bank-panel-top"><span>ILLUSTRATIVE VERIFICATION DOSSIER</span><span className="review-status">SAMPLE RECORD</span></div>
+          <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
+          <div className="sample-dossier-heading"><div><small>VILLAGE / DISTRICT</small><strong>Pedakakani · Guntur</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
+          <div className="sample-dossier-grid">
+            <div><small>SURVEY NUMBER</small><strong>142/2A</strong></div>
+            <div><small>OBSERVATION TIME</small><strong>28 Nov 2026 · 10:30 IST</strong></div>
+            <div><small>NDVI · VEGETATION</small><strong>0.68</strong></div>
+            <div><small>NDWI · SURFACE MOISTURE</small><strong>0.12</strong></div>
+          </div>
+          <div className="sample-review-note"><small>REVIEWER NOTE</small><p>Parcel outline is user-selected. Reconcile survey boundaries and ownership against the official cadastral and revenue records before any lending decision.</p></div>
         </div>
       </section>
 
             <section className="contact-section" id="contact">
         <div className="contact-copy">
-          <div className="eyebrow">07 / CONTACT FARMLAND TECHNOLOGIES</div>
+          <div className="eyebrow">06 / CONTACT FARMLAND TECHNOLOGIES</div>
           <h2>Let’s build a clearer<br /><em>view of every acre.</em></h2>
           <p>For product enquiries, land-intelligence discussions and collaboration, contact the Farmland Technologies team.</p>
         </div>
@@ -397,7 +398,6 @@ export default function Home() {
           <a className="contact-detail" href="mailto:mahi2008gamer@gmail.com"><span className="contact-symbol">✉</span><span><small>EMAIL ADDRESS</small><strong>mahi2008gamer@gmail.com</strong></span><b>↗</b></a>
           <a className="contact-detail" href="mailto:chellaboinasaiteja7@gmail.com"><span className="contact-symbol">✉</span><span><small>EMAIL ADDRESS</small><strong>chellaboinasaiteja7@gmail.com</strong></span><b>↗</b></a>
           <a className="contact-detail" href="tel:9030537477"><span className="contact-symbol">☎</span><span><small>PHONE</small><strong>9030537477</strong></span><b>↗</b></a>
-          <p className="contact-privacy-note">Before making these details public on a production website, confirm that you have permission to publish the phone number and both email addresses.</p>
         </div>
       </section>
       <footer className="site-footer">
