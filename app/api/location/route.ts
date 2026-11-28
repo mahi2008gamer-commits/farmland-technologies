@@ -17,7 +17,7 @@ function normalizeRows(payload: any): Row[] {
           : [];
   return source.map((item: any) => ({
     code: String(item?.lgdCode ?? item?.lgd_code ?? item?.lgdcode ?? item?.code ?? item?.id ?? ""),
-    name: String(item?.nameEnglish ?? item?.name_english ?? item?.english_name ?? item?.name_en ?? item?.name ?? item?.villageName ?? item?.subdistrictName ?? item?.districtName ?? "")
+    name: String(item?.nameEnglish ?? item?.name_english ?? item?.english_name ?? item?.name_en ?? item?.state_name ?? item?.district_name ?? item?.subdistrict_name ?? item?.village_name ?? item?.name ?? item?.villageName ?? item?.subdistrictName ?? item?.districtName ?? "")
   })).filter((row: Row) => row.code && row.name).sort((a: Row, b: Row) => a.name.localeCompare(b.name, "en"));
 }
 
