@@ -80,6 +80,19 @@ export async function GET(request: NextRequest) {
   const numeric = (value: string) => /^\d{1,8}$/.test(value);
 
   try {
+    const debugLevel = level;
+    const debugUrl = debugLevel === "debug-vov-states"
+      ? "https://www.voiceofvillage.com/api/v1/states"
+      : debugLevel === "debug-vov-districts" && searchParams.get("stateSlug")
+        ? `https://www.voiceofvillage.com/api/v1/states/${encodeURIComponent(searchParams.get("stateSlug") || "")}/districts`
+        : debugLevel === "debug-vov-mandals" && searchParams.get("districtId")
+          ? `https://www.voiceofvillage.com/api/v1/districts/${encodeURIComponent(searchParams.get("districtId") || "")}/mandals`
+          : "";
+    if (debugUrl) {
+      const response = await fetch(debugUrl, { headers: { Accept: "application/json" }, next: { revalidate: 21600 }, signal: AbortSignal.timeout(10000) });
+      const payload = await response.json();
+      return NextResponse.json(payload, { status: response.status });
+    }
     let rows: Row[];
     if (level === "states") {
       rows = await firstWorking([
