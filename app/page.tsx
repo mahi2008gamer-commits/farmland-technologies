@@ -513,7 +513,7 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
     let alive = true;
     setLoading(v => ({ ...v, villages: true }));
     setManualVillage(false);
-    loadRows("/api/location?level=villages&subdistrict=" + encodeURIComponent(subdistrictCode)).then(rows => {
+    loadRows("/api/location?level=villages&state=" + encodeURIComponent(stateCode) + "&district=" + encodeURIComponent(districtCode) + "&subdistrict=" + encodeURIComponent(subdistrictCode)).then(rows => {
       if (!alive) return;
       setVillages(rows);
       setManualVillage(false);
