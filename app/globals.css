@@ -480,3 +480,36 @@ html { scroll-behavior: smooth; }
 .sources-section { padding-top: clamp(68px, 8vw, 108px); padding-bottom: clamp(68px, 8vw, 108px); }
 .banking-section { padding-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(72px, 9vw, 120px); }
 .integration-note { border-radius: 2px; box-shadow: none; }
+
+
+/* Navigation without a menu toggle: keep all section links visible. */
+.menu-toggle { display: none !important; }
+.site-nav .nav-links {
+  position: static !important; inset: auto !important; order: 0; flex: 1 1 auto;
+  display: flex !important; flex-direction: row !important; align-items: center;
+  justify-content: center; gap: clamp(12px, 1.8vw, 28px); min-width: 0;
+  padding: 0 !important; margin: 0 18px; overflow: visible;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; opacity: 1 !important; visibility: visible !important;
+  pointer-events: auto !important; transform: none !important; backdrop-filter: none !important;
+}
+.site-nav .nav-links a {
+  min-height: 0; padding: 8px 0; border: 0 !important; border-radius: 0;
+  color: #b9cbd2; font-size: 11px; white-space: nowrap;
+  opacity: 1 !important; transform: none !important;
+}
+.site-nav .nav-links a:hover,.site-nav .nav-links a:focus-visible { background: transparent !important; color: var(--cinema-mint); }
+@media (max-width: 950px) {
+  .site-nav { padding-left: 4%; padding-right: 4%; }
+  .site-nav .nav-links { gap: 12px; margin: 0 10px; }
+  .site-nav .nav-links a { font-size: 9px; }
+}
+@media (max-width: 700px) {
+  .site-nav { height: auto !important; min-height: 0; padding: 12px 5% !important; flex-wrap: wrap; gap: 10px; }
+  .site-nav .nav-links {
+    order: 3; flex: 1 0 100%; width: 100%; margin: 0; padding: 8px 0 2px !important;
+    justify-content: flex-start; gap: 18px; overflow-x: auto; scrollbar-width: thin;
+  }
+  .site-nav .nav-links a { font-size: 10px; }
+  .site-nav .nav-cta { margin-left: auto; }
+}
