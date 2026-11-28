@@ -85,7 +85,6 @@ export default function Home() {
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [message, setMessage] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeReportTab, setActiveReportTab] = useState(1);
   const [reportId, setReportId] = useState("");
   const [satellite, setSatellite] = useState<SatelliteAnalysis | null>(null);
@@ -141,22 +140,6 @@ export default function Home() {
     };
   }, [reportOpen]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      const nav = document.querySelector(".site-nav");
-      if (nav && event.target instanceof Node && !nav.contains(event.target)) setMenuOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-    };
-  }, [menuOpen]);
 
   const update = (key: keyof SearchForm, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -245,18 +228,14 @@ export default function Home() {
           <span className="mark">F<span>.</span></span>
           <span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span>
         </a>
-        <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} onClick={() => setMenuOpen(open => !open)}>
-          <span className="menu-toggle-lines" aria-hidden="true"><i /><i /><i /></span>
-          <span>{menuOpen ? "CLOSE" : "MENU"}</span>
-        </button>
-        <div className={"nav-links " + (menuOpen ? "menu-open" : "")} id="site-menu" aria-hidden={!menuOpen}>
-          <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-          <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
-          <a href="#land-search" onClick={() => setMenuOpen(false)}>Land Intelligence / 01</a>
-          <a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a>
-          <a href="#sources" onClick={() => setMenuOpen(false)}>Data sources</a>
-          <a href="#banking" onClick={() => setMenuOpen(false)}>For banks</a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact Us</a>
+        <div className="nav-links" id="site-menu">
+          <a href="#home">Home</a>
+          <a href="#platform">Platform</a>
+          <a href="#land-search">Land Intelligence / 01</a>
+          <a href="#workflow">How it works</a>
+          <a href="#sources">Data sources</a>
+          <a href="#banking">For banks</a>
+          <a href="#contact">Contact Us</a>
         </div>
         <a className="nav-cta" href="#land-search">Open land search <Icon name="arrow" /></a>
       </nav>
