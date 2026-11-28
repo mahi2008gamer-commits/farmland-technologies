@@ -15,10 +15,16 @@ function normalizeRows(payload: any): Row[] {
         : Array.isArray(payload?.results)
           ? payload.results
           : [];
-  return source.map((item: any) => ({
-    code: String(item?.lgdCode ?? item?.lgd_code ?? item?.lgdcode ?? item?.villageCode ?? item?.village_code ?? item?.code ?? item?.id ?? ""),
-    name: String(item?.nameEnglish ?? item?.name_english ?? item?.english_name ?? item?.name_en ?? item?.state_name ?? item?.district_name ?? item?.subdistrict_name ?? item?.village_name ?? item?.village_name_english ?? item?.name ?? item?.villageName ?? item?.subdistrictName ?? item?.districtName ?? "")
-  })).filter((row: Row) => row.code && row.name).sort((a: Row, b: Row) => a.name.localeCompare(b.name, "en"));
+  return source.map((item: any) => {
+    const rawName = item?.name;
+    const nestedName = rawName && typeof rawName === "object"
+      ? rawName.en ?? rawName.english ?? rawName.english_name ?? rawName.nameEnglish ?? rawName.name_english ?? rawName.value ?? ""
+      : rawName;
+    return {
+      code: String(item?.lgdCode ?? item?.lgd_code ?? item?.lgdcode ?? item?.villageCode ?? item?.village_code ?? item?.lgd ?? item?.code ?? item?.id ?? ""),
+      name: String(item?.nameEnglish ?? item?.name_english ?? item?.english_name ?? item?.name_en ?? item?.state_name ?? item?.district_name ?? item?.subdistrict_name ?? item?.village_name ?? item?.village_name_english ?? nestedName ?? item?.villageName ?? item?.subdistrictName ?? item?.districtName ?? "")
+    };
+  }).filter((row: Row) => row.code && row.name && row.name !== "[object Object]").sort((a: Row, b: Row) => a.name.localeCompare(b.name, "en"));
 }
 
 async function getRows(url: string): Promise<Row[]> {
