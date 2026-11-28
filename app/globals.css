@@ -395,3 +395,88 @@ html { scroll-behavior: smooth; }
     transition: none !important;
   }
 }
+
+
+/* Reliability and editorial refinement pass — content stays visible at every scroll position. */
+[data-reveal] {
+  opacity: 1 !important;
+  transform: translate3d(0, 10px, 0) !important;
+  transition: transform .58s cubic-bezier(.22,.7,.2,1) !important;
+  will-change: auto !important;
+}
+[data-reveal].in {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal].in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* A real dossier-style evidence sample replaces generic status tiles. */
+.sample-dossier-banner {
+  margin: 16px 0 12px;
+  padding: 9px 11px;
+  border: 1px solid rgba(126,231,173,.28);
+  color: #a7e8c4;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .9px;
+}
+.sample-dossier-heading {
+  display: grid;
+  grid-template-columns: 1.35fr .9fr;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(151,195,220,.18);
+}
+.sample-dossier-heading small, .sample-dossier-heading strong,
+.sample-dossier-grid small, .sample-dossier-grid strong,
+.sample-review-note small { display: block; }
+.sample-dossier-heading small, .sample-dossier-grid small, .sample-review-note small {
+  color: #92aeb6;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .7px;
+}
+.sample-dossier-heading strong {
+  margin-top: 7px;
+  color: #f1f8f5;
+  font: 600 13px Manrope, sans-serif;
+}
+.sample-dossier-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin-top: 12px;
+  border: 1px solid rgba(151,195,220,.14);
+  background: rgba(151,195,220,.14);
+}
+.sample-dossier-grid > div { min-width: 0; padding: 13px; background: rgba(4,17,31,.82); }
+.sample-dossier-grid strong {
+  margin-top: 8px;
+  color: #b5f0cf;
+  font: 600 17px Manrope, sans-serif;
+  overflow-wrap: anywhere;
+}
+.sample-dossier-grid > div:nth-child(2) strong { font-size: 11px; }
+.sample-review-note {
+  margin-top: 13px;
+  padding: 14px;
+  border-left: 2px solid #8de6b4;
+  background: rgba(255,255,255,.035);
+}
+.sample-review-note p { margin: 7px 0 0; color: #b6c9cf; font-size: 10px; line-height: 1.7; }
+@media (max-width: 700px) {
+  .sample-dossier-heading { grid-template-columns: 1fr; gap: 12px; }
+  .sample-dossier-grid > div { padding: 10px; }
+  .sample-dossier-grid strong { font-size: 15px; }
+}
+
+/* Less repetitive section rhythm: editorial spacing and restrained dividers. */
+.platform-section, .sources-section { border-top: 1px solid rgba(151,195,220,.14); }
+.workflow-section { padding-top: clamp(72px, 9vw, 126px); padding-bottom: clamp(72px, 9vw, 126px); }
+.sources-section { padding-top: clamp(68px, 8vw, 108px); padding-bottom: clamp(68px, 8vw, 108px); }
+.banking-section { padding-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(72px, 9vw, 120px); }
+.integration-note { border-radius: 2px; box-shadow: none; }
