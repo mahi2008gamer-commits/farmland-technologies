@@ -535,3 +535,28 @@ html.motion-ready [data-reveal].in {
     transition: none !important;
   }
 }
+
+
+/* ASCEND EXPERIENCE — live WebGL Earth, Lenis scroll and responsive glass UI */
+.cinematic-world{z-index:0;background:radial-gradient(ellipse at 58% 44%,#0b2032 0%,#050d1d 48%,#020611 100%)}
+.cinematic-starfield{z-index:0}
+.cinematic-orbit{z-index:1;opacity:.8}
+.ascend-earth-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none;outline:0}
+.cinematic-scanline{z-index:3}
+.site-nav{background:rgba(4,12,24,.62)!important;border-bottom:1px solid rgba(151,205,220,.16)!important;backdrop-filter:blur(22px) saturate(145%)!important;-webkit-backdrop-filter:blur(22px) saturate(145%)!important}
+.site-nav.nav-scrolled{background:rgba(4,12,24,.9)!important;box-shadow:0 12px 35px rgba(0,0,0,.14)}
+.hero{background:linear-gradient(180deg,rgba(3,10,22,.86),rgba(3,10,22,.46) 76%,rgba(3,10,22,.16))!important}
+.hero-visual,.search-card,.feature-card,.banking-visual,.contact-card{backdrop-filter:blur(16px) saturate(135%);-webkit-backdrop-filter:blur(16px) saturate(135%)}
+.hero-visual{background:rgba(8,25,42,.54)!important;border:1px solid rgba(136,204,229,.27)!important;box-shadow:0 28px 90px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.08)!important}
+.search-card{background:rgba(8,20,34,.78)!important;border:1px solid rgba(151,195,220,.2)!important}
+.feature-card{box-shadow:0 18px 55px rgba(0,0,0,.18)}
+.feature-card:hover{transform:translateY(-7px) scale(1.012);transition:transform .35s cubic-bezier(.2,.75,.2,1),border-color .35s,box-shadow .35s}
+.workflow-item{transition:padding .35s ease,border-color .35s}
+.workflow-item:hover{padding-left:12px;border-color:rgba(126,231,173,.42)}
+.button,.nav-cta,.text-link,.source-row{transition:all .28s cubic-bezier(.2,.7,.2,1)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+@media(max-width:950px){.ascend-earth-canvas{opacity:.78}.hero{background:linear-gradient(180deg,rgba(3,10,22,.9),rgba(3,10,22,.66) 78%,rgba(3,10,22,.3))!important}}
+@media(max-width:700px){.ascend-earth-canvas{opacity:.58}.cinematic-world{contain:paint}.hero{background:linear-gradient(180deg,rgba(3,10,22,.94),rgba(3,10,22,.76) 80%,rgba(3,10,22,.48))!important}.hero-visual,.search-card,.feature-card,.banking-visual,.contact-card{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.ascend-earth-canvas{display:none!important}.cinematic-starfield,.cinematic-orbit{animation:none!important}.feature-card:hover,.workflow-item:hover{transform:none!important;padding-left:0!important}}
