@@ -55,21 +55,21 @@ export async function GET(request: NextRequest) {
     let rows: Row[];
     if (level === "states") {
       rows = await firstWorking([
+        "https://api.dharun.dev/v1/lgd/states",
         "https://lgd-json-api.vercel.app/api/states?limit=100",
-        "https://india-lgd-index-api.vercel.app/v1/states",
-        "https://api.dharun.dev/v1/lgd/states"
+        "https://india-lgd-index-api.vercel.app/v1/states"
       ]);
     } else if (level === "districts" && numeric(state)) {
       rows = await firstWorking([
+        `https://api.dharun.dev/v1/lgd/districts?state=${state}`,
         `https://lgd-json-api.vercel.app/api/districts?stateCode=${state}&limit=100`,
-        `https://india-lgd-index-api.vercel.app/v1/districts?state=${state}`,
-        `https://api.dharun.dev/v1/lgd/districts?state=${state}`
+        `https://india-lgd-index-api.vercel.app/v1/districts?state=${state}`
       ]);
     } else if (level === "subdistricts" && numeric(district)) {
       rows = await firstWorking([
+        `https://api.dharun.dev/v1/lgd/subdistricts?district=${district}`,
         `https://lgd-json-api.vercel.app/api/subdistricts?districtCode=${district}&limit=100`,
-        `https://india-lgd-index-api.vercel.app/v1/subdistricts?district=${district}`,
-        `https://api.dharun.dev/v1/lgd/subdistricts?district=${district}`
+        `https://india-lgd-index-api.vercel.app/v1/subdistricts?district=${district}`
       ]);
     } else if (level === "villages" && numeric(subdistrict)) {
       rows = await firstWorking([
