@@ -429,40 +429,29 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
   const [stateCode, setStateCode] = useState("");
   const [districtCode, setDistrictCode] = useState("");
   const [subdistrictCode, setSubdistrictCode] = useState("");
-  const [manualHierarchy, setManualHierarchy] = useState(false);
+  const [manualDistrict, setManualDistrict] = useState(false);
+  const [manualSubdistrict, setManualSubdistrict] = useState(false);
   const [manualVillage, setManualVillage] = useState(false);
   const [loading, setLoading] = useState({ states: true, districts: false, subdistricts: false, villages: false });
   const [error, setError] = useState("");
-  const api = "https://api.dharun.dev/v1/lgd";
-  const mirror = "https://india-lgd-index-api.vercel.app/v1";
 
-  const fetchRows = async (url: string): Promise<LocationOption[]> => {
-    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12000) });
-    if (!response.ok) throw new Error("Location directory request failed (" + response.status + ")");
+  const loadRows = async (url: string): Promise<LocationOption[]> => {
+    const response = await fetch(url, { cache: "no-store" });
     const payload = await response.json();
-    if (payload?.success === false) throw new Error(payload?.error?.message || "Location directory unavailable");
+    if (!response.ok) throw new Error(payload?.error || "Location directory is temporarily unavailable.");
     const rows = locationRows(payload);
-    if (!rows.length) throw new Error("No location records returned");
+    if (!rows.length) throw new Error("No locations were returned for this selection.");
     return rows;
-  };
-
-  const readList = async (primaryUrl: string, backupUrl?: string): Promise<LocationOption[]> => {
-    try {
-      return await fetchRows(primaryUrl);
-    } catch (primaryError) {
-      if (backupUrl) {
-        try { return await fetchRows(backupUrl); } catch { /* use manual entry below */ }
-      }
-      throw primaryError;
-    }
   };
 
   useEffect(() => {
     let alive = true;
-    readList(api + "/states", mirror + "/states").then(rows => {
+    loadRows("/api/location?level=states").then(rows => {
       if (!alive) return;
       setStates(rows);
-      const match = rows.find(row => row.name.toLowerCase() === form.state.toLowerCase()) || rows.find(row => row.name.toLowerCase() === "andhra pradesh");
+      const match = rows.find(row => row.name.toLowerCase() === form.state.toLowerCase()) ||
+        rows.find(row => row.name.toLowerCase().replace(/&/g, "and") === form.state.toLowerCase().replace(/&/g, "and")) ||
+        rows.find(row => row.name.toLowerCase() === "andhra pradesh");
       if (match) setStateCode(match.code);
       setLoading(v => ({ ...v, states: false }));
       setError("");
@@ -472,9 +461,11 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
       setStates(fallback);
       const match = fallback.find(row => row.name.toLowerCase() === form.state.toLowerCase()) || fallback[0];
       setStateCode(match.code);
-      setManualHierarchy(true);
+      setManualDistrict(true);
+      setManualSubdistrict(true);
+      setManualVillage(true);
       setLoading(v => ({ ...v, states: false }));
-      setError("Live LGD directory is temporarily unavailable. All 28 States and 8 UTs are available; enter district, mandal/taluk and village manually.");
+      setError("Official location data is temporarily unreachable. State selection is available; district, mandal and village can be entered manually.");
     });
     return () => { alive = false; };
   }, []);
@@ -483,19 +474,18 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
     if (!stateCode || stateCode.startsWith("manual:")) return;
     let alive = true;
     setLoading(v => ({ ...v, districts: true }));
-    readList(api + "/districts?state=" + encodeURIComponent(stateCode), mirror + "/districts?state=" + encodeURIComponent(stateCode)).then(rows => {
+    setManualDistrict(false);
+    loadRows("/api/location?level=districts&state=" + encodeURIComponent(stateCode)).then(rows => {
       if (!alive) return;
       setDistricts(rows);
-      setManualHierarchy(false);
+      setManualDistrict(false);
       setError("");
-      setLoading(v => ({ ...v, districts: false }));
     }).catch(() => {
       if (!alive) return;
       setDistricts([]);
-      setManualHierarchy(true);
-      setError("District directory is unavailable for this selection. You can still enter the location details manually.");
-      setLoading(v => ({ ...v, districts: false }));
-    });
+      setManualDistrict(true);
+      setError("District list could not be loaded. You can enter the district name without losing the selected state.");
+    }).finally(() => { if (alive) setLoading(v => ({ ...v, districts: false })); });
     return () => { alive = false; };
   }, [stateCode]);
 
@@ -503,19 +493,18 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
     if (!districtCode || districtCode.startsWith("manual:")) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, subdistricts: true }));
-    readList(api + "/subdistricts?district=" + encodeURIComponent(districtCode), mirror + "/subdistricts?district=" + encodeURIComponent(districtCode)).then(rows => {
+    setManualSubdistrict(false);
+    loadRows("/api/location?level=subdistricts&district=" + encodeURIComponent(districtCode)).then(rows => {
       if (!alive) return;
       setSubdistricts(rows);
-      setManualHierarchy(false);
+      setManualSubdistrict(false);
       setError("");
-      setLoading(v => ({ ...v, subdistricts: false }));
     }).catch(() => {
       if (!alive) return;
       setSubdistricts([]);
-      setManualHierarchy(true);
-      setError("Mandal / taluk directory is unavailable. Enter the remaining location details manually.");
-      setLoading(v => ({ ...v, subdistricts: false }));
-    });
+      setManualSubdistrict(true);
+      setError("Mandal / taluk list could not be loaded. Your selected district is retained.");
+    }).finally(() => { if (alive) setLoading(v => ({ ...v, subdistricts: false })); });
     return () => { alive = false; };
   }, [districtCode]);
 
@@ -523,21 +512,18 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
     if (!subdistrictCode || subdistrictCode.startsWith("manual:")) { setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, villages: true }));
-    readList(api + "/villages?subdistrict=" + encodeURIComponent(subdistrictCode)).then(rows => {
-      if (alive) {
-        setVillages(rows);
-        setManualVillage(false);
-        setError("");
-        setLoading(v => ({ ...v, villages: false }));
-      }
+    setManualVillage(false);
+    loadRows("/api/location?level=villages&subdistrict=" + encodeURIComponent(subdistrictCode)).then(rows => {
+      if (!alive) return;
+      setVillages(rows);
+      setManualVillage(false);
+      setError("");
     }).catch(() => {
-      if (alive) {
-        setVillages([]);
-        setManualVillage(true);
-        setError("Village directory is unavailable. Enter the village name manually; the other selections are retained.");
-        setLoading(v => ({ ...v, villages: false }));
-      }
-    });
+      if (!alive) return;
+      setVillages([]);
+      setManualVillage(true);
+      setError("Village list could not be loaded. Your state, district and mandal selections are retained.");
+    }).finally(() => { if (alive) setLoading(v => ({ ...v, villages: false })); });
     return () => { alive = false; };
   }, [subdistrictCode]);
 
@@ -545,13 +531,16 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
     const item = states.find(row => row.code === code);
     setStateCode(code);
     setDistrictCode(""); setDistricts([]); setSubdistricts([]); setSubdistrictCode(""); setVillages([]);
-    setManualVillage(false); setManualHierarchy(code.startsWith("manual:")); setError("");
+    setManualDistrict(code.startsWith("manual:"));
+    setManualSubdistrict(code.startsWith("manual:"));
+    setManualVillage(code.startsWith("manual:"));
+    setError("");
     onChange({ state: item?.name || "", district: "", mandal: "", village: "" });
   };
   const chooseDistrict = (code: string) => {
     const item = districts.find(row => row.code === code);
     setDistrictCode(code); setSubdistrictCode(""); setSubdistricts([]); setVillages([]);
-    setManualVillage(false); setError("");
+    setManualSubdistrict(false); setManualVillage(false); setError("");
     onChange({ district: item?.name || "", mandal: "", village: "" });
   };
   const chooseSubdistrict = (code: string) => {
@@ -568,25 +557,25 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
           <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state / UT"}</option>{selectOptions(states)}
         </select>
       </label>
-      {manualHierarchy ? <label>District <input value={form.district} onChange={e => onChange({ district: e.target.value, mandal: "", village: "" })} placeholder="Enter district name" /></label> : <label>District
+      {manualDistrict ? <label>District <input value={form.district} onChange={e => onChange({ district: e.target.value, mandal: "", village: "" })} placeholder="Enter district name" /></label> : <label>District
         <select value={districtCode} disabled={!stateCode || loading.districts} onChange={e => chooseDistrict(e.target.value)}>
           <option value="">{loading.districts ? "Loading districts…" : "Select district"}</option>{selectOptions(districts)}
         </select>
       </label>}
     </div>
     <div className="form-row">
-      {manualHierarchy ? <label>Mandal / Taluk / Tehsil <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} placeholder="Enter mandal / taluk / tehsil" /></label> : <label>Mandal / Taluk / Tehsil
+      {manualSubdistrict ? <label>Mandal / Taluk / Tehsil <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} placeholder="Enter mandal / taluk / tehsil" /></label> : <label>Mandal / Taluk / Tehsil
         <select value={subdistrictCode} disabled={!districtCode || loading.subdistricts} onChange={e => chooseSubdistrict(e.target.value)}>
           <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal / taluk"}</option>{selectOptions(subdistricts)}
         </select>
       </label>}
-      {manualVillage || manualHierarchy ? <label>Village <input value={form.village} onChange={e => onChange({ village: e.target.value })} placeholder="Enter village name" /></label> : <label>Village
+      {manualVillage ? <label>Village <input value={form.village} onChange={e => onChange({ village: e.target.value })} placeholder="Enter village name" /></label> : <label>Village
         <select value={villages.find(row => row.name === form.village)?.code || ""} disabled={!subdistrictCode || loading.villages} onChange={e => onChange({ village: villages.find(row => row.code === e.target.value)?.name || "" })}>
           <option value="">{loading.villages ? "Loading villages…" : "Select village"}</option>{selectOptions(villages)}
         </select>
       </label>}
     </div>
-    <div className="location-data-note">Location hierarchy: Government of India Local Government Directory (LGD) · public dataset mirror · free access</div>
+    <div className="location-data-note">Location hierarchy: Government of India Local Government Directory (LGD) · cached public directory</div>
     {error && <div className="location-api-error" role="status">{error}</div>}
   </div>;
 }
