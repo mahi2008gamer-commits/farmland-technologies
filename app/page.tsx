@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import AscendMotion from "./components/AscendMotion";
 
 type ParcelGeometry = { type: "Polygon"; coordinates: number[][][] };
 
@@ -221,7 +222,7 @@ export default function Home() {
         <div className="cinematic-starfield" />
         <div className="cinematic-orbit cinematic-orbit-one" />
         <div className="cinematic-orbit cinematic-orbit-two" />
-        <div className="cinematic-planet"><span className="planet-glint" /></div>
+        <AscendMotion />
         <div className="cinematic-scanline" />
       </div>}
       {!reportOpen && <>
