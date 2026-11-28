@@ -95,6 +95,7 @@ export default function Home() {
   useEffect(() => {
     if (reportOpen) return;
     const root = document.documentElement;
+    root.classList.add("motion-ready");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const revealTargets = document.querySelectorAll(
       ".hero-copy, .orbital-hero-visual, .section-intro, .search-card, .platform-heading, .feature-card, .workflow-intro, .workflow-item, .sources-heading, .source-row, .integration-note, .banking-copy, .banking-visual, .contact-copy, .contact-card"
@@ -109,9 +110,9 @@ export default function Home() {
     } else {
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) entry.target.classList.add("in");
+          entry.target.classList.toggle("in", entry.isIntersecting);
         });
-      }, { threshold: 0.06, rootMargin: "0px 0px 2% 0px" });
+      }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
       revealTargets.forEach(node => observer?.observe(node));
     }
     const nav = document.querySelector(".site-nav");
@@ -136,6 +137,7 @@ export default function Home() {
       window.removeEventListener("scroll", onScroll);
       if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       observer?.disconnect();
+      root.classList.remove("motion-ready");
       ["--planet-x", "--planet-y", "--planet-scale", "--planet-rotate", "--scroll-progress"].forEach(key => root.style.removeProperty(key));
     };
   }, [reportOpen]);
