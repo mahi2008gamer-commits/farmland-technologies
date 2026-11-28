@@ -21,8 +21,8 @@ function locationRows(payload: any): LocationOption[] {
   const rows = Array.isArray(payload) ? payload : payload?.data ?? payload?.items ?? payload?.results ?? [];
   if (!Array.isArray(rows)) return [];
   return rows.map((item: any) => ({
-    code: String(item.lgdCode ?? item.lgd_code ?? item.stateCode ?? item.districtCode ?? item.subdistrictCode ?? item.villageCode ?? item.code ?? item.id ?? ""),
-    name: String(item.nameEnglish ?? item.name_english ?? item.english_name ?? item.name_en ?? item.state_name ?? item.district_name ?? item.subdistrict_name ?? item.village_name ?? item.stateNameEnglish ?? item.name ?? item.villageName ?? item.subdistrictName ?? item.districtName ?? "")
+    code: String(item.lgdCode ?? item.lgd_code ?? item.lgdcode ?? item.stateCode ?? item.state_code ?? item.districtCode ?? item.district_code ?? item.subdistrictCode ?? item.subdistrict_code ?? item.villageCode ?? item.village_code ?? item.code ?? item.id ?? ""),
+    name: String(item.nameEnglish ?? item.name_english ?? item.state_name_english ?? item.district_name_english ?? item.subdistrict_name_english ?? item.village_name_english ?? item.english_name ?? item.name_en ?? item.state_name ?? item.district_name ?? item.subdistrict_name ?? item.village_name ?? item.stateNameEnglish ?? item.stateName ?? item.districtName ?? item.subdistrictName ?? item.villageName ?? item.name ?? "")
   })).filter((item: LocationOption) => item.code && item.name).sort((a: LocationOption, b: LocationOption) => a.name.localeCompare(b.name));
 }
 
@@ -303,7 +303,7 @@ export default function Home() {
             }} />
             <div className="parcel-map-block">
               <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Select 2–5 points on the map to outline the parcel boundary.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
-              <ParcelMap selectedGeometry={selectedGeometry} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
+              <ParcelMap selectedGeometry={selectedGeometry} initialCenter={stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
               <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · Dossier map and indices use this exact outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
             <div className="form-row"><label>Pattadar name <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selection polygon · WGS84 · public satellite imagery</div></div>
@@ -411,6 +411,16 @@ export default function Home() {
 }
 
 
+const INDIA_STATES_AND_UTS = [
+  "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal",
+  "Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"
+];
+
+const stateMapCenters: Record<string, { lat: number; lon: number }> = {
+  "Andhra Pradesh":{lat:16.5,lon:80.6},"Arunachal Pradesh":{lat:28.1,lon:94.5},"Assam":{lat:26.2,lon:92.9},"Bihar":{lat:25.9,lon:85.5},"Chhattisgarh":{lat:21.3,lon:82.0},"Goa":{lat:15.4,lon:74.0},"Gujarat":{lat:22.3,lon:71.7},"Haryana":{lat:29.0,lon:76.1},"Himachal Pradesh":{lat:31.8,lon:77.2},"Jharkhand":{lat:23.6,lon:85.5},"Karnataka":{lat:15.3,lon:76.0},"Kerala":{lat:10.4,lon:76.3},"Madhya Pradesh":{lat:23.5,lon:78.5},"Maharashtra":{lat:19.5,lon:75.3},"Manipur":{lat:24.7,lon:93.9},"Meghalaya":{lat:25.5,lon:91.3},"Mizoram":{lat:23.2,lon:92.8},"Nagaland":{lat:26.0,lon:94.5},"Odisha":{lat:20.5,lon:84.4},"Punjab":{lat:31.0,lon:75.4},"Rajasthan":{lat:26.8,lon:73.8},"Sikkim":{lat:27.5,lon:88.5},"Tamil Nadu":{lat:11.0,lon:78.5},"Telangana":{lat:17.9,lon:79.0},"Tripura":{lat:23.8,lon:91.3},"Uttar Pradesh":{lat:27.0,lon:80.8},"Uttarakhand":{lat:30.0,lon:79.0},"West Bengal":{lat:23.5,lon:87.7},
+  "Andaman and Nicobar Islands":{lat:11.7,lon:92.7},"Chandigarh":{lat:30.7,lon:76.8},"Dadra and Nagar Haveli and Daman and Diu":{lat:20.2,lon:73.0},"Delhi":{lat:28.6,lon:77.2},"Jammu and Kashmir":{lat:33.8,lon:76.0},"Ladakh":{lat:34.2,lon:77.6},"Lakshadweep":{lat:10.5,lon:72.6},"Puducherry":{lat:11.9,lon:79.8}
+};
+
 function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next: Partial<SearchForm>) => void }) {
   const [states, setStates] = useState<LocationOption[]>([]);
   const [districts, setDistricts] = useState<LocationOption[]>([]);
@@ -419,70 +429,138 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
   const [stateCode, setStateCode] = useState("");
   const [districtCode, setDistrictCode] = useState("");
   const [subdistrictCode, setSubdistrictCode] = useState("");
+  const [manualHierarchy, setManualHierarchy] = useState(false);
+  const [manualVillage, setManualVillage] = useState(false);
   const [loading, setLoading] = useState({ states: true, districts: false, subdistricts: false, villages: false });
   const [error, setError] = useState("");
   const api = "https://api.dharun.dev/v1/lgd";
-  const readList = async (url: string) => {
-    const response = await fetch(url);
+  const mirror = "https://india-lgd-index-api.vercel.app/v1";
+
+  const fetchRows = async (url: string): Promise<LocationOption[]> => {
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error("Location directory request failed (" + response.status + ")");
     const payload = await response.json();
     if (payload?.success === false) throw new Error(payload?.error?.message || "Location directory unavailable");
-    return locationRows(payload);
+    const rows = locationRows(payload);
+    if (!rows.length) throw new Error("No location records returned");
+    return rows;
   };
+
+  const readList = async (primaryUrl: string, backupUrl?: string): Promise<LocationOption[]> => {
+    try {
+      return await fetchRows(primaryUrl);
+    } catch (primaryError) {
+      if (backupUrl) {
+        try { return await fetchRows(backupUrl); } catch { /* use manual entry below */ }
+      }
+      throw primaryError;
+    }
+  };
+
   useEffect(() => {
     let alive = true;
-    readList(api + "/states").then(rows => {
+    readList(api + "/states", mirror + "/states").then(rows => {
       if (!alive) return;
       setStates(rows);
       const match = rows.find(row => row.name.toLowerCase() === form.state.toLowerCase()) || rows.find(row => row.name.toLowerCase() === "andhra pradesh");
       if (match) setStateCode(match.code);
       setLoading(v => ({ ...v, states: false }));
-    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, states: false })); } });
+      setError("");
+    }).catch(() => {
+      if (!alive) return;
+      const fallback = INDIA_STATES_AND_UTS.map(name => ({ code: "manual:" + name, name }));
+      setStates(fallback);
+      const match = fallback.find(row => row.name.toLowerCase() === form.state.toLowerCase()) || fallback[0];
+      setStateCode(match.code);
+      setManualHierarchy(true);
+      setLoading(v => ({ ...v, states: false }));
+      setError("Live LGD directory is temporarily unavailable. All 28 States and 8 UTs are available; enter district, mandal/taluk and village manually.");
+    });
     return () => { alive = false; };
   }, []);
+
   useEffect(() => {
-    if (!stateCode) return;
+    if (!stateCode || stateCode.startsWith("manual:")) return;
     let alive = true;
     setLoading(v => ({ ...v, districts: true }));
-    readList(api + "/districts?state=" + encodeURIComponent(stateCode)).then(rows => {
-      if (alive) { setDistricts(rows); setLoading(v => ({ ...v, districts: false })); }
-    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, districts: false })); } });
+    readList(api + "/districts?state=" + encodeURIComponent(stateCode), mirror + "/districts?state=" + encodeURIComponent(stateCode)).then(rows => {
+      if (!alive) return;
+      setDistricts(rows);
+      setManualHierarchy(false);
+      setError("");
+      setLoading(v => ({ ...v, districts: false }));
+    }).catch(() => {
+      if (!alive) return;
+      setDistricts([]);
+      setManualHierarchy(true);
+      setError("District directory is unavailable for this selection. You can still enter the location details manually.");
+      setLoading(v => ({ ...v, districts: false }));
+    });
     return () => { alive = false; };
   }, [stateCode]);
+
   useEffect(() => {
-    if (!districtCode) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
+    if (!districtCode || districtCode.startsWith("manual:")) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, subdistricts: true }));
-    readList(api + "/subdistricts?district=" + encodeURIComponent(districtCode)).then(rows => {
-      if (alive) { setSubdistricts(rows); setLoading(v => ({ ...v, subdistricts: false })); }
-    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, subdistricts: false })); } });
+    readList(api + "/subdistricts?district=" + encodeURIComponent(districtCode), mirror + "/subdistricts?district=" + encodeURIComponent(districtCode)).then(rows => {
+      if (!alive) return;
+      setSubdistricts(rows);
+      setManualHierarchy(false);
+      setError("");
+      setLoading(v => ({ ...v, subdistricts: false }));
+    }).catch(() => {
+      if (!alive) return;
+      setSubdistricts([]);
+      setManualHierarchy(true);
+      setError("Mandal / taluk directory is unavailable. Enter the remaining location details manually.");
+      setLoading(v => ({ ...v, subdistricts: false }));
+    });
     return () => { alive = false; };
   }, [districtCode]);
+
   useEffect(() => {
-    if (!subdistrictCode) { setVillages([]); return; }
+    if (!subdistrictCode || subdistrictCode.startsWith("manual:")) { setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, villages: true }));
     readList(api + "/villages?subdistrict=" + encodeURIComponent(subdistrictCode)).then(rows => {
-      if (alive) { setVillages(rows); setLoading(v => ({ ...v, villages: false })); }
-    }).catch(e => { if (alive) { setError(e.message); setLoading(v => ({ ...v, villages: false })); } });
+      if (alive) {
+        setVillages(rows);
+        setManualVillage(false);
+        setError("");
+        setLoading(v => ({ ...v, villages: false }));
+      }
+    }).catch(() => {
+      if (alive) {
+        setVillages([]);
+        setManualVillage(true);
+        setError("Village directory is unavailable. Enter the village name manually; the other selections are retained.");
+        setLoading(v => ({ ...v, villages: false }));
+      }
+    });
     return () => { alive = false; };
   }, [subdistrictCode]);
+
   const chooseState = (code: string) => {
     const item = states.find(row => row.code === code);
-    setStateCode(code); setDistrictCode(""); setDistricts([]); setSubdistricts([]); setSubdistrictCode(""); setVillages([]); setError("");
+    setStateCode(code);
+    setDistrictCode(""); setDistricts([]); setSubdistricts([]); setSubdistrictCode(""); setVillages([]);
+    setManualVillage(false); setManualHierarchy(code.startsWith("manual:")); setError("");
     onChange({ state: item?.name || "", district: "", mandal: "", village: "" });
   };
   const chooseDistrict = (code: string) => {
     const item = districts.find(row => row.code === code);
-    setDistrictCode(code); setSubdistrictCode(""); setSubdistricts([]); setVillages([]); setError("");
+    setDistrictCode(code); setSubdistrictCode(""); setSubdistricts([]); setVillages([]);
+    setManualVillage(false); setError("");
     onChange({ district: item?.name || "", mandal: "", village: "" });
   };
   const chooseSubdistrict = (code: string) => {
     const item = subdistricts.find(row => row.code === code);
-    setSubdistrictCode(code); setVillages([]); setError("");
+    setSubdistrictCode(code); setVillages([]); setManualVillage(false); setError("");
     onChange({ mandal: item?.name || "", village: "" });
   };
   const selectOptions = (rows: LocationOption[]) => rows.map(row => <option key={row.code} value={row.code}>{row.name}</option>);
+
   return <div className="location-hierarchy">
     <div className="form-row">
       <label>State / Union Territory
@@ -490,26 +568,26 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
           <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state / UT"}</option>{selectOptions(states)}
         </select>
       </label>
-      <label>District
+      {manualHierarchy ? <label>District <input value={form.district} onChange={e => onChange({ district: e.target.value, mandal: "", village: "" })} placeholder="Enter district name" /></label> : <label>District
         <select value={districtCode} disabled={!stateCode || loading.districts} onChange={e => chooseDistrict(e.target.value)}>
           <option value="">{loading.districts ? "Loading districts…" : "Select district"}</option>{selectOptions(districts)}
         </select>
-      </label>
+      </label>}
     </div>
     <div className="form-row">
-      <label>Mandal / Taluk / Tehsil
+      {manualHierarchy ? <label>Mandal / Taluk / Tehsil <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} placeholder="Enter mandal / taluk / tehsil" /></label> : <label>Mandal / Taluk / Tehsil
         <select value={subdistrictCode} disabled={!districtCode || loading.subdistricts} onChange={e => chooseSubdistrict(e.target.value)}>
           <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal / taluk"}</option>{selectOptions(subdistricts)}
         </select>
-      </label>
-      <label>Village
+      </label>}
+      {manualVillage || manualHierarchy ? <label>Village <input value={form.village} onChange={e => onChange({ village: e.target.value })} placeholder="Enter village name" /></label> : <label>Village
         <select value={villages.find(row => row.name === form.village)?.code || ""} disabled={!subdistrictCode || loading.villages} onChange={e => onChange({ village: villages.find(row => row.code === e.target.value)?.name || "" })}>
           <option value="">{loading.villages ? "Loading villages…" : "Select village"}</option>{selectOptions(villages)}
         </select>
-      </label>
+      </label>}
     </div>
-    <div className="location-data-note">Location hierarchy: Government of India Local Government Directory (LGD) · refreshed dataset</div>
-    {error && <div className="location-api-error" role="status">{error} — please retry or continue with map selection.</div>}
+    <div className="location-data-note">Location hierarchy: Government of India Local Government Directory (LGD) · public dataset mirror · free access</div>
+    {error && <div className="location-api-error" role="status">{error}</div>}
   </div>;
 }
 
@@ -531,6 +609,13 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   const [vertices, setVertices] = useState<Array<{x:number;y:number}>>([]);
   const dragMode = useRef<"pan" | "select" | null>(null);
   const lastPoint = useRef<{x:number;y:number} | null>(null);
+  useEffect(() => {
+    if (!initialCenter) return;
+    setCenter(initialCenter);
+    setZoom(initialZoom ?? 6);
+    setVertices([]);
+    setSelectMode(false);
+  }, [initialCenter?.lat, initialCenter?.lon]);
   useEffect(() => {
     const el = mapRef.current;
     if (!el) return;
@@ -593,13 +678,14 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     setVertices([]);
   };
   const handleDown=(e:React.PointerEvent)=>{
-    if((e.target as HTMLElement).closest("button,select")) return;
+    if((e.target as HTMLElement).closest("button,select,input")) return;
     const p=pointFromEvent(e);
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer capture may be unavailable */ }
     if(selectMode){
+      e.preventDefault();
       if(vertices.length < pointCount) setVertices(current=>[...current,p]);
       return;
     }
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     dragMode.current="pan"; lastPoint.current=p;
   };
   const handleMove=(e:React.PointerEvent)=>{
