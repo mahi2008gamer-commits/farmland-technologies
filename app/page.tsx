@@ -703,6 +703,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   };
   const selectedPoints = selectedGeometry ? selectedGeometry.coordinates[0].map(([lon,lat])=>{const p=project(lat,lon);return{x:p.x-topLeft.x,y:p.y-topLeft.y};}) : [];
   const selectedSvgPoints = selectedPoints.map(p=>`${p.x},${p.y}`).join(" ");
+  const selectedPath = selectedPoints.map((point,index)=>`${index===0?"M":"L"}${point.x},${point.y}`).join(" ") + " Z";
   const draftSvgPoints = vertices.map(p=>`${p.x},${p.y}`).join(" ");
   return <div className={"parcel-map-shell " + (!showControls ? "india-overview-shell" : "")}>
     {showControls && <div className="parcel-map-toolbar">
@@ -711,7 +712,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     </div>}
     <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
       {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
-      {(selectedPoints.length>0 || vertices.length>0) && <svg className="parcel-map-polygon-overlay" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none"><polygon points={selectedSvgPoints} className="parcel-map-final-polygon"/>{vertices.length>1 && <polyline points={draftSvgPoints} className="parcel-map-draft-polygon"/>}</svg>}
+      {(selectedPoints.length>0 || vertices.length>0) && <svg className="parcel-map-polygon-overlay" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none"><path d={`M0 0H${size.width}V${size.height}H0Z ${selectedPath}`} className="parcel-map-outside-mask" fillRule="evenodd"/><polygon points={selectedSvgPoints} className="parcel-map-final-polygon"/>{vertices.length>1 && <polyline points={draftSvgPoints} className="parcel-map-draft-polygon"/>}</svg>}
       {selectedPoints.slice(0,-1).map((point,index)=><span key={index} className="parcel-map-vertex final-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       {vertices.map((point,index)=><span key={index} className="parcel-map-vertex draft-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       <div className="parcel-map-crosshair">+</div>
