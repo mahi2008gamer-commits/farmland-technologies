@@ -3,6 +3,7 @@
 
 import { useMemo, useState } from "react";
 import LandMap from "./components/LandMap";
+import SatelliteInsights from "./components/SatelliteInsights";
 type Assessment = {
   id: number;
   survey: string;
@@ -157,8 +158,7 @@ export default function Home() {
         <div className="content">
           <div className="notice">
             <strong>DEMO DATA:</strong> This prototype uses illustrative
-            records. No government land records, bank databases or live
-            satellite services are connected.
+            records. No government land records or bank databases are connected. The open Copernicus satellite catalogue is available in Satellite Insights; results depend on parcel GPS coordinates and image availability.
           </div>
 
           <section id="overview">
@@ -203,8 +203,8 @@ export default function Home() {
               </div>
               <div className="stat-card">
                 <span>Data connections</span>
-                <strong>0</strong>
-                <small>Live integrations pending</small>
+                <strong>1</strong>
+                <small>Open satellite catalogue integrated</small>
               </div>
             </div>
           </section>
@@ -311,29 +311,7 @@ export default function Home() {
           </section>
 
           <section className="two-column" id="satellite">
-            <div className="panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Satellite indicators</h2>
-                  <p>Illustrative vegetation and water indicators.</p>
-                </div>
-                <span className="status-pill">DEMO</span>
-              </div>
-              <div className="indicator">
-                <div><span>NDVI</span><strong>0.72</strong></div>
-                <div className="meter"><span style={{ width: "72%" }} /></div>
-                <small>Illustrative vegetation index value</small>
-              </div>
-              <div className="indicator">
-                <div><span>NDWI</span><strong>0.31</strong></div>
-                <div className="meter water"><span style={{ width: "31%" }} /></div>
-                <small>Illustrative water index value</small>
-              </div>
-              <div className="data-note">
-                No satellite imagery has been processed for this parcel.
-                Values above are sample values, not observations.
-              </div>
-            </div>
+            <SatelliteInsights />
 
             <div className="panel">
               <div className="panel-heading">
