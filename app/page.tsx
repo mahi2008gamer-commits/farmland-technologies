@@ -598,6 +598,36 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const ring = selectedGeometry?.coordinates?.[0];
+    if (!ring || ring.length < 4 || size.width < 100 || size.height < 100) return;
+    const worldAtZero = 256;
+    const mercator = (lat: number, lon: number) => {
+      const safeLat = Math.max(-85.0511, Math.min(85.0511, lat));
+      const sin = Math.sin(safeLat * Math.PI / 180);
+      return {
+        x: ((lon + 180) / 360) * worldAtZero,
+        y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * worldAtZero
+      };
+    };
+    const points = ring.map(([lon, lat]) => mercator(lat, lon));
+    const minX = Math.min(...points.map(point => point.x));
+    const maxX = Math.max(...points.map(point => point.x));
+    const minY = Math.min(...points.map(point => point.y));
+    const maxY = Math.max(...points.map(point => point.y));
+    const spanX = Math.max(maxX - minX, 0.00001);
+    const spanY = Math.max(maxY - minY, 0.00001);
+    const fitScale = Math.min((size.width * 0.68) / spanX, (size.height * 0.68) / spanY);
+    const fitZoom = Math.max(3, Math.min(19, Math.floor(Math.log2(Math.max(1, fitScale)))));
+    const world = 256 * Math.pow(2, fitZoom);
+    const centerX = ((minX + maxX) / 2) * Math.pow(2, fitZoom);
+    const centerY = ((minY + maxY) / 2) * Math.pow(2, fitZoom);
+    const lon = centerX / world * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * centerY / world;
+    const lat = 180 / Math.PI * Math.atan(Math.sinh(n));
+    setCenter({ lat, lon });
+    setZoom(fitZoom);
+  }, [selectedGeometry, size.width, size.height]);
   const world = 256 * Math.pow(2, zoom);
   const project = (lat:number, lon:number) => {
     const x = ((lon + 180) / 360) * world;
@@ -673,6 +703,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   };
   const selectedPoints = selectedGeometry ? selectedGeometry.coordinates[0].map(([lon,lat])=>{const p=project(lat,lon);return{x:p.x-topLeft.x,y:p.y-topLeft.y};}) : [];
   const selectedSvgPoints = selectedPoints.map(p=>`${p.x},${p.y}`).join(" ");
+  const selectedPath = selectedPoints.map((point,index)=>`${index===0?"M":"L"}${point.x},${point.y}`).join(" ") + " Z";
   const draftSvgPoints = vertices.map(p=>`${p.x},${p.y}`).join(" ");
   return <div className={"parcel-map-shell " + (!showControls ? "india-overview-shell" : "")}>
     {showControls && <div className="parcel-map-toolbar">
@@ -681,7 +712,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     </div>}
     <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
       {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
-      {(selectedPoints.length>0 || vertices.length>0) && <svg className="parcel-map-polygon-overlay" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none"><polygon points={selectedSvgPoints} className="parcel-map-final-polygon"/>{vertices.length>1 && <polyline points={draftSvgPoints} className="parcel-map-draft-polygon"/>}</svg>}
+      {(selectedPoints.length>0 || vertices.length>0) && <svg className="parcel-map-polygon-overlay" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none"><path d={`M0 0H${size.width}V${size.height}H0Z ${selectedPath}`} className="parcel-map-outside-mask" fillRule="evenodd"/><polygon points={selectedSvgPoints} className="parcel-map-final-polygon"/>{vertices.length>1 && <polyline points={draftSvgPoints} className="parcel-map-draft-polygon"/>}</svg>}
       {selectedPoints.slice(0,-1).map((point,index)=><span key={index} className="parcel-map-vertex final-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       {vertices.map((point,index)=><span key={index} className="parcel-map-vertex draft-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       <div className="parcel-map-crosshair">+</div>
