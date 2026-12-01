@@ -598,6 +598,36 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const ring = selectedGeometry?.coordinates?.[0];
+    if (!ring || ring.length < 4 || size.width < 100 || size.height < 100) return;
+    const worldAtZero = 256;
+    const mercator = (lat: number, lon: number) => {
+      const safeLat = Math.max(-85.0511, Math.min(85.0511, lat));
+      const sin = Math.sin(safeLat * Math.PI / 180);
+      return {
+        x: ((lon + 180) / 360) * worldAtZero,
+        y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * worldAtZero
+      };
+    };
+    const points = ring.map(([lon, lat]) => mercator(lat, lon));
+    const minX = Math.min(...points.map(point => point.x));
+    const maxX = Math.max(...points.map(point => point.x));
+    const minY = Math.min(...points.map(point => point.y));
+    const maxY = Math.max(...points.map(point => point.y));
+    const spanX = Math.max(maxX - minX, 0.00001);
+    const spanY = Math.max(maxY - minY, 0.00001);
+    const fitScale = Math.min((size.width * 0.68) / spanX, (size.height * 0.68) / spanY);
+    const fitZoom = Math.max(3, Math.min(19, Math.floor(Math.log2(Math.max(1, fitScale)))));
+    const world = 256 * Math.pow(2, fitZoom);
+    const centerX = ((minX + maxX) / 2) * Math.pow(2, fitZoom);
+    const centerY = ((minY + maxY) / 2) * Math.pow(2, fitZoom);
+    const lon = centerX / world * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * centerY / world;
+    const lat = 180 / Math.PI * Math.atan(Math.sinh(n));
+    setCenter({ lat, lon });
+    setZoom(fitZoom);
+  }, [selectedGeometry, size.width, size.height]);
   const world = 256 * Math.pow(2, zoom);
   const project = (lat:number, lon:number) => {
     const x = ((lon + 180) / 360) * world;
