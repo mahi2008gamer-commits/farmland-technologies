@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const validGeometry = Array.isArray(points) && points.length >= 4 && points.every((point) =>
     Array.isArray(point) && point.length >= 2 && Number.isFinite(Number(point[0])) && Number.isFinite(Number(point[1])) &&
     Math.abs(Number(point[0])) <= 180 && Math.abs(Number(point[1])) <= 90);
-  if (!validGeometry) {
+  if (!geometry || !validGeometry) {
     return NextResponse.json({ status: "unavailable", message: "Select a valid parcel outline on the map before requesting satellite observations." }, { status: 400 });
   }
 
