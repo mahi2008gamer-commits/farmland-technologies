@@ -165,16 +165,6 @@ async function getParcelIndices(token: string, geometry: PolygonGeometry, date: 
   };
 }
 
-type ParcelObservation = {
-  sceneId: string;
-  date: string;
-  cloudCover?: number;
-  ndviMean?: number;
-  ndwiMean?: number;
-  validPixelCount?: number;
-  indexError?: string;
-};
-
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const latitude = Number(body?.latitude);
@@ -249,7 +239,7 @@ export async function POST(request: Request) {
     }
 
     const token = await getAccessToken();
-    const observations: ParcelObservation[] = await Promise.all(selected.map(async ({ feature, date, acquiredAt }): Promise<ParcelObservation> => {
+    const observations = await Promise.all(selected.map(async ({ feature, date, acquiredAt }) => {
       try {
         const indices = await getParcelIndices(token, geometry, date);
         return {
