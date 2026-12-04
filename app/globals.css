@@ -688,7 +688,3 @@ html.lenis,html.lenis body{height:auto}
 .parcel-map-outside-mask{fill:#06130f;fill-opacity:.68;pointer-events:none}
 .parcel-map-final-polygon{fill:#d8ee5b20;stroke:#f7ff83;stroke-width:4;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px #f7ff83)}
 
-
-/* Keep the logo's accent period inline with the F; prevent grid auto-placement from dropping it below the mark. */
-.mark{display:flex!important;align-items:center;justify-content:center;gap:0}
-.mark>span{display:inline!important;line-height:1!important;align-self:center}
