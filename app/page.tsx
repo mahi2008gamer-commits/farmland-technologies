@@ -231,7 +231,7 @@ export default function Home() {
       {!reportOpen && <>
       <nav className="site-nav">
         <a className="wordmark" href="#home" aria-label="Farmland Technologies home">
-          <span className="mark">F<span>.</span></span>
+          <span className="mark">F</span>
           <span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span>
         </a>
         <div className="nav-links" id="site-menu">
@@ -378,7 +378,7 @@ export default function Home() {
         </div>
       </section>
       <footer className="site-footer">
-        <a className="wordmark footer-mark" href="#home"><span className="mark">F<span>.</span></span><span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span></a>
+        <a className="wordmark footer-mark" href="#home"><span className="mark">F</span><span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span></a>
         <p>Land Intelligence · Agriculture · Banking Technology</p>
         <span>© 2026 Farmland Technologies. Prototype experience.</span>
       </footer>
