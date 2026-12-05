@@ -562,14 +562,14 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
           <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state / UT"}</option>{selectOptions(states)}
         </select>
       </label>
-      {manualDistrict ? <label>District <input value={form.district} onChange={e => onChange({ district: e.target.value, mandal: "", village: "" })} placeholder="Enter district name" /></label> : <label>District
+      {manualDistrict ? <label>District <input value={form.district} onChange={e => onChange({ district: e.target.value, mandal: "", village: "" })} onBlur={() => { if (form.district.trim()) void zoomToLocation("district", { state: form.state, district: form.district }); }} placeholder="Enter district name" /></label> : <label>District
         <select value={districtCode} disabled={!stateCode || loading.districts} onChange={e => chooseDistrict(e.target.value)}>
           <option value="">{loading.districts ? "Loading districts…" : "Select district"}</option>{selectOptions(districts)}
         </select>
       </label>}
     </div>
     <div className="form-row">
-      {manualSubdistrict ? <label>Mandal / Taluk / Tehsil <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} placeholder="Enter mandal / taluk / tehsil" /></label> : <label>Mandal / Taluk / Tehsil
+      {manualSubdistrict ? <label>Mandal / Taluk / Tehsil <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} onBlur={() => { if (form.mandal.trim()) void zoomToLocation("mandal", { state: form.state, district: form.district, mandal: form.mandal }); }} placeholder="Enter mandal / taluk / tehsil" /></label> : <label>Mandal / Taluk / Tehsil
         <select value={subdistrictCode} disabled={!districtCode || loading.subdistricts} onChange={e => chooseSubdistrict(e.target.value)}>
           <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal / taluk"}</option>{selectOptions(subdistricts)}
         </select>
@@ -609,7 +609,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     setZoom(initialZoom ?? 6);
     setVertices([]);
     setSelectMode(false);
-  }, [initialCenter?.lat, initialCenter?.lon]);
+  }, [initialCenter?.lat, initialCenter?.lon, initialZoom]);
   useEffect(() => {
     const el = mapRef.current;
     if (!el) return;
