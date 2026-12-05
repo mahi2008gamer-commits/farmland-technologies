@@ -40,7 +40,7 @@ const mandals: Record<string, HierarchyOption[]> = {
   ],
   hyderabad: [
     { id: "shaikpet", label: "Shaikpet mandal · sample" },
-    { id: "amed", label: "Ameerpet mandal · sample" }
+    { id: "ameerpet", label: "Ameerpet mandal · sample" }
   ],
   rangareddy: [
     { id: "serilingampally", label: "Serilingampally mandal · sample" },
@@ -182,7 +182,7 @@ export default function LiveLocationHierarchyV2() {
   return (
     <main className={styles.shell}>
       <header className={styles.topbar}>
-        <a className={styles.brand} href="/#home" aria-label="Farmland Technologies home">
+        <a className={styles.brand} href="/#overview" aria-label="Farmland Technologies home">
           <span className={styles.brandMark}>F</span>
           <span className={styles.brandWords}>
             <strong>FARMLAND</strong>
@@ -190,11 +190,11 @@ export default function LiveLocationHierarchyV2() {
           </span>
         </a>
         <nav className={styles.topNav} aria-label="Primary navigation">
-          <a href="/#home">Platform</a>
+          <a href="/#overview">Platform</a>
           <a href="/#assessments">Assessments</a>
           <span className={styles.navCurrent}>Location intelligence</span>
         </nav>
-        <a className={styles.backLink} href="/#home">← Dashboard</a>
+        <a className={styles.backLink} href="/#overview">← Dashboard</a>
       </header>
 
       <section className={styles.hero}>
@@ -361,9 +361,9 @@ export default function LiveLocationHierarchyV2() {
       </section>
 
       <footer className={styles.footer}>
-        <a className={styles.footerBrand} href="/#home">FARMLAND <span>TECHNOLOGIES</span></a>
+        <a className={styles.footerBrand} href="/#overview">FARMLAND <span>TECHNOLOGIES</span></a>
         <span>Land intelligence, grounded in verification.</span>
-        <a href="/#home">Return to platform ↗</a>
+        <a href="/#overview">Return to platform ↗</a>
       </footer>
     </main>
   );
