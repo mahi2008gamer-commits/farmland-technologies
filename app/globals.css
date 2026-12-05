@@ -127,7 +127,9 @@ main{overflow:clip}
 .draft-vertex{background:#b99a58;color:#fff;border:2px solid #fff}
 .parcel-map-crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#102b1f;font:24px "DM Mono";text-shadow:0 1px 4px #fff;pointer-events:none}
 .parcel-map-attribution{position:absolute;right:8px;bottom:7px;padding:4px 6px;background:rgba(255,255,255,.88);color:#3e4d42;font-size:9px}
-.parcel-map-instruction{position:absolute;left:10px;top:10px;padding:8px 10px;background:var(--forest-900);color:#fff;border-radius:4px;font-size:11px;box-shadow:0 3px 10px #0002}
+.parcel-map-instruction{position:absolute;left:10px;top:10px;max-width:min(88%,520px);padding:8px 10px;background:var(--forest-900);color:#fff;border-radius:4px;font-size:11px;line-height:1.45;box-shadow:0 3px 10px #0002}
+.map-selection-error{top:auto;bottom:10px;background:#8b332b}
+.parcel-map-canvas:focus-visible{outline:3px solid var(--gold-500);outline-offset:-3px}
 .selected-area-meta{font-size:11px;color:#68766d;line-height:1.6;margin-top:10px}
 .selected-area-meta b{color:var(--forest-800);font-family:"DM Mono",monospace}
 .coordinate-hint{align-self:end;color:#758178;font-size:11px;line-height:1.5;padding-bottom:11px}
