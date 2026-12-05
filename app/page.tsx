@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import AscendMotion from "./components/AscendMotion";
 
 type ParcelGeometry = { type: "Polygon"; coordinates: number[][][] };
 
@@ -67,7 +66,8 @@ const initialForm: SearchForm = {
 const officialLinks = [
   { label: "MeeBhoomi · 1-B & Adangal", url: "https://meebhoomi.ap.gov.in/", note: "Official AP revenue records portal" },
   { label: "BhuNaksha AP · Cadastral maps", url: "https://bhunaksha.ap.gov.in/bhunakshalpm", note: "Official survey and parcel map portal" },
-  { label: "DILRMP · State record availability", url: "https://dilrmp.gov.in/dilrmpold/State-RoR-Web", note: "Government of India state-wise record links" }
+  { label: "DILRMP · State record availability", url: "https://dilrmp.gov.in/dilrmpold/State-RoR-Web", note: "Government of India state-wise record links" },
+  { label: "APSSAC · Published map services", url: "https://apsac.ap.gov.in/?page_id=6966", note: "Andhra Pradesh geospatial layers and service information" }
 ];
 
 function Icon({ name }: { name: string }) {
@@ -173,7 +173,7 @@ export default function Home() {
       fetch("/api/land-records/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, selectedGeometry })
+        body: JSON.stringify({ state: form.state, district: form.district, mandal: form.mandal, village: form.village, selectedGeometry })
       }).catch(() => null),
       fetch("/api/satellite/analysis", {
         method: "POST",
@@ -223,13 +223,6 @@ export default function Home() {
 
   return (
     <main className={reportOpen ? "dossier-screen-active" : ""}>
-      {!reportOpen && <div className="cinematic-world" aria-hidden="true">
-        <div className="cinematic-starfield" />
-        <div className="cinematic-orbit cinematic-orbit-one" />
-        <div className="cinematic-orbit cinematic-orbit-two" />
-        <AscendMotion />
-        <div className="cinematic-scanline" />
-      </div>}
       {!reportOpen && <>
       <nav className="site-nav">
         <a className="wordmark" href="#home" aria-label="Farmland Technologies home">
@@ -241,6 +234,7 @@ export default function Home() {
           <a href="#platform">Platform</a>
           <a href="#land-search">Land Intelligence / 01</a>
           <a href="#workflow">How it works</a>
+          <a href="#sources">Data sources</a>
           <a href="#banking">For banks</a>
           <a href="#contact">Contact Us</a>
         </div>
@@ -252,9 +246,9 @@ export default function Home() {
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> LAND INTELLIGENCE FOR AGRICULTURAL FINANCE</div>
             <h1>Know the land.<br /><em>Understand</em> the risk.</h1>
-            <p className="hero-lede">A clearer starting point for agricultural land assessment — bringing public land-record sources, parcel mapping and lender workflows into one considered workspace.</p>
+            <p className="hero-lede">A source-aware starting point for agricultural land review — bringing location context, user-selected parcel mapping, public record portals and satellite observations into one considered workspace.</p>
             <div className="hero-actions">
-              <a className="button button-light" href="#land-search">Start land verification <Icon name="arrow" /></a>
+              <a className="button button-light" href="#land-search">Start a parcel review <Icon name="arrow" /></a>
               <a className="text-link" href="#platform">Explore the platform <span>↘</span></a>
             </div>
             <div className="hero-proof">
@@ -263,9 +257,9 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual orbital-hero-visual" aria-label="Orbital Earth concept visual highlighting Andhra Pradesh">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / 01</span><span>ANDHRA PRADESH · INDIA SATELLITE VIEW</span></div>
+            <div className="visual-topline"><span>LAND INTELLIGENCE / CONCEPT</span><span>ANDHRA PRADESH · INDIA</span></div>
             <div className="orbital-image-wrap"><img src="https://i.postimg.cc/2y7MwKYf/file-0000000079788211a8568bd7c0fe9625.png" alt="Satellite-style orbital view highlighting Andhra Pradesh with a glowing state boundary and LAND INTELLIGENCE interface" fetchPriority="high" decoding="async" /></div>
-            <div className="visual-caption"><span>LAND INTELLIGENCE · SATELLITE VIEW</span><span>ANDHRA PRADESH · INDIA</span></div>
+            <div className="visual-caption"><span>ILLUSTRATIVE CONCEPT VISUAL</span><span>NOT A LIVE SATELLITE SCENE</span></div>
           </div>
         </div>
         <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
@@ -275,11 +269,11 @@ export default function Home() {
         <div className="section-intro">
           <div className="eyebrow dark-eyebrow">01 / LAND VERIFICATION WORKSPACE</div>
           <h2>Choose your<br /><em>parcel.</em></h2>
-          <p>Choose the land area directly on the interactive map. The dossier uses the selected boundary to retrieve satellite imagery and calculate NDVI + NDWI for that exact area.</p>
+          <p>Choose a location and draw an area on the interactive map. The dossier searches for intersecting Sentinel-2 observations; NDVI / NDWI statistics are shown only when the satellite statistics service is configured and returns valid pixels.</p>
           <div className="source-assurance"><Icon name="shield" /><span><strong>No fabricated records</strong><small>Official source portals are available for independent record review.</small></span></div>
         </div>
         <div className="search-card">
-          <div className="card-top"><div><span className="step-label">PARCEL LOOKUP</span><h3>Land record search</h3></div><span className="secure-label">SECURE WORKSPACE</span></div>
+          <div className="card-top"><div><span className="step-label">PARCEL LOOKUP</span><h3>Land record search</h3></div><span className="secure-label">SOURCE-AWARE WORKSPACE</span></div>
           <form onSubmit={submitSearch}>
             <LocationPicker form={form} onZoom={(center, zoom) => { setLocationMapCenter(center); setLocationMapZoom(zoom); }} onChange={(next) => {
               setForm(current => ({ ...current, ...next }));
@@ -292,7 +286,7 @@ export default function Home() {
               <ParcelMap selectedGeometry={selectedGeometry} initialCenter={locationMapCenter || stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} initialZoom={locationMapZoom} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
               <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · Dossier map and indices use this exact outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
-            <div className="form-row"><label>Pattadar name <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selection polygon · WGS84 · public satellite imagery</div></div>
+            <div className="form-row"><label>Optional reference name · not verified <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selection polygon · WGS84 · public satellite imagery</div></div>
             <div className="privacy-note"><Icon name="shield" /><span>Selected map area is used for satellite analysis. It is not an official cadastral boundary. Do not enter Aadhaar or other sensitive identifiers.</span></div>
             <div className="form-actions">
               <button className="button button-dark" type="submit" disabled={status === "checking"}>{status === "checking" ? "Checking sources…" : "Prepare verification dossier"} <Icon name="arrow" /></button>
@@ -329,29 +323,50 @@ export default function Home() {
 
       {!reportOpen && <>
       <section className="platform-section" id="platform">
-        <div className="platform-heading"><div className="eyebrow dark-eyebrow">02 / THE PLATFORM</div><h2>One parcel. A clearer<br /><em>picture of the land.</em></h2><p>Built around the questions lenders need answered — with evidence, provenance and gaps kept visible.</p></div>
+        <div className="platform-heading"><div className="eyebrow dark-eyebrow">02 / THE PLATFORM</div><h2>One parcel. A clearer<br /><em>picture of the land.</em></h2><p>Built around the questions institutional reviewers need answered — with source provenance, observations and unresolved gaps kept visible.</p></div>
         <div className="platform-grid">
-          <article className="feature-card feature-large"><div className="feature-icon"><Icon name="file" /></div><span className="feature-number">01 — RECORDS</span><h3>Land record intelligence</h3><p>Organise 1-B, Adangal, pattadar and survey references with a clear source and verification status for every field.</p><div className="feature-footer">SOURCE ATTRIBUTION / RECORD STATUS</div></article>
-          <article className="feature-card"><div className="feature-icon"><Icon name="map" /></div><span className="feature-number">02 — GEOSPATIAL</span><h3>Parcel mapping</h3><p>Bring cadastral maps and administrative geography into the same review workflow.</p><div className="feature-footer">BOUNDARIES / MAP EVIDENCE</div></article>
-          <article className="feature-card"><div className="feature-icon"><Icon name="bank" /></div><span className="feature-number">03 — BANKING</span><h3>Credit workflows</h3><p>Give authorised teams a structured view of land evidence, document gaps and review milestones.</p><div className="feature-footer">ASSESSMENT / AUDIT TRAIL</div></article>
+          <article className="feature-card feature-large"><div className="feature-icon"><Icon name="file" /></div><span className="feature-number">01 — RECORDS</span><h3>Land record intelligence</h3><p>Keep 1-B, Adangal, pattadar and survey references in a review checklist, with source and verification status visible for each item.</p><div className="feature-footer">SOURCE ATTRIBUTION / RECORD STATUS</div></article>
+          <article className="feature-card"><div className="feature-icon"><Icon name="map" /></div><span className="feature-number">02 — GEOSPATIAL</span><h3>Parcel mapping</h3><p>Compare administrative geography with user-drawn map context; cadastral boundaries must be checked separately against an authorised source.</p><div className="feature-footer">BOUNDARIES / MAP EVIDENCE</div></article>
+          <article className="feature-card"><div className="feature-icon"><Icon name="bank" /></div><span className="feature-number">03 — BANKING</span><h3>Credit workflows</h3><p>Prepare a structured evidence view for institutional teams. No lender system, user account or audit-trail integration is connected in this prototype.</p><div className="feature-footer">ASSESSMENT / AUDIT TRAIL</div></article>
           <article className="feature-card feature-wide"><div className="feature-icon"><Icon name="layers" /></div><span className="feature-number">04 — AGRICULTURE</span><h3>Farm context & intelligence</h3><p>Prepare for future integration of soil, crop and earth-observation layers. Satellite-derived indicators are shown only when a real observation source and date are available.</p><div className="feature-footer">CROP CONTEXT / EARTH OBSERVATION</div></article>
         </div>
       </section>
 
       <section className="workflow-section" id="workflow">
-        <div className="workflow-intro"><div className="eyebrow">03 / REVIEW WORKFLOW</div><h2>Evidence before<br /><em>assessment.</em></h2><p>A disciplined process from a parcel reference to an auditable lending review.</p></div>
+        <div className="workflow-intro"><div className="eyebrow">03 / REVIEW WORKFLOW</div><h2>Evidence before<br /><em>assessment.</em></h2><p>A disciplined process from a selected map area to a source-aware review draft.</p></div>
         <div className="workflow-list">
           {[
             ["01", "Identify the parcel", "Select the parcel boundary directly on the map and record its area coordinates."],
-            ["02", "Check official records", "Verify 1-B and Adangal directly against the relevant state source."],
+            ["02", "Check official records", "Open the relevant official state portal and independently compare the current 1-B / Adangal extract."],
             ["03", "Review parcel geography", "Compare cadastral map evidence and note boundary limitations."],
-            ["04", "Compile the dossier", "Keep source links, timestamps, missing fields and reviewer notes together."]
+            ["04", "Compile the dossier", "Keep available source references, observation dates and unresolved checks visible in the draft dossier."]
           ].map((item) => <div className="workflow-item" key={item[0]}><span>{item[0]}</span><div><h3>{item[1]}</h3><p>{item[2]}</p></div><Icon name="arrow" /></div>)}
         </div>
       </section>
 
+      <section className="sources-section" id="sources">
+        <div className="sources-heading">
+          <div className="eyebrow dark-eyebrow">04 / SOURCE DIRECTORY</div>
+          <h2>Follow the evidence<br /><em>to its source.</em></h2>
+          <p>Use the relevant public portals to independently review revenue records and map layers. A portal link is not an API connection, and this prototype does not retrieve ownership or cadastral records from these destinations.</p>
+        </div>
+        <div className="source-list">
+          {officialLinks.map((link, index) => (
+            <a className="source-row" key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">
+              <span className="source-index">0{index + 1}</span>
+              <span className="source-name"><strong>{link.label}</strong><small>{link.note}</small></span>
+              <span className="source-open">OPEN PORTAL ↗</span>
+            </a>
+          ))}
+        </div>
+        <div className="integration-note">
+          <strong>Integration status: independent source review</strong>
+          <small>Land-record lookup is not connected. Location directory and geocoding services provide geographic context only. Satellite scene metadata and index statistics are separate services with their own availability and observation dates.</small>
+        </div>
+      </section>
+
       <section className="banking-section" id="banking">
-        <div className="banking-copy"><div className="eyebrow">04 / INSTITUTIONAL WORKSPACE</div><h2>Designed for the<br /><em>people who review.</em></h2><p>Bring land-document checks, map evidence and reviewer notes into a repeatable process for banks, NBFCs and agricultural finance teams.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
+        <div className="banking-copy"><div className="eyebrow">04 / INSTITUTIONAL WORKSPACE</div><h2>Designed for the<br /><em>people who review.</em></h2><p>Bring location context, user-selected map geometry and source references into a repeatable review workflow for banks, NBFCs and agricultural-finance teams.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
           <div className="bank-panel-top"><span>ILLUSTRATIVE VERIFICATION DOSSIER</span><span className="review-status">SAMPLE RECORD</span></div>
           <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
@@ -458,7 +473,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
       setManualSubdistrict(true);
       setManualVillage(true);
       setLoading(v => ({ ...v, states: false }));
-      setError("Official location data is temporarily unreachable. State selection is available; district, mandal and village can be entered manually.");
+      setError("Location directory providers are temporarily unreachable. State selection is available; district, mandal and village can be entered manually.");
     });
     return () => { alive = false; };
   }, []);
@@ -580,7 +595,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
         </select>
       </label>}
     </div>
-    <div className="location-data-note">Location hierarchy: Government of India Local Government Directory (LGD) · cached public directory</div>
+    <div className="location-data-note">Location directory data from third-party providers and fallbacks. Typed place names may be sent to OpenStreetMap Nominatim to centre the map; this does not verify land records.</div>
     {error && <div className="location-api-error" role="status">{error}</div>}
   </div>;
 }
@@ -601,6 +616,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   const [selectMode, setSelectMode] = useState(false);
   const [pointCount, setPointCount] = useState(4);
   const [vertices, setVertices] = useState<Array<{x:number;y:number}>>([]);
+  const [selectionError, setSelectionError] = useState("");
   const dragMode = useRef<"pan" | "select" | null>(null);
   const lastPoint = useRef<{x:number;y:number} | null>(null);
   useEffect(() => {
@@ -695,7 +711,17 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
       ring = geographic.map(point => [point.lon,point.lat] as [number,number]);
       ring.push(ring[0]);
     }
+    const openRing = ring.slice(0, -1);
+    const signedArea = openRing.reduce((sum, point, index) => {
+      const next = openRing[(index + 1) % openRing.length];
+      return sum + point[0] * next[1] - next[0] * point[1];
+    }, 0) / 2;
+    if (!Number.isFinite(signedArea) || Math.abs(signedArea) < 1e-10) {
+      setSelectionError("These points create an area that is too small or invalid. Clear the points and draw the boundary again.");
+      return;
+    }
     const geometry:ParcelGeometry={type:"Polygon",coordinates:[ring]};
+    setSelectionError("");
     const centerPoint = geographic.reduce((acc,point)=>({lat:acc.lat+point.lat/geographic.length,lon:acc.lon+point.lon/geographic.length}),{lat:0,lon:0});
     onSelect(geometry,centerPoint);
     setSelectMode(false);
@@ -723,6 +749,23 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   const handleUp=()=>{
     dragMode.current=null;lastPoint.current=null;
   };
+  const handleMapKeyDown=(e:React.KeyboardEvent<HTMLDivElement>)=>{
+    const pan=72;
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){
+      e.preventDefault();
+      const dx=e.key==="ArrowLeft"?-pan:e.key==="ArrowRight"?pan:0;
+      const dy=e.key==="ArrowUp"?-pan:e.key==="ArrowDown"?pan:0;
+      setCenter(unproject(centerPx.x-dx,centerPx.y-dy));
+    } else if(e.key==="+"||e.key==="="){
+      e.preventDefault();setZoom(value=>Math.min(18,value+1));
+    } else if(e.key==="-"){
+      e.preventDefault();setZoom(value=>Math.max(3,value-1));
+    } else if(e.key==="Escape"){
+      setSelectMode(false);setVertices([]);setSelectionError("");
+    } else if(e.key==="Enter"&&selectMode&&vertices.length<pointCount){
+      e.preventDefault();setVertices(current=>[...current,{x:size.width/2,y:size.height/2}]);
+    }
+  };
   const selectedPoints = selectedGeometry ? selectedGeometry.coordinates[0].map(([lon,lat])=>{const p=project(lat,lon);return{x:p.x-topLeft.x,y:p.y-topLeft.y};}) : [];
   const selectedSvgPoints = selectedPoints.map(p=>`${p.x},${p.y}`).join(" ");
   const selectedPath = selectedPoints.map((point,index)=>`${index===0?"M":"L"}${point.x},${point.y}`).join(" ") + " Z";
@@ -730,16 +773,17 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   return <div className={"parcel-map-shell " + (!showControls ? "india-overview-shell" : "")}>
     {showControls && <div className="parcel-map-toolbar">
       <div className="map-base-toggle"><button type="button" className={base==="satellite"?"active":""} onClick={()=>setBase("satellite")}>Satellite</button><button type="button" className={base==="street"?"active":""} onClick={()=>setBase("street")}>Street map</button></div>
-      <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setVertices([]);}}>⌖ {selectMode?"Point selection active":"Select by points"}</button><label className="point-count-control">POINTS <select value={pointCount} onChange={e=>{setPointCount(Number(e.target.value));setVertices([]);}}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></label>{selectMode && <><span className="point-progress">{vertices.length}/{pointCount} points</span><button type="button" disabled={vertices.length!==pointCount} onClick={finishSelection}>Finish boundary</button><button type="button" onClick={()=>setVertices([])}>Clear points</button></>}<button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);}}>Reset</button></div>
+      <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setVertices([]);setSelectionError("");}}>⌖ {selectMode?"Point selection active":"Select by points"}</button><label className="point-count-control">POINTS <select value={pointCount} onChange={e=>{setPointCount(Number(e.target.value));setVertices([]);}}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></label>{selectMode && <><span className="point-progress">{vertices.length}/{pointCount} points</span><button type="button" disabled={vertices.length!==pointCount} onClick={finishSelection}>Finish boundary</button><button type="button" onClick={()=>setVertices([])}>Clear points</button></>}<button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);}}>Reset</button></div>
     </div>}
-    <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
-      {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
+    <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} role="group" tabIndex={0} aria-label="Interactive map. Use arrow keys to pan, plus and minus to zoom, Enter to add a boundary point while point selection is active, and Escape to cancel." onKeyDown={handleMapKeyDown} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
+      {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" onError={(event)=>{event.currentTarget.style.opacity="0";}} className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)
       {(selectedPoints.length>0 || vertices.length>0) && <svg className="parcel-map-polygon-overlay" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none"><path d={`M0 0H${size.width}V${size.height}H0Z ${selectedPath}`} className="parcel-map-outside-mask" fillRule="evenodd"/><polygon points={selectedSvgPoints} className="parcel-map-final-polygon"/>{vertices.length>1 && <polyline points={draftSvgPoints} className="parcel-map-draft-polygon"/>}</svg>}
       {selectedPoints.slice(0,-1).map((point,index)=><span key={index} className="parcel-map-vertex final-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       {vertices.map((point,index)=><span key={index} className="parcel-map-vertex draft-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       <div className="parcel-map-crosshair">+</div>
       <div className="parcel-map-attribution">{base==="satellite"?"Imagery © Esri, Maxar, Earthstar Geographics":"© OpenStreetMap contributors"}</div>
-      {selectMode && <div className="parcel-map-instruction">Tap {pointCount} boundary points · {vertices.length}/{pointCount} marked</div>}
+      {selectMode && <div className="parcel-map-instruction">Select {pointCount} boundary points · {vertices.length}/{pointCount} marked · Keyboard: Enter adds point</div>}
+      {selectionError && <div className="parcel-map-instruction" role="alert">{selectionError}</div>
     </div>
   </div>;
 }
@@ -758,7 +802,7 @@ function ReportPage({ form, page, status, reportId, satellite, selectedGeometry 
       }).join(" ")
     : "";
   if (page === 1) {
-    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 01</div><h3>Parcel identity<br /><em>& source context.</em></h3><div className="dossier-alert">{demo ? "ILLUSTRATIVE SAMPLE — NOT A GOVERNMENT RECORD" : "DRAFT DOSSIER — OFFICIAL RECORDS NOT YET VERIFIED"}</div><div className="dossier-fields"><div><small>STATE</small><strong>{form.state || "—"}</strong></div><div><small>DISTRICT</small><strong>{form.district || "—"}</strong></div><div><small>MANDAL / TALUK</small><strong>{form.mandal || "—"}</strong></div><div><small>VILLAGE</small><strong>{form.village || "—"}</strong></div><div><small>AREA CENTRE LATITUDE</small><strong>{form.latitude || "—"}</strong></div><div><small>AREA CENTRE LONGITUDE</small><strong>{form.longitude || "—"}</strong></div><div><small>PATTADAR NAME · OPTIONAL</small><strong>{form.pattadarName || "Not provided"}</strong></div></div><div className="dossier-section"><span>01</span><div><h4>Parcel reference</h4><p>The location and coordinate reference above are supplied as search inputs. They do not independently establish ownership, possession, extent or legal title.</p></div></div><div className="dossier-section"><span>02</span><div><h4>Source provenance</h4><p>Reference ID: {reportId || "Pending"}<br />Input status: {stateLabel}<br />Government source response: Not received</p></div></div><div className="dossier-footer"><span>CONFIDENTIAL WORKFLOW PREVIEW · VERIFY AGAINST ORIGINAL GOVERNMENT RECORDS</span><b>01 / 03</b></div></article>;
+    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">PARCEL REVIEW DOSSIER / PAGE 01</div><h3>Parcel identity<br /><em>& source context.</em></h3><div className="dossier-alert">{demo ? "ILLUSTRATIVE SAMPLE — NOT A GOVERNMENT RECORD" : "DRAFT DOSSIER — OFFICIAL RECORDS NOT YET VERIFIED"}</div><div className="dossier-fields"><div><small>STATE</small><strong>{form.state || "—"}</strong></div><div><small>DISTRICT</small><strong>{form.district || "—"}</strong></div><div><small>MANDAL / TALUK</small><strong>{form.mandal || "—"}</strong></div><div><small>VILLAGE</small><strong>{form.village || "—"}</strong></div><div><small>AREA CENTRE LATITUDE</small><strong>{form.latitude || "—"}</strong></div><div><small>AREA CENTRE LONGITUDE</small><strong>{form.longitude || "—"}</strong></div><div><small>PATTADAR NAME · OPTIONAL</small><strong>{form.pattadarName || "Not provided"}</strong></div></div><div className="dossier-section"><span>01</span><div><h4>Parcel reference</h4><p>The location and coordinate reference above are user-supplied search inputs. They do not establish ownership, possession, extent or legal title.</p></div></div><div className="dossier-section"><span>02</span><div><h4>Source provenance</h4><p>Reference ID: {reportId || "Pending"}<br />Input status: {stateLabel}<br />Government source response: Not received</p></div></div><div className="dossier-footer"><span>CONFIDENTIAL WORKFLOW PREVIEW · VERIFY AGAINST ORIGINAL GOVERNMENT RECORDS</span><b>01 / 03</b></div></article>;
   }
   if (page === 2) {
     return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 02</div><h3>Record verification<br /><em>& document checks.</em></h3><div className="dossier-alert">NO LIVE 1-B / ADANGAL CONNECTION IS CONFIGURED</div><div className="verification-table"><div className="table-head"><span>RECORD / FIELD</span><span>STATUS</span><span>SOURCE</span></div>{[["1-B / Record of Rights","Not verified","MeeBhoomi"],["Adangal / crop record","Not verified","MeeBhoomi"],["Pattadar details","Not verified","MeeBhoomi"],["Land extent","Not available","Official extract"],["Mutation / changes","Not verified","Revenue source"],["Encumbrance / mortgage","Not checked","Registration source"]].map((row) => <div className="table-row" key={row[0]}><strong>{row[0]}</strong><span className="status-unchecked">{row[1]}</span><small>{row[2]}</small></div>)}</div><div className="satellite-index-panel"><h4>Satellite catalogue indicators · selected parcel area</h4><div className="satellite-index-grid"><div><small>NDVI · VEGETATION INDEX</small><strong>{satellite?.ndviMean != null ? satellite.ndviMean.toFixed(3) : satellite?.status === "partial" ? "Pending" : "Unavailable"}</strong></div><div><small>NDWI · WATER INDEX</small><strong>{satellite?.ndwiMean != null ? satellite.ndwiMean.toFixed(3) : satellite?.status === "partial" ? "Pending" : "Unavailable"}</strong></div></div><p>{satellite?.ndviMean != null && satellite?.ndwiMean != null ? "Calculated from Sentinel-2 L2A pixels inside your selected parcel only. Cloud, cloud-shadow, cirrus and snow pixels are excluded." : satellite?.message || "Waiting for Copernicus raster statistics."}</p><small>Selected area: {satellite?.areaSqKm != null ? satellite.areaSqKm.toFixed(2)+" km²" : "Not available"} · Index period: {satellite?.indexPeriod ? new Date(satellite.indexPeriod.from).toLocaleDateString("en-IN")+" – "+new Date(satellite.indexPeriod.to).toLocaleDateString("en-IN") : "Not calculated"} · Valid pixels: {satellite?.validPixelCount ?? "—"} · Resolution: {satellite?.statisticsResolutionM ? satellite.statisticsResolutionM+" m" : "—"} · Latest scene: {satellite?.observationDate || "Not available"} · Cloud cover: {satellite?.cloudCover != null ? `${satellite.cloudCover.toFixed(1)}%` : "Not available"}</small>{satellite?.observations?.length ? <div className="satellite-history"><strong>RECENT OBSERVATIONS · DATE-WISE</strong><div className="satellite-history-head"><span>DATE</span><span>SCENE ID</span><span>CLOUD</span><span>INDEX DATA</span></div>{satellite.observations.map((item) => <div className="satellite-history-row" key={item.sceneId}><span>{item.date ? new Date(item.date).toLocaleDateString("en-IN") : "—"}</span><b title={item.sceneId}>{item.sceneId.slice(0, 18)}</b><span>{item.cloudCover != null ? `${item.cloudCover.toFixed(0)}%` : "—"}</span><span>Scene metadata</span></div>)}</div> : null}</div><div className="dossier-section"><span>03</span><div><h4>What is required to verify</h4><p>Open the official state portal, select the matching revenue jurisdiction, retrieve the current extract and compare the survey subdivision, pattadar and extent. Record the document date and source URL.</p></div></div><div className="dossier-source-links"><a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">OPEN MEEBHOOMI ↗</a><a href="https://dilrmp.gov.in/dilrmpold/State-RoR-Web" target="_blank" rel="noreferrer">STATE RoR LINKS ↗</a></div><div className="dossier-footer"><span>NO OWNERSHIP OR LIABILITY CONCLUSION HAS BEEN DRAWN</span><b>02 / 03</b></div></article>;
