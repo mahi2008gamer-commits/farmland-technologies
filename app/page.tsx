@@ -784,7 +784,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
       <div className="parcel-map-crosshair">+</div>
       <div className="parcel-map-attribution">{base==="satellite"?"Imagery © Esri, Maxar, Earthstar Geographics":"© OpenStreetMap contributors"}</div>
       {selectMode && <div className="parcel-map-instruction">Select {pointCount} boundary points · {vertices.length}/{pointCount} marked · Keyboard: Enter adds point</div>}
-      {selectionError && <div className="parcel-map-instruction" role="alert">{selectionError}</div>
+      {selectionError && <div className="parcel-map-instruction map-selection-error" role="alert">{selectionError}</div>}
     </div>
   </div>;
 }
