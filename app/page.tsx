@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import LocationSelector from "./components/LocationSelector";
+import LandMap from "./components/LandMap";
 import SatelliteInsights from "./components/SatelliteInsights";
 type Assessment = {
   id: number;
@@ -288,7 +288,27 @@ export default function Home() {
             </div>
           </section>
 
-          <LocationSelector />
+          <section className="panel map-panel">
+            <div className="panel-heading">
+              <div>
+                <h2>Parcel boundary preview</h2>
+                <p>Illustrative boundary — not a cadastral survey map.</p>
+              </div>
+              <span className="status-pill">SAMPLE GEOMETRY</span>
+            </div>
+
+            <div className="map">
+              <div className="map-label">DEMO LAND PARCEL</div>
+              <svg viewBox="0 0 800 300" role="img" aria-label="Illustrative land parcel boundary">
+                <path d="M0 80 L800 35 M0 220 L800 250 M130 0 L170 300 M600 0 L560 300" className="map-road"/>
+                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-shape"/>
+                <path d="M230 75 L480 55 L560 190 L340 240 L205 170 Z" className="parcel-outline"/>
+                <text x="365" y="145" className="map-text">SURVEY {active.survey}</text>
+                <text x="365" y="165" className="map-subtext">Illustrative boundary</text>
+              </svg>
+              <div className="map-legend"><span></span> Sample parcel boundary</div>
+            </div>
+          </section>
 
           <section className="two-column" id="satellite">
             <SatelliteInsights />
