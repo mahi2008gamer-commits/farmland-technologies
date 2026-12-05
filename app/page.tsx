@@ -93,6 +93,8 @@ export default function Home() {
   const [reportId, setReportId] = useState("");
   const [satellite, setSatellite] = useState<SatelliteAnalysis | null>(null);
   const [selectedGeometry, setSelectedGeometry] = useState<ParcelGeometry | null>(null);
+  const [locationMapCenter, setLocationMapCenter] = useState<{ lat: number; lon: number } | null>(null);
+  const [locationMapZoom, setLocationMapZoom] = useState(8);
 
   const hasLocation = Boolean(selectedGeometry);
 
@@ -279,7 +281,7 @@ export default function Home() {
         <div className="search-card">
           <div className="card-top"><div><span className="step-label">PARCEL LOOKUP</span><h3>Land record search</h3></div><span className="secure-label">SECURE WORKSPACE</span></div>
           <form onSubmit={submitSearch}>
-            <LocationPicker form={form} onChange={(next) => {
+            <LocationPicker form={form} onZoom={(center, zoom) => { setLocationMapCenter(center); setLocationMapZoom(zoom); }} onChange={(next) => {
               setForm(current => ({ ...current, ...next }));
               setSelectedGeometry(null);
               setSatellite(null);
@@ -287,7 +289,7 @@ export default function Home() {
             }} />
             <div className="parcel-map-block">
               <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Map-based area selection</h4><p>Select 2–5 points on the map to outline the parcel boundary.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
-              <ParcelMap selectedGeometry={selectedGeometry} initialCenter={stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
+              <ParcelMap selectedGeometry={selectedGeometry} initialCenter={locationMapCenter || stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} initialZoom={locationMapZoom} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
               <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · Dossier map and indices use this exact outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
             <div className="form-row"><label>Pattadar name <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selection polygon · WGS84 · public satellite imagery</div></div>
@@ -398,7 +400,7 @@ const stateMapCenters: Record<string, { lat: number; lon: number }> = {
   "Andaman and Nicobar Islands":{lat:11.7,lon:92.7},"Chandigarh":{lat:30.7,lon:76.8},"Dadra and Nagar Haveli and Daman and Diu":{lat:20.2,lon:73.0},"Delhi":{lat:28.6,lon:77.2},"Jammu and Kashmir":{lat:33.8,lon:76.0},"Ladakh":{lat:34.2,lon:77.6},"Lakshadweep":{lat:10.5,lon:72.6},"Puducherry":{lat:11.9,lon:79.8}
 };
 
-function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next: Partial<SearchForm>) => void }) {
+function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange: (next: Partial<SearchForm>) => void; onZoom: (center: { lat: number; lon: number }, zoom: number) => void }) {
   const [states, setStates] = useState<LocationOption[]>([]);
   const [districts, setDistricts] = useState<LocationOption[]>([]);
   const [subdistricts, setSubdistricts] = useState<LocationOption[]>([]);
@@ -411,6 +413,20 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
   const [manualVillage, setManualVillage] = useState(false);
   const [loading, setLoading] = useState({ states: true, districts: false, subdistricts: false, villages: false });
   const [error, setError] = useState("");
+
+  const zoomToLocation = async (level: "district" | "mandal" | "village", parts: { state?: string; district?: string; mandal?: string; village?: string }) => {
+    const query = [parts.village, parts.mandal, parts.district, parts.state, "India"].filter(Boolean).join(", ");
+    try {
+      const response = await fetch("/api/geocode?query=" + encodeURIComponent(query) + "&level=" + level, { cache: "no-store" });
+      if (!response.ok) return;
+      const result = await response.json();
+      const lat = Number(result?.lat), lon = Number(result?.lon);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) {
+        const zoom = level === "district" ? 8 : level === "mandal" ? 11 : 14;
+        onZoom({ lat, lon }, zoom);
+      }
+    } catch { /* Keep the current map view if geocoding is unavailable. */ }
+  };
 
   const loadRows = async (url: string): Promise<LocationOption[]> => {
     const response = await fetch(url, { cache: "no-store" });
@@ -512,18 +528,30 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
     setManualSubdistrict(code.startsWith("manual:"));
     setManualVillage(code.startsWith("manual:"));
     setError("");
-    onChange({ state: item?.name || "", district: "", mandal: "", village: "" });
+    const stateName = item?.name || "";
+    const stateCenter = stateMapCenters[stateName];
+    if (stateCenter) onZoom(stateCenter, 5);
+    onChange({ state: stateName, district: "", mandal: "", village: "" });
   };
   const chooseDistrict = (code: string) => {
     const item = districts.find(row => row.code === code);
     setDistrictCode(code); setSubdistrictCode(""); setSubdistricts([]); setVillages([]);
     setManualSubdistrict(false); setManualVillage(false); setError("");
-    onChange({ district: item?.name || "", mandal: "", village: "" });
+    const districtName = item?.name || "";
+    void zoomToLocation("district", { state: form.state, district: districtName });
+    onChange({ district: districtName, mandal: "", village: "" });
   };
   const chooseSubdistrict = (code: string) => {
     const item = subdistricts.find(row => row.code === code);
     setSubdistrictCode(code); setVillages([]); setManualVillage(false); setError("");
-    onChange({ mandal: item?.name || "", village: "" });
+    const mandalName = item?.name || "";
+    void zoomToLocation("mandal", { state: form.state, district: form.district, mandal: mandalName });
+    onChange({ mandal: mandalName, village: "" });
+  };
+  const chooseVillage = (code: string) => {
+    const villageName = villages.find(row => row.code === code)?.name || "";
+    void zoomToLocation("village", { state: form.state, district: form.district, mandal: form.mandal, village: villageName });
+    onChange({ village: villageName });
   };
   const selectOptions = (rows: LocationOption[]) => rows.map(row => <option key={row.code} value={row.code}>{row.name}</option>);
 
@@ -546,8 +574,8 @@ function LocationPicker({ form, onChange }: { form: SearchForm; onChange: (next:
           <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal / taluk"}</option>{selectOptions(subdistricts)}
         </select>
       </label>}
-      {manualVillage ? <label>Village <input value={form.village} onChange={e => onChange({ village: e.target.value })} placeholder="Enter village name" /></label> : <label>Village
-        <select value={villages.find(row => row.name === form.village)?.code || ""} disabled={!subdistrictCode || loading.villages} onChange={e => onChange({ village: villages.find(row => row.code === e.target.value)?.name || "" })}>
+      {manualVillage ? <label>Village <input value={form.village} onChange={e => onChange({ village: e.target.value })} onBlur={() => { if (form.village.trim()) void zoomToLocation("village", { state: form.state, district: form.district, mandal: form.mandal, village: form.village }); }} placeholder="Enter village name" /></label> : <label>Village
+        <select value={villages.find(row => row.name === form.village)?.code || ""} disabled={!subdistrictCode || loading.villages} onChange={e => chooseVillage(e.target.value)}>
           <option value="">{loading.villages ? "Loading villages…" : "Select village"}</option>{selectOptions(villages)}
         </select>
       </label>}
