@@ -451,7 +451,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
       setError("Mandal / taluk list could not be loaded. Your selected district is retained.");
     }).finally(() => { if (alive) setLoading(v => ({ ...v, subdistricts: false })); });
     return () => { alive = false; };
-  }, [districtCode]);
+  }, [districtCode, stateCode]);
 
   useEffect(() => {
     if (subdistrictCode.startsWith("local:") && stateCode.startsWith("local:") && districtCode.startsWith("local:")) { const names=LOCAL_ADMIN_HIERARCHY[stateCode.slice(6)]?.[districtCode.slice(6)]?.[subdistrictCode.slice(6)] || []; setVillages(names.map(name=>({code:"local:"+name,name}))); setManualVillage(false); return; }
@@ -471,7 +471,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
       setError("Village list could not be loaded. Your state, district and mandal selections are retained.");
     }).finally(() => { if (alive) setLoading(v => ({ ...v, villages: false })); });
     return () => { alive = false; };
-  }, [subdistrictCode]);
+  }, [districtCode, stateCode, subdistrictCode]);
 
   const chooseState = (code: string) => {
     const item = states.find(row => row.code === code);
@@ -708,14 +708,16 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   const selectedPoints = selectedGeometry ? selectedGeometry.coordinates[0].map(([lon,lat])=>{const p=project(lat,lon);return{x:p.x-topLeft.x,y:p.y-topLeft.y};}) : [];
   const selectedSvgPoints = selectedPoints.map(p=>`${p.x},${p.y}`).join(" ");
   const selectedPath = selectedPoints.map((point,index)=>`${index===0?"M":"L"}${point.x},${point.y}`).join(" ") + " Z";
-  const draftSvgPoints = vertices.map(p=>`${p.x},${p.y}`).join(" ");\n  const mapMetrics = polygonMetrics((selectedGeometry?.coordinates?.[0] ?? []).map(([lng,lat])=>({lat,lng})));
+  const draftSvgPoints = vertices.map(p=>`${p.x},${p.y}`).join(" ");
+  const mapMetrics = polygonMetrics((selectedGeometry?.coordinates?.[0] ?? []).map(([lng,lat])=>({lat,lng})));
   return <div className={"parcel-map-shell " + (!showControls ? "india-overview-shell" : "")}>
     {showControls && <div className="parcel-map-toolbar">
       <div className="map-base-toggle"><button type="button" className={base==="satellite"?"active":""} onClick={()=>setBase("satellite")}>Satellite</button><button type="button" className={base==="street"?"active":""} onClick={()=>setBase("street")}>Street map</button></div>
       <div className="map-actions"><button type="button" className={selectMode?"active":""} onClick={()=>{setSelectMode(v=>!v);setVertices([]);setSelectionError("");}}>⌖ {selectMode?"Point selection active":"Select by points"}</button><label className="point-count-control">POINTS <select value={pointCount} onChange={e=>{setPointCount(Number(e.target.value));setVertices([]);}}><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></label>{selectMode && <><span className="point-progress">{vertices.length}/{pointCount} points</span><button type="button" disabled={vertices.length!==pointCount} onClick={finishSelection}>Finish boundary</button><button type="button" onClick={()=>{setVertices([]);setSelectionError("");}}>Clear points</button></>}<button type="button" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button><button type="button" disabled={!vertices.length} onClick={()=>setVertices(current=>current.slice(0,-1))}>Undo last point</button><button type="button" onClick={()=>{const geometry:ParcelGeometry={type:"Polygon",coordinates:[[...SAMPLE_PARCEL.coordinates]]};onSelect(geometry,SAMPLE_PARCEL.center);setVertices([]);setSelectMode(false);}}>Load sample parcel</button><button type="button" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);setVertices([]);setSelectMode(false);}}>Reset</button></div>
     </div>}
     <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} role="group" tabIndex={0} aria-label="Interactive map. Use arrow keys to pan, plus and minus to zoom, Enter to add a boundary point while point selection is active, and Escape to cancel." onKeyDown={handleMapKeyDown} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
-      {showControls && selectedGeometry && <div className="map-live-pill"><strong className="mono">{mapMetrics.acres.toFixed(3)} ACRES</strong><span>{selectedGeometry.coordinates[0].length-1} VERTICES</span></div>}\n      {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" onError={(event)=>{event.currentTarget.style.opacity="0";}} className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
+      {showControls && selectedGeometry && <div className="map-live-pill"><strong className="mono">{mapMetrics.acres.toFixed(3)} ACRES</strong><span>{selectedGeometry.coordinates[0].length-1} VERTICES</span></div>}
+      {tiles.map(tile=><img key={tile.key} draggable={false} src={tile.src} alt="" onError={(event)=>{event.currentTarget.style.opacity="0";}} className="parcel-map-tile" style={{left:tile.left,top:tile.top}} />)}
       {(selectedPoints.length>0 || vertices.length>0) && <svg className="parcel-map-polygon-overlay" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none"><path d={`M0 0H${size.width}V${size.height}H0Z ${selectedPath}`} className="parcel-map-outside-mask" fillRule="evenodd"/><polygon points={selectedSvgPoints} className="parcel-map-final-polygon"/>{vertices.length>1 && <polyline points={draftSvgPoints} className="parcel-map-draft-polygon"/>}</svg>}
       {selectedPoints.slice(0,-1).map((point,index)=><span key={index} className="parcel-map-vertex final-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
       {vertices.map((point,index)=><span key={index} className="parcel-map-vertex draft-vertex" style={{left:point.x,top:point.y}}>{index+1}</span>)}
