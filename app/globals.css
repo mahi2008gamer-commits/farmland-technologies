@@ -2,16 +2,16 @@
 
 :root {
   color-scheme: light;
-  --forest-950:#0B1D3A;
-  --forest-900:#12304F;
-  --forest-800:#17486A;
-  --forest-700:#15803D;
-  --ivory-50:#FAFAF8;
-  --ivory-100:#F3F4EF;
-  --sage-300:#b9c7b8;
+  --forest-950:#174A35;
+  --forest-900:#205B3F;
+  --forest-800:#28734B;
+  --forest-700:#2E8B57;
+  --ivory-50:#FBFAF5;
+  --ivory-100:#EEF3E9;
+  --sage-300:#B7CBB8;
   --ink-900:#18231d;
   --slate-600:#66736b;
-  --gold-500:#D49A24;
+  --gold-500:#C79A3B;
   --gold-200:#e5d7b4;
   --line:#dfe5dc;
   --white:#fff;
@@ -362,12 +362,12 @@ main{overflow:clip}
 
 /* Rural cooperative banking workspace */
 .workspace-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
-.telugu-guide-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;border:1px solid #d8e1d8;border-radius:4px;background:#fff;color:#12304F;font-size:12px;font-weight:700}
+.telugu-guide-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;border:1px solid #d8e1d8;border-radius:4px;background:#fff;color:#205B3F;font-size:12px;font-weight:700}
 .telugu-guide-button:hover{border-color:#15803D;background:#f5faf5}
 .farmland-score-card{margin:20px 0;padding:20px;background:#fbfcfa;border:1px solid #dce5dc;border-left:4px solid #15803D;border-radius:4px}
 .score-card-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .score-card-heading small,.score-metrics small,.continuity-summary small{display:block;font:9px "DM Mono",monospace;letter-spacing:.8px;color:#6d7a70;margin-bottom:7px}
-.score-card-heading strong{display:block;font:800 34px Manrope;color:#0B1D3A;letter-spacing:-1px}
+.score-card-heading strong{display:block;font:800 34px Manrope;color:#174A35;letter-spacing:-1px}
 .decision-badge{display:inline-flex;align-items:center;padding:7px 10px;border-radius:3px;font:700 10px "DM Sans",sans-serif;line-height:1.3}
 .score-green{background:#e7f4e9;color:#166534;border:1px solid #b9dfc1}
 .score-amber{background:#fff4d9;color:#8a5a00;border:1px solid #f0d38a}
@@ -375,13 +375,13 @@ main{overflow:clip}
 .score-pending{background:#eef1ef;color:#52635a;border:1px solid #d5ded7}
 .score-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
 .score-metrics>div{padding:12px;background:#fff;border:1px solid #e1e8e0}
-.score-metrics b{font:700 21px Manrope;color:#12304F}
+.score-metrics b{font:700 21px Manrope;color:#205B3F}
 .farmland-score-card>p{margin:13px 0 0;color:#68766d;font-size:10px;line-height:1.6}
 .continuity-summary{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;padding:17px;background:#f3f6f1;border:1px solid #dfe7dd;margin:18px 0}
-.continuity-summary strong{font:700 16px Manrope;color:#0B1D3A}
+.continuity-summary strong{font:700 16px Manrope;color:#174A35}
 .continuity-summary p{margin:0;color:#637168;font-size:11px;line-height:1.65}
 .officer-signoff{margin-top:25px;padding:18px;border:1px solid #dfe5dc}
-.officer-signoff h4{margin:0 0 12px;font:700 15px Manrope;color:#0B1D3A}
+.officer-signoff h4{margin:0 0 12px;font:700 15px Manrope;color:#174A35}
 .officer-signoff>div{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:end;padding:11px 0;border-bottom:1px solid #e5e9e3;font-size:10px;color:#627066}
 .officer-signoff>div:last-child{border-bottom:0}
 .officer-signoff b{display:block;min-height:17px;border-bottom:1px solid #9eaa9f}
@@ -400,3 +400,18 @@ main{overflow:clip}
 
 .score-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
 .score-legend span{padding:6px 8px;border-radius:3px;font-size:9px;font-weight:700}
+
+/* Evergreen + sage palette refresh */
+:root{
+  --forest-950:#174A35;
+  --forest-900:#205B3F;
+  --forest-800:#28734B;
+  --forest-700:#2E8B57;
+  --ivory-50:#FBFAF5;
+  --ivory-100:#EEF3E9;
+  --sage-300:#B7CBB8;
+  --gold-500:#C79A3B;
+}
+.site-nav,.bank-panel,.dossier-brand,.primary-button,.button-primary{
+  --navy-replaced:#174A35;
+}
