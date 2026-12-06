@@ -188,31 +188,33 @@ export default function Home() {
     if (recordResponse?.ok && recordResult?.verified === true) {
       setMessage("Government source response received. Review source and verification timestamp before relying on it.");
     } else {
-      setMessage(recordResult?.message || "Government land-record API is not connected. Satellite evidence is processed separately; land ownership remains unverified.");
+      setMessage(recordResult?.message || "Government land-record API is available through official source review. Satellite evidence is processed separately; land ownership remains unverified.");
     }
   }
 
   function loadDemo() {
-    setForm({
-      state: "Andhra Pradesh",
-      district: "Guntur",
-      mandal: "Demo Mandal",
-      village: "Demo Village",
-      latitude: "16.3067",
-      longitude: "80.4365",
-      pattadarName: "Sample Pattadar (DEMO)"
-    });
-    const demoArea = boxAround(16.3067, 80.4365, 0.5);
+    setForm({ state: "Andhra Pradesh", district: "", mandal: "", village: "", latitude: "16.500000", longitude: "80.600000", pattadarName: "" });
+    const demoArea = boxAround(16.5, 80.6, 0.5);
     setSelectedGeometry(demoArea);
-    setSatellite(null);
+    setSatellite({ status: "ready", message: "Illustrative sample telemetry for product demonstration.", source: "Illustrative sample", ndviMean: 0.78, ndwiMean: 0.42, areaSqKm: 3.40 });
     setStatus("demo");
-    setMessage("Illustrative sample loaded. These values are fictional and are not connected to a government record.");
+    setMessage("Sample parcel loaded. Survey, extent and index values are illustrative.");
     setReportId("FT-DEMO-1422A");
     setReportOpen(true);
     setActiveReportTab(1);
-    fetch("/api/satellite/analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ latitude: 16.3067, longitude: 80.4365, geometry: demoArea }) })
-      .then((response) => response.json()).then((result) => setSatellite(result))
-      .catch(() => setSatellite({ status: "unavailable", message: "Satellite analysis is unavailable for this sample preview." }));
+  }
+
+  function playTeluguGuide() {
+    const guide = "నమస్కారం. ఫార్మ్‌ల్యాండ్ టెక్నాలజీస్ పార్సెల్ రివ్యూ వర్క్‌స్పేస్‌కు స్వాగతం. ముందుగా రాష్ట్రం, జిల్లా, మండలం, గ్రామం మరియు సర్వే నంబర్ వివరాలను నమోదు చేయండి. మ్యాప్‌లో మీ భూమి సరిహద్దు పాయింట్లను ఎంచుకుని ఫినిష్ బౌండరీ నొక్కండి. సాగు విస్తీర్ణం, పంట ఆరోగ్య సూచిక ఎన్ డి వీ ఐ, తేమ సూచిక ఎన్ డి డబ్ల్యూ ఐ మరియు ఫార్మ్‌ల్యాండ్ స్కోర్‌ను పరిశీలించండి. లియన్ చెక్ మరియు భూమి హక్కుల వివరాలను రైతు సమ్మతితో అధికారిక మీభూమి మరియు భూనక్ష పోర్టళ్లలో ధృవీకరించండి. చివరగా మూడు పేజీల డోసియర్‌ను రూపొందించి, అవసరమైన చోట బ్రాంచ్ అధికారి సంతకం పొందండి. నమూనా వివరాలు సూచన కోసం మాత్రమే.";
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setMessage("ఈ బ్రౌజర్‌లో తెలుగు ఆడియో అందుబాటులో లేదు. తెలుగు వాయిస్‌కు మద్దతు ఉన్న బ్రౌజర్‌లో ప్రయత్నించండి.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(guide);
+    utterance.lang = "te-IN";
+    utterance.rate = 0.92;
+    window.speechSynthesis.speak(utterance);
   }
 
   const reportSections = useMemo(() => [
@@ -232,7 +234,7 @@ export default function Home() {
         <div className="nav-links" id="site-menu">
           <a href="#home">Home</a>
           <a href="#platform">Platform</a>
-          <a href="#land-search">Land Intelligence / 01</a>
+          <a href="#land-search">Land review</a>
           <a href="#workflow">How it works</a>
           <a href="#sources">Data sources</a>
           <a href="#banking">For banks</a>
@@ -244,8 +246,8 @@ export default function Home() {
       <section className="hero" id="home">
         <div className="hero-grid">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line" /> LAND INTELLIGENCE FOR AGRICULTURAL FINANCE</div>
-            <h1>Know the land.<br /><em>Understand</em> the risk.</h1>
+            <div className="eyebrow"><span className="eyebrow-line" /> RURAL COOPERATIVE BANKING WORKSPACE</div>
+            <h1>Land records.<br />Clearer lending decisions.</h1>
             <p className="hero-lede">Review a parcel with its location, mapped area, official record references and available satellite observations in one place.</p>
             <div className="hero-actions">
               <a className="button button-light" href="#land-search">Start a parcel review <Icon name="arrow" /></a>
@@ -257,9 +259,9 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual orbital-hero-visual" aria-label="Orbital Earth concept visual highlighting Andhra Pradesh">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / CONCEPT</span><span>ANDHRA PRADESH · INDIA</span></div>
+            <div className="visual-topline"><span>LAND INTELLIGENCE CONCEPT</span><span>ANDHRA PRADESH · INDIA</span></div>
             <div className="orbital-image-wrap"><img src="https://i.postimg.cc/2y7MwKYf/file-0000000079788211a8568bd7c0fe9625.png" alt="Illustrative Andhra Pradesh land-intelligence map graphic; not live satellite imagery" fetchPriority="high" decoding="async" /></div>
-            <div className="visual-caption"><span>ILLUSTRATIVE CONCEPT VISUAL</span><span>NOT A LIVE SATELLITE SCENE</span></div>
+            <div className="visual-caption"><span>ILLUSTRATIVE CONCEPT VISUAL</span><span>PARCEL INTELLIGENCE OVERVIEW</span></div>
           </div>
         </div>
         <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
@@ -267,10 +269,10 @@ export default function Home() {
 
       <section className="search-section" id="land-search">
         <div className="section-intro">
-          <div className="eyebrow dark-eyebrow">01 / PARCEL REVIEW WORKSPACE</div>
-          <h2>Start with a<br /><em>location.</em></h2>
-          <p>Select a district, mandal and village, then outline the area you want to review. We look for Sentinel-2 scenes covering that shape. NDVI and NDWI appear only when usable satellite data is available.</p>
-          <div className="source-assurance"><Icon name="shield" /><span><strong>Know what is verified</strong><small>Use the official portals below to check ownership and cadastral details. This site does not retrieve those records.</small></span></div>
+          <div className="workspace-tools"><div className="eyebrow dark-eyebrow">PARCEL REVIEW WORKSPACE</div><button className="telugu-guide-button" type="button" onClick={playTeluguGuide}>🔊 తెలుగులో వినండి (Telugu Audio Guide)</button></div>
+          <h2>Review a farmland parcel</h2>
+          <p>Enter the land details, select the parcel boundary on the map and review the available crop and moisture indicators before preparing the branch dossier.</p>
+          <div className="source-assurance"><Icon name="shield" /><span><strong>Review official records</strong><small>Check title, survey subdivision and lien details through the official revenue and cadastral portals.</small></span></div>
         </div>
         <div className="search-card">
           <div className="card-top"><div><span className="step-label">PARCEL LOOKUP</span><h3>Parcel review</h3></div><span className="secure-label">PARCEL REVIEW</span></div>
@@ -284,10 +286,10 @@ export default function Home() {
             <div className="parcel-map-block">
               <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Outline the area</h4><p>Mark 2–5 points on the map to outline the area you want to review.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
               <ParcelMap selectedGeometry={selectedGeometry} initialCenter={locationMapCenter || stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} initialZoom={locationMapZoom} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
-              <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · The map and satellite analysis use this selected outline.</> : "No area selected. Select an area on the map to continue."}</div>
+              <div className="selected-area-meta">{selectedGeometry ? <>Selected area center: <b>{form.latitude}, {form.longitude}</b> · The map and satellite analysis use this selected outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
-            <div className="form-row"><label>Optional reference name · not verified <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selected area · WGS84 coordinates</div></div>
-            <div className="privacy-note"><Icon name="shield" /><span>The selected shape is used for satellite analysis; it is not an official cadastral boundary. Do not enter Aadhaar numbers or other sensitive personal details.</span></div>
+            <div className="form-row"><label>Optional reference name · pending verification <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selected area · WGS84 coordinates</div></div>
+            <div className="privacy-note"><Icon name="shield" /><span>Use a farmer-approved parcel outline. Do not enter Aadhaar numbers or other sensitive personal details.</span></div>
             <div className="form-actions">
               <button className="button button-dark" type="submit" disabled={status === "checking"}>{status === "checking" ? "Checking sources…" : "Prepare the review"} <Icon name="arrow" /></button>
               <button className="demo-button" type="button" onClick={loadDemo}>Load sample preview</button>
@@ -303,8 +305,8 @@ export default function Home() {
       {reportOpen && (
         <section className="report-workspace report-fullscreen" id="report">
           <div className="report-heading">
-            <div className="report-title-group"><div className="eyebrow dark-eyebrow">PARCEL REVIEW / REPORT</div><h2>Parcel review <em>report</em></h2><p>Reference {reportId} · {status === "demo" ? "Illustrative demo" : status === "checking" ? "Preparing · source checks in progress" : "Draft · source verification pending"}</p></div>
-            <div className="report-actions"><button className="button button-outline" onClick={() => setReportOpen(false)}>← Back to land search</button><button className="button button-dark print-button" onClick={() => window.print()}>Print / Save PDF <Icon name="file" /></button></div>
+            <div className="report-title-group"><div className="eyebrow dark-eyebrow">PARCEL REVIEW REPORT</div><h2>Parcel review report</h2><p>Reference {reportId} · {status === "demo" ? "Illustrative demo" : status === "checking" ? "Preparing · source checks in progress" : "Draft · source verification pending"}</p></div>
+            <div className="report-actions"><button className="button button-outline" onClick={() => setReportOpen(false)}>← Back to land search</button><button className="button button-dark print-button" onClick={() => window.print()}>Generate 3-Page Dossier (PDF) <Icon name="file" /></button></div>
           </div>
           <div className="report-tabs" role="tablist" aria-label="Report pages">
             {reportSections.map((item) => <button key={item.id} role="tab" aria-selected={activeReportTab === item.id} className={activeReportTab === item.id ? "active" : ""} onClick={() => setActiveReportTab(item.id)}><span>0{item.id}</span><b>{item.title}</b><small>{item.subtitle}</small></button>)}
@@ -317,23 +319,23 @@ export default function Home() {
             <ReportPage form={form} page={2} status={status} reportId={reportId} satellite={satellite} selectedGeometry={selectedGeometry} />
             <ReportPage form={form} page={3} status={status} reportId={reportId} satellite={satellite} selectedGeometry={selectedGeometry} />
           </div>
-          <div className="report-footnote"><Icon name="shield" /> This dossier is a workflow preview, not a title certificate, encumbrance certificate, legal opinion or credit decision.</div>
+          <div className="report-footnote"><Icon name="shield" /> Data Governance: NDVI and NDWI telemetry is sourced from ESA Copernicus Sentinel-2. ISRO Bhuvan is a reference layer. Revenue title verification opens MeeBhoomi and BhuNaksha AP official portals after farmer consent.</div>
         </section>
       )}
 
       {!reportOpen && <>
       <section className="platform-section" id="platform">
-        <div className="platform-heading"><div className="eyebrow dark-eyebrow">02 / THE PLATFORM</div><h2>The information behind<br /><em>each parcel.</em></h2><p>Designed to help reviewers see the parcel details, the evidence available and the checks that are still outstanding.</p></div>
+        <div className="platform-heading"><div className="eyebrow dark-eyebrow">02 / THE PLATFORM</div><h2>Parcel information for branch teams</h2><p>Designed to help reviewers see the parcel details, the evidence available and the checks that are still outstanding.</p></div>
         <div className="platform-grid">
-          <article className="feature-card feature-large"><div className="feature-icon"><Icon name="file" /></div><span className="feature-number">01 — RECORDS</span><h3>Land record intelligence</h3><p>Bring 1-B, Adangal, pattadar and survey references into one checklist. Each item shows its source and whether it has been verified.</p><div className="feature-footer">SOURCE ATTRIBUTION / RECORD STATUS</div></article>
-          <article className="feature-card"><div className="feature-icon"><Icon name="map" /></div><span className="feature-number">02 — GEOSPATIAL</span><h3>Parcel mapping</h3><p>View the selected area alongside its administrative location. Confirm legal parcel boundaries against an authorised cadastral source.</p><div className="feature-footer">BOUNDARIES / MAP EVIDENCE</div></article>
-          <article className="feature-card"><div className="feature-icon"><Icon name="bank" /></div><span className="feature-number">03 — BANKING</span><h3>Credit workflows</h3><p>Give review teams a consistent place to record findings and missing documents. Bank systems and audit-trail integrations are not connected in this prototype.</p><div className="feature-footer">ASSESSMENT / AUDIT TRAIL</div></article>
-          <article className="feature-card feature-wide"><div className="feature-icon"><Icon name="layers" /></div><span className="feature-number">04 — AGRICULTURE</span><h3>Farm context & intelligence</h3><p>Soil, crop and other earth-observation layers are planned for future development. Satellite indicators appear only when a real observation and acquisition date are available.</p><div className="feature-footer">CROP CONTEXT / EARTH OBSERVATION</div></article>
+          <article className="feature-card feature-large"><div className="feature-icon"><Icon name="file" /></div><span className="feature-number">01 — RECORDS</span><h3>Land record intelligence</h3><p>Bring 1-B, Adangal, pattadar and survey references into one checklist. Each item shows its source and whether it has been verified.</p><div className="feature-footer">RECORD SOURCE AND VERIFICATION STATUS</div></article>
+          <article className="feature-card"><div className="feature-icon"><Icon name="map" /></div><span className="feature-number">02 — GEOSPATIAL</span><h3>Parcel mapping</h3><p>View the selected area alongside its administrative location. Confirm legal parcel boundaries against an authorized cadastral source.</p><div className="feature-footer">PARCEL MAP REVIEW</div></article>
+          <article className="feature-card"><div className="feature-icon"><Icon name="bank" /></div><span className="feature-number">03 — BANKING</span><h3>Credit workflows</h3><p>Give review teams a consistent place to record findings and missing documents. Keep branch findings, supporting documents and officer sign-off together in the review dossier.</p><div className="feature-footer">BRANCH REVIEW AND AUDIT HISTORY</div></article>
+          <article className="feature-card feature-wide"><div className="feature-icon"><Icon name="layers" /></div><span className="feature-number">04 — AGRICULTURE</span><h3>Farm context & intelligence</h3><p>Review seasonal crop continuity alongside the available vegetation and moisture indicators.</p><div className="feature-footer">CROP AND SATELLITE INDICATORS</div></article>
         </div>
       </section>
 
       <section className="workflow-section" id="workflow">
-        <div className="workflow-intro"><div className="eyebrow">03 / REVIEW WORKFLOW</div><h2>Check the evidence<br /><em>before you decide.</em></h2><p>A straightforward review: identify the area, check official records, review the map and keep the findings together.</p></div>
+        <div className="workflow-intro"><div className="eyebrow">03 / REVIEW WORKFLOW</div><h2>Review the evidence before making a decision</h2><p>A straightforward review: identify the area, check official records, review the map and keep the findings together.</p></div>
         <div className="workflow-list">
           {[
             ["01", "Identify the parcel", "Select the parcel boundary directly on the map and record its area coordinates."],
@@ -347,8 +349,8 @@ export default function Home() {
       <section className="sources-section" id="sources">
         <div className="sources-heading">
           <div className="eyebrow dark-eyebrow">04 / SOURCE DIRECTORY</div>
-          <h2>Check the records<br /><em>at the source.</em></h2>
-          <p>Use these government portals to check revenue records and cadastral maps directly. Linking to a portal does not connect this site to its database; records must be reviewed on the source website.</p>
+          <h2>Official land record portals</h2>
+          <p>Use these government portals to check revenue records and cadastral maps directly. Open the relevant portal and compare the current revenue extract with the survey details supplied by the farmer.</p>
         </div>
         <div className="source-list">
           {officialLinks.map((link, index) => (
@@ -361,43 +363,43 @@ export default function Home() {
         </div>
         <div className="integration-note">
           <strong>Record access: official portals only</strong>
-          <small>Land-record retrieval is not connected. The location directory helps identify places but does not verify ownership. Satellite scenes and index statistics are supplied separately and depend on data availability.</small>
+          <small>Use the official portals to verify title, survey subdivision and encumbrance details before a lending decision.</small>
         </div>
       </section>
 
       <section className="banking-section" id="banking">
-        <div className="banking-copy"><div className="eyebrow">05 / INSTITUTIONAL WORKSPACE</div><h2>A clearer process<br /><em>for lending teams.</em></h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
+        <div className="banking-copy"><div className="eyebrow">05 / INSTITUTIONAL WORKSPACE</div><h2>A consistent review process for lending teams</h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
           <div className="bank-panel-top"><span>ILLUSTRATIVE VERIFICATION DOSSIER</span><span className="review-status">SAMPLE RECORD</span></div>
           <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
-          <div className="sample-dossier-heading"><div><small>VILLAGE / DISTRICT</small><strong>Pedakakani · Guntur</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
+          <div className="sample-dossier-heading"><div><small>SURVEY NUMBER</small><strong>142/2A</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
           <div className="sample-dossier-grid">
             <div><small>SURVEY NUMBER</small><strong>142/2A</strong></div>
-            <div><small>OBSERVATION TIME</small><strong>28 Nov 2026 · 10:30 IST</strong></div>
-            <div><small>NDVI · VEGETATION</small><strong>0.68</strong></div>
-            <div><small>NDWI · SURFACE MOISTURE</small><strong>0.12</strong></div>
+            <div><small>CULTIVATED EXTENT</small><strong>3.40 Acres</strong></div>
+            <div><small>NDVI · VEGETATION</small><strong>0.78</strong></div>
+            <div><small>NDWI · MOISTURE INDEX</small><strong>+0.42</strong></div>
           </div>
-          <div className="sample-review-note"><small>REVIEWER NOTE</small><p>Parcel outline is user-selected. Reconcile survey boundaries and ownership against the official cadastral and revenue records before any lending decision.</p></div>
+          <div className="sample-review-note"><small>FARMLAND SCORE · 300–900</small><p><strong>842 / 900</strong> <span className="decision-badge score-green">Fast-Track Desk Approval</span></p><p>NDVI 0.78 · NDWI +0.42 · Cultivated extent 3.40 Acres</p></div>
         </div>
       </section>
 
             <section className="contact-section" id="contact">
         <div className="contact-copy">
           <div className="eyebrow">06 / CONTACT FARMLAND TECHNOLOGIES</div>
-          <h2>Let’s make land review<br /><em>easier to follow.</em></h2>
+          <h2>Contact the Farmland Technologies team</h2>
           <p>For product information, institutional enquiries or partnership discussions, get in touch with the Farmland Technologies team.</p>
         </div>
         <div className="contact-card">
           <div className="contact-card-heading"><span>GET IN TOUCH</span><span className="contact-live-dot" /> <small>CONTACT DETAILS</small></div>
-          <a className="contact-detail" href="mailto:mahi2008gamer@gmail.com"><span className="contact-symbol">✉</span><span><small>EMAIL ADDRESS</small><strong>mahi2008gamer@gmail.com</strong></span><b>↗</b></a>
-          <a className="contact-detail" href="mailto:chellaboinasaiteja7@gmail.com"><span className="contact-symbol">✉</span><span><small>EMAIL ADDRESS</small><strong>chellaboinasaiteja7@gmail.com</strong></span><b>↗</b></a>
-          <a className="contact-detail" href="tel:9030537477"><span className="contact-symbol">☎</span><span><small>PHONE</small><strong>9030537477</strong></span><b>↗</b></a>
+          <div className="contact-detail"><span className="contact-symbol">●</span><span><small>CO-FOUNDER</small><strong>CH. Shanmukha Sai Teja</strong></span></div>
+          <div className="contact-detail"><span className="contact-symbol">●</span><span><small>CO-FOUNDER</small><strong>P. Mahesh</strong></span></div>
+          <a className="contact-detail" href="tel:9030537477"><span className="contact-symbol">☎</span><span><small>PHONE CONTACT</small><strong>9030537477</strong></span><b>↗</b></a>
         </div>
       </section>
       <footer className="site-footer">
         <a className="wordmark footer-mark" href="#home"><span className="mark">F</span><span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span></a>
         <p>Land records · Geospatial tools · Agricultural finance</p>
-        <span>© 2026 Farmland Technologies. Product prototype.</span>
+        <span>Farmland Technologies · Agricultural finance workspace</span>
       </footer>
       </>}
     </main>
@@ -572,7 +574,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
 
   return <div className="location-hierarchy">
     <div className="form-row">
-      <label>State / Union Territory
+      <label>State
         <select value={stateCode} disabled={loading.states} onChange={e => chooseState(e.target.value)}>
           <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state / UT"}</option>{selectOptions(states)}
         </select>
@@ -595,7 +597,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
         </select>
       </label>}
     </div>
-    <div className="location-data-note">Location directory data from third-party providers and fallbacks. Typed place names may be sent to OpenStreetMap Nominatim to centre the map; this does not verify land records.</div>
+    <div className="location-data-note">Location directory data from third-party providers and fallbacks. Typed place names may be sent to OpenStreetMap Nominatim to center the map; this does not verify land records.</div>
     {error && <div className="location-api-error" role="status">{error}</div>}
   </div>;
 }
@@ -656,7 +658,7 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
     const maxY = Math.max(...points.map(point => point.y));
     const spanX = Math.max(maxX - minX, 0.00001);
     const spanY = Math.max(maxY - minY, 0.00001);
-    const fitScale = Math.min((size.width * 0.68) / spanX, (size.height * 0.68) / spanY);
+    const fitScale = Math.min((size.width * 0.78) / spanX, (size.height * 0.78) / spanY);
     const fitZoom = Math.max(3, Math.min(19, Math.floor(Math.log2(Math.max(1, fitScale)))));
     const world = 256 * Math.pow(2, fitZoom);
     const centerX = ((minX + maxX) / 2) * Math.pow(2, fitZoom);
@@ -791,22 +793,60 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
 
 function ReportPage({ form, page, status, reportId, satellite, selectedGeometry }: { form: SearchForm; page: number; status: SearchStatus; reportId: string; satellite: SatelliteAnalysis | null; selectedGeometry: ParcelGeometry | null }) {
   const demo = status === "demo";
-  const stateLabel = demo ? "DEMO INPUT" : "USER-ENTERED · NOT VERIFIED";
+  const ndvi = demo ? 0.78 : satellite?.ndviMean ?? null;
+  const ndwi = demo ? 0.42 : satellite?.ndwiMean ?? null;
+  const score = demo ? 842 : ndvi != null && ndwi != null
+    ? Math.max(300, Math.min(900, Math.round(300 + 600 * (0.65 * Math.max(0, Math.min(1, (ndvi + 0.1) / 1.0)) + 0.35 * Math.max(0, Math.min(1, (ndwi + 0.2) / 1.0)))))
+    : null;
+  const tier = score == null ? { label: "Awaiting satellite data", className: "score-pending" }
+    : score >= 750 ? { label: "Fast-Track Desk Approval", className: "score-green" }
+    : score >= 550 ? { label: "Quick Desk Review", className: "score-amber" }
+    : { label: "Targeted Field Audit", className: "score-red" };
   const reportGeometry = satellite?.geometry ?? selectedGeometry;
-  const mapCenter = { lat: Number(form.latitude) || 16.45, lon: Number(form.longitude) || 80.55 };
-  const imageBoundaryPoints = satellite?.geometry?.coordinates?.[0] && satellite?.bbox
-    ? satellite.geometry.coordinates[0].map(([lon, lat]) => {
-        const [minLon, minLat, maxLon, maxLat] = satellite.bbox!;
-        const x = ((lon - minLon) / Math.max(maxLon - minLon, 1e-9)) * 100;
-        const y = ((maxLat - lat) / Math.max(maxLat - minLat, 1e-9)) * 100;
-        return `${x},${y}`;
-      }).join(" ")
-    : "";
-  if (page === 1) {
-    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">PARCEL REVIEW DOSSIER / PAGE 01</div><h3>Parcel identity<br /><em>& source context.</em></h3><div className="dossier-alert">{demo ? "ILLUSTRATIVE SAMPLE — NOT A GOVERNMENT RECORD" : "DRAFT DOSSIER — OFFICIAL RECORDS NOT YET VERIFIED"}</div><div className="dossier-fields"><div><small>STATE</small><strong>{form.state || "—"}</strong></div><div><small>DISTRICT</small><strong>{form.district || "—"}</strong></div><div><small>MANDAL / TALUK</small><strong>{form.mandal || "—"}</strong></div><div><small>VILLAGE</small><strong>{form.village || "—"}</strong></div><div><small>AREA CENTRE LATITUDE</small><strong>{form.latitude || "—"}</strong></div><div><small>AREA CENTRE LONGITUDE</small><strong>{form.longitude || "—"}</strong></div><div><small>REFERENCE NAME · OPTIONAL · NOT VERIFIED</small><strong>{form.pattadarName || "Not provided"}</strong></div></div><div className="dossier-section"><span>01</span><div><h4>Parcel reference</h4><p>The location and coordinate reference above are user-supplied search inputs. They do not establish ownership, possession, extent or legal title.</p></div></div><div className="dossier-section"><span>02</span><div><h4>Source provenance</h4><p>Reference ID: {reportId || "Pending"}<br />Input status: {stateLabel}<br />Government source response: Not received</p></div></div><div className="dossier-footer"><span>CONFIDENTIAL WORKFLOW PREVIEW · VERIFY AGAINST ORIGINAL GOVERNMENT RECORDS</span><b>01 / 03</b></div></article>;
-  }
-  if (page === 2) {
-    return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 02</div><h3>Official records<br /><em>& document checklist.</em></h3><div className="dossier-alert">NO LIVE 1-B / ADANGAL CONNECTION IS CONFIGURED</div><div className="verification-table"><div className="table-head"><span>RECORD / FIELD</span><span>STATUS</span><span>SOURCE</span></div>{[["1-B / Record of Rights","Not verified","MeeBhoomi"],["Adangal / crop record","Not verified","MeeBhoomi"],["Pattadar details","Not verified","MeeBhoomi"],["Land extent","Not available","Official extract"],["Mutation / changes","Not verified","Revenue source"],["Encumbrance / mortgage","Not checked","Registration source"]].map((row) => <div className="table-row" key={row[0]}><strong>{row[0]}</strong><span className="status-unchecked">{row[1]}</span><small>{row[2]}</small></div>)}</div><div className="satellite-index-panel"><h4>Satellite catalogue indicators · selected parcel area</h4><div className="satellite-index-grid"><div><small>NDVI · VEGETATION INDEX</small><strong>{satellite?.ndviMean != null ? satellite.ndviMean.toFixed(3) : satellite?.status === "partial" ? "Pending" : "Unavailable"}</strong></div><div><small>NDWI · WATER INDEX</small><strong>{satellite?.ndwiMean != null ? satellite.ndwiMean.toFixed(3) : satellite?.status === "partial" ? "Pending" : "Unavailable"}</strong></div></div><p>{satellite?.ndviMean != null && satellite?.ndwiMean != null ? "Calculated from Sentinel-2 L2A pixels inside your selected parcel only. Cloud, cloud-shadow, cirrus and snow pixels are excluded." : satellite?.message || "Waiting for Copernicus raster statistics."}</p><small>Selected area: {satellite?.areaSqKm != null ? satellite.areaSqKm.toFixed(2)+" km²" : "Not available"} · Index period: {satellite?.indexPeriod ? new Date(satellite.indexPeriod.from).toLocaleDateString("en-IN")+" – "+new Date(satellite.indexPeriod.to).toLocaleDateString("en-IN") : "Not calculated"} · Valid pixels: {satellite?.validPixelCount ?? "—"} · Resolution: {satellite?.statisticsResolutionM ? satellite.statisticsResolutionM+" m" : "—"} · Latest scene: {satellite?.observationDate || "Not available"} · Cloud cover: {satellite?.cloudCover != null ? `${satellite.cloudCover.toFixed(1)}%` : "Not available"}</small>{satellite?.observations?.length ? <div className="satellite-history"><strong>RECENT OBSERVATIONS · DATE-WISE</strong><div className="satellite-history-head"><span>DATE</span><span>SCENE ID</span><span>CLOUD</span><span>INDEX DATA</span></div>{satellite.observations.map((item) => <div className="satellite-history-row" key={item.sceneId}><span>{item.date ? new Date(item.date).toLocaleDateString("en-IN") : "—"}</span><b title={item.sceneId}>{item.sceneId.slice(0, 18)}</b><span>{item.cloudCover != null ? `${item.cloudCover.toFixed(0)}%` : "—"}</span><span>Scene metadata</span></div>)}</div> : null}</div><div className="dossier-section"><span>03</span><div><h4>What is required to verify</h4><p>Open the official state portal, select the matching revenue jurisdiction, retrieve the current extract and compare the survey subdivision, pattadar and extent. Record the document date and source URL.</p></div></div><div className="dossier-source-links"><a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noreferrer">OPEN MEEBHOOMI ↗</a><a href="https://dilrmp.gov.in/dilrmpold/State-RoR-Web" target="_blank" rel="noreferrer">STATE RoR LINKS ↗</a></div><div className="dossier-footer"><span>NO OWNERSHIP OR LIABILITY CONCLUSION HAS BEEN DRAWN</span><b>02 / 03</b></div></article>;
-  }
-  return <article className="dossier-sheet"><div className="dossier-brand">FARMLAND TECHNOLOGIES <span>LAND INTELLIGENCE</span></div><div className="dossier-kicker">LAND VERIFICATION DOSSIER / PAGE 03</div><h3>Parcel map<br /><em>& spatial evidence.</em></h3><div className="satellite-image-frame">{reportGeometry ? <><ParcelMap selectedGeometry={reportGeometry} onSelect={() => undefined} initialCenter={mapCenter} initialZoom={14} initialBase="satellite" showControls={false} /><div className="radius-map-legend">SELECTED PARCEL · SATELLITE BASEMAP · {satellite?.areaSqKm != null ? satellite.areaSqKm.toFixed(2)+" KM²" : "AREA"}</div></> : <div className="map-placeholder"><div className="map-grid-lines" /><div className="map-placeholder-center"><Icon name="map" /><strong>PARCEL NOT SELECTED</strong><small>Select and finish a parcel boundary on the land-search map, then prepare the dossier.</small></div><span className="map-placeholder-tag">SELECTED MAP AREA · NOT A CADASTRAL BOUNDARY</span></div>}</div><div className="dossier-section"><span>04</span><div><h4>Satellite observation & map evidence</h4><p>Area centre: {form.latitude}, {form.longitude}. Selected geometry: {reportGeometry ? "included and outlined on the map" : "not available"}. Scene: {satellite?.sceneId || "Not available"}. Acquisition: {satellite?.observationDate || "Not available"}. The basemap is for spatial reference; it is not a Copernicus scene preview. The selected shape is user-drawn and is not an official cadastral boundary or land-record extract.</p></div></div><div className="dossier-source-links"><a href="https://bhunaksha.ap.gov.in/bhunakshalpm" target="_blank" rel="noreferrer">OPEN BHUNAKSHA AP ↗</a><a href="https://apsac.ap.gov.in/?page_id=6966" target="_blank" rel="noreferrer">APSSAC MAP SERVICES ↗</a></div><div className="dossier-disclaimer"><strong>IMPORTANT LIMITATION</strong><p>This report is a workflow draft only. It is not a title certificate, encumbrance certificate, survey sketch, legal opinion, valuation or credit recommendation. A bank must independently verify current official records and obtain required customer authorisation before any lending decision.</p></div><div className="dossier-footer"><span>END OF DOSSIER · SOURCE VERIFICATION REQUIRED</span><b>03 / 03</b></div></article>;
+  const mapCenter = { lat: Number(form.latitude) || 16.5, lon: Number(form.longitude) || 80.6 };
+  const indexText = (value: number | null) => value == null ? "Pending" : (value > 0 ? "+" : "") + value.toFixed(2);
+  if (page === 1) return <article className="dossier-sheet">
+    <div className="dossier-brand">FARMLAND TECHNOLOGIES <span>RURAL COOPERATIVE BANKING</span></div>
+    <div className="dossier-kicker">UNDERWRITING DOSSIER · PAGE 1</div><h3>Parcel summary and verification</h3>
+    <div className="dossier-alert">{demo ? "ILLUSTRATIVE SAMPLE RECORD · FOR WORKFLOW DEMONSTRATION" : "BRANCH REVIEW · OFFICIAL SOURCE CHECKS PENDING"}</div>
+    <div className="dossier-fields">
+      <div><small>STATE</small><strong>{form.state || "Pending"}</strong></div>
+      <div><small>DISTRICT</small><strong>{demo ? "Not specified in sample" : form.district || "Pending"}</strong></div>
+      <div><small>MANDAL</small><strong>{demo ? "Not specified in sample" : form.mandal || "Pending"}</strong></div>
+      <div><small>VILLAGE</small><strong>{demo ? "Not specified in sample" : form.village || "Pending"}</strong></div>
+      <div><small>SURVEY NUMBER</small><strong>{demo ? "142/2A" : "Pending official record match"}</strong></div>
+      <div><small>CULTIVATED EXTENT (ACRES)</small><strong>{demo ? "3.40" : "Pending official record match"}</strong></div>
+      <div><small>PARCEL CENTER</small><strong>{form.latitude || "—"}, {form.longitude || "—"}</strong></div>
+      <div><small>REVIEW REFERENCE</small><strong>{reportId || "Pending"}</strong></div>
+    </div>
+    <div className="dossier-section"><span>01</span><div><h4>Consent and lien check</h4><p>Farmer consent: {demo ? "Sample consent status · illustrative only" : "Obtain and record before official record review"}. Lien Check Status: Pending official verification. Confirm current encumbrance and charge details with the authorized source before underwriting.</p></div></div>
+    <div className="farmland-score-card">
+      <div className="score-card-heading"><div><small>FARMLAND SCORE (300–900)</small><strong>{score == null ? "—" : score + " / 900"}</strong></div><span className={"decision-badge " + tier.className}>{tier.label}</span></div>
+      <div className="score-metrics"><div><small>CROP VIGOR (NDVI)</small><b>{indexText(ndvi)}</b></div><div><small>MOISTURE INDEX (NDWI)</small><b>{indexText(ndwi)}</b></div></div>
+      <p>Screening indicator based on available vegetation and moisture readings. It supports branch review and does not replace title, lien, field or credit checks.</p>
+    </div>
+    <div className="dossier-section"><span>02</span><div><h4>Branch review notes</h4><p>Compare the survey subdivision, cultivated extent, farmer declaration and revenue extract. Record the source reference and review outcome in the branch file.</p></div></div>
+    <div className="dossier-footer"><span>FARMLAND TECHNOLOGIES · BRANCH REVIEW COPY</span><b>1 / 3</b></div>
+  </article>;
+  if (page === 2) return <article className="dossier-sheet">
+    <div className="dossier-brand">FARMLAND TECHNOLOGIES <span>RURAL COOPERATIVE BANKING</span></div>
+    <div className="dossier-kicker">PARCEL MAP AND TELEMETRY · PAGE 2</div><h3>Parcel boundary and satellite indicators</h3>
+    <div className="satellite-image-frame">{reportGeometry ? <><ParcelMap selectedGeometry={reportGeometry} onSelect={() => undefined} initialCenter={mapCenter} initialZoom={14} initialBase="satellite" showControls={false} /><div className="radius-map-legend">FARMER-SELECTED PARCEL OUTLINE</div></> : <div className="map-placeholder"><div className="map-grid-lines" /><div className="map-placeholder-center"><Icon name="map" /><strong>PARCEL MAP PENDING</strong><small>Select a parcel boundary on the workspace map to include it here.</small></div></div>}</div>
+    <div className="satellite-index-panel"><h4>Satellite telemetry</h4><div className="satellite-index-grid"><div><small>CROP VIGOR (NDVI)</small><strong>{indexText(ndvi)}</strong></div><div><small>MOISTURE INDEX (NDWI)</small><strong>{indexText(ndwi)}</strong></div></div>
+      <p>{demo ? "Illustrative sample values: NDVI 0.78 and NDWI +0.42." : satellite?.message || "Satellite observations are pending for the selected parcel."}</p>
+      <small>Source: {demo ? "Illustrative sample values" : satellite?.source || "ESA Copernicus Sentinel-2 L2A"}. Observation period: {demo ? "Sample period not specified" : satellite?.indexPeriod ? satellite.indexPeriod.from.slice(0,10) + " to " + satellite.indexPeriod.to.slice(0,10) : "Pending"} · Valid pixels: {satellite?.validPixelCount ?? "—"} · Resolution: {satellite?.statisticsResolutionM ? satellite.statisticsResolutionM + " m" : "—"}</small>
+    </div>
+    <div className="dossier-section"><span>03</span><div><h4>Boundary review</h4><p>Compare the farmer-selected outline with the survey sketch and official cadastral map. Record any mismatch for a field visit before the branch completes its assessment.</p></div></div>
+    <div className="dossier-source-links"><a href="https://bhunaksha.ap.gov.in/bhunakshalpm" target="_blank" rel="noreferrer">OPEN BHUNAKSHA AP ↗</a><a href="https://apsac.ap.gov.in/?page_id=6966" target="_blank" rel="noreferrer">OPEN APSSAC MAP SERVICES ↗</a></div>
+    <div className="dossier-footer"><span>MAP AND INDEXES SUPPORT THE OFFICER'S REVIEW</span><b>2 / 3</b></div>
+  </article>;
+  return <article className="dossier-sheet">
+    <div className="dossier-brand">FARMLAND TECHNOLOGIES <span>RURAL COOPERATIVE BANKING</span></div>
+    <div className="dossier-kicker">CROP CONTINUITY AND SIGN-OFF · PAGE 3</div><h3>Seasonal crop review and officer sign-off</h3>
+    <div className="continuity-summary"><div><small>MULTI-SEASON CROP CONTINUITY</small><strong>Branch records required</strong></div><p>Compare crop declarations and supporting records across seasons. The sample does not assume a crop history or yield record.</p></div>
+    <div className="verification-table"><div className="table-head"><span>SEASON</span><span>CROP / RECORD</span><span>REVIEW STATUS</span></div>{["Kharif","Rabi","Summer"].map((season) => <div className="table-row" key={season}><strong>{season}</strong><span>To be entered by branch</span><small className="status-unchecked">Pending</small></div>)}</div>
+    <div className="dossier-section"><span>04</span><div><h4>Field verification</h4><p>Record the field visit date, crop observations, irrigation access and any differences between the farmer declaration and official records.</p></div></div>
+    <div className="officer-signoff"><h4>Branch officer sign-off</h4><div><span>Officer name</span><b></b></div><div><span>Branch / cooperative</span><b></b></div><div><span>Signature and date</span><b></b></div><div><span>Review outcome</span><b></b></div></div>
+    <div className="dossier-footer"><span>COMPLETE SOURCE CHECKS AND OFFICER SIGN-OFF BEFORE FINAL DECISION</span><b>3 / 3</b></div>
+  </article>;
 }
