@@ -269,8 +269,6 @@ export default function Home() {
         <div className="section-intro">
           <div className="eyebrow dark-eyebrow">01 / PARCEL REVIEW WORKSPACE</div>
           <h2>Start with a<br /><em>location.</em></h2>
-          <p>Select a district, mandal and village, then outline the area you want to review. We look for Sentinel-2 scenes covering that shape. NDVI and NDWI appear only when usable satellite data is available.</p>
-          <div className="source-assurance"><Icon name="shield" /><span><strong>Know what is verified</strong><small>Use the official portals below to check ownership and cadastral details. This site does not retrieve those records.</small></span></div>
         </div>
         <div className="search-card">
           <div className="card-top"><div><span className="step-label">PARCEL LOOKUP</span><h3>Parcel review</h3></div><span className="secure-label">PARCEL REVIEW</span></div>
