@@ -448,3 +448,39 @@ main{overflow:clip}
   .nav-links{transform:none;will-change:auto;transition:opacity .01ms,visibility .01ms}
   .nav-links-open .menu-panel-head,.nav-links-open .menu-panel-foot{animation:none}
 }
+
+
+/* Minimal three-line menu control — no surrounding button box. */
+.menu-toggle{
+  min-width:0;width:48px;height:48px;padding:10px;
+  display:grid;place-items:center;gap:0;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:var(--forest-900);transform:none!important;
+}
+.menu-toggle:hover{color:#a1844f}
+.menu-toggle-active{color:var(--forest-900)}
+.menu-icon{
+  width:27px;height:22px;display:flex;flex-direction:column;
+  align-items:flex-end;justify-content:space-between;gap:0;
+}
+.menu-icon b{
+  display:block;width:27px;height:2px;border-radius:2px;
+  background:currentColor;transform-origin:center;
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .2s ease,width .28s ease;
+}
+.menu-icon b:nth-child(2){width:21px}
+.menu-icon b:nth-child(3){width:27px}
+.menu-toggle:hover .menu-icon b:nth-child(2){width:27px}
+.menu-icon-open{justify-content:center;gap:0}
+.menu-icon-open b:first-child{transform:translateY(7px) rotate(45deg)}
+.menu-icon-open b:nth-child(2){opacity:0;transform:scaleX(.2)}
+.menu-icon-open b:nth-child(3){width:27px;transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:760px){
+  .menu-toggle{width:44px;height:44px;padding:8px}
+  .menu-icon{width:25px;height:20px}
+  .menu-icon b,.menu-icon b:nth-child(3){width:25px}
+  .menu-icon b:nth-child(2){width:19px}
+  .menu-icon-open b:first-child{transform:translateY(6px) rotate(45deg)}
+  .menu-icon-open b:nth-child(3){width:25px;transform:translateY(-6px) rotate(-45deg)}
+}
