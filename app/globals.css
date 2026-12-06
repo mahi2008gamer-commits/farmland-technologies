@@ -1083,3 +1083,22 @@ h1,h2,h3,h4,h5,h6,
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+
+/* Use a conventional, unslashed zero in all visible numeric UI. */
+:root{--font-number:"Plus Jakarta Sans","DM Sans",sans-serif}
+.eyebrow,.step-label,.secure-label,.feature-number,.feature-footer,
+.bank-panel-top,.bank-kpis small,.dossier-kicker,.dossier-brand,
+.dossier-footer,.source-index,.source-open,.contact-card-heading{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"zero" 0,"tnum" 1,"lnum" 1;
+}
+.feature-number,.source-index,.workflow-item>span,
+.map-selection-status,.point-count-control,.point-progress,
+.point-progress-number,.parcel-map-vertex,.selected-area-meta b,
+.coordinate-hint,.visual-topline,.visual-caption,.hero-bottom,
+.report-workspace,.dossier-sheet,.report-tabs,.report-heading{
+  font-family:var(--font-number);
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"zero" 0,"tnum" 1,"lnum" 1;
+}
