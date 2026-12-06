@@ -6,17 +6,17 @@ const siteUrl = "https://farmland-technologies.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Farmland Technologies | Land Intelligence",
+    default: "Farmland Technologies | Agricultural Land Underwriting",
     template: "%s | Farmland Technologies"
   },
-  description: "Source-aware land intelligence for agricultural finance: location context, user-selected parcel mapping, satellite observations and review-ready dossiers.",
+  description: "Geospatial evidence workflows for agricultural finance: parcel mapping, source-aware land review, satellite observations and institutional verification dossiers.",
   applicationName: "Farmland Technologies",
   openGraph: {
     type: "website",
     url: siteUrl,
     siteName: "Farmland Technologies",
     title: "Farmland Technologies | Land Intelligence",
-    description: "A source-aware workspace for agricultural land review and spatial evidence."
+    description: "A source-aware workspace for agricultural land review, geospatial evidence and institutional verification."
   },
   twitter: {
     card: "summary_large_image",
