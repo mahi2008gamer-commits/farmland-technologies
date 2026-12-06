@@ -231,7 +231,6 @@ export default function Home() {
           <span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span>
         </a>
         <button className={menuOpen ? "menu-toggle menu-toggle-active" : "menu-toggle"} type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
-          <span className="menu-label">{menuOpen ? "CLOSE" : "MENU"}</span>
           <i className={menuOpen ? "menu-icon menu-icon-open" : "menu-icon"} aria-hidden="true"><b></b><b></b></i>
         </button>
         <div className={menuOpen ? "nav-links nav-links-open" : "nav-links"} id="site-menu" aria-hidden={!menuOpen}>
