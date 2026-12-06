@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Navbar from "./components/Navbar";
 
 type ParcelGeometry = { type: "Polygon"; coordinates: number[][][] };
 
