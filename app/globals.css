@@ -57,8 +57,8 @@ main{overflow:clip}
 .menu-toggle:hover .menu-icon b:last-child{width:18px}
 .menu-icon-open b:first-child{transform:translateY(3px) rotate(45deg)}
 .menu-icon-open b:last-child{width:18px;transform:translateY(-3px) rotate(-45deg)}
-.nav-links{position:absolute;right:var(--gutter);top:calc(100% + 10px);z-index:35;display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(310px,calc(100vw - 2 * var(--gutter)));padding:9px 0 0;background:#fafaf6;border:1px solid rgba(16,59,45,.12);box-shadow:0 22px 55px rgba(16,35,26,.16);color:#59675f;font-size:12px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-9px) scale(.985);transform-origin:top right;transition:opacity .24s ease,transform .3s cubic-bezier(.2,.8,.2,1),visibility .24s}
-.nav-links-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+.nav-links{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:0;width:100vw;height:100vh;height:100dvh;overflow-y:auto;padding:clamp(84px,12vh,130px) clamp(26px,8vw,110px) 34px;background:#fafaf6;border:0;box-shadow:none;color:#59675f;font-size:12px;opacity:0;visibility:hidden;pointer-events:none;transform:none;transform-origin:center;transition:opacity .24s ease,visibility .24s}
+.nav-links-open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 .menu-panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 19px 14px;border-bottom:1px solid rgba(16,59,45,.12);color:var(--forest-900)}
 .menu-panel-head span{font:700 9px Manrope,sans-serif;letter-spacing:.18em}
 .menu-panel-head small,.menu-panel-foot{font:500 8px "DM Mono",monospace;letter-spacing:.1em;color:#8a958c}
@@ -384,3 +384,8 @@ main{overflow:clip}
  .dossier-sheet:last-child{break-after:auto;page-break-after:auto}
  .satellite-image-frame .parcel-map-shell,.satellite-image-frame .parcel-map-canvas{height:280px;min-height:280px}
 }
+
+/* Full-viewport navigation overlay; icon-only trigger remains above the panel. */
+.menu-toggle{z-index:102;min-width:44px;width:44px;height:44px;justify-content:center;padding:0;gap:0}
+.menu-toggle .menu-label{display:none!important}
+.site-nav:has(.nav-links-open){z-index:101}
