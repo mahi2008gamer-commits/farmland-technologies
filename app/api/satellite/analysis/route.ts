@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";\nimport { polygonAreaSqMeters } from "../../../utils/geo";
+import { NextResponse } from "next/server";
+import { polygonAreaSqMeters } from "../../../utils/geo";
 
 const STAC_SEARCH = "https://stac.dataspace.copernicus.eu/v1/search";
 const TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token";
