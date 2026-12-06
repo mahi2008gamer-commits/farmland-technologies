@@ -32,10 +32,11 @@ const locations: LocationData = {
   }
 };
 
-const scriptPromises: Record<string, Promise<void>> = {};
-function loadScript(src: string) {
-  if (scriptPromises[src]) return scriptPromises[src];
-  scriptPromises[src] = new Promise((resolve, reject) => {
+const scriptPromises = new Map<string, Promise<void>>();
+function loadScript(src: string): Promise<void> {
+  const cached = scriptPromises.get(src);
+  if (cached) return cached;
+  const pending = new Promise<void>((resolve, reject) => {
     const existing = document.querySelector('script[data-farmland="' + src + '"]') as HTMLScriptElement | null;
     if (existing) {
       existing.addEventListener("load", () => resolve(), { once: true });
@@ -50,7 +51,8 @@ function loadScript(src: string) {
     script.onerror = () => reject(new Error("Unable to load mapping or PDF library."));
     document.head.appendChild(script);
   });
-  return scriptPromises[src];
+  scriptPromises.set(src, pending);
+  return pending;
 }
 
 function polygonArea(points: Point[]) {
