@@ -7,6 +7,7 @@ import PortalsTable from "./components/PortalsTable";
 import { LOCAL_ADMIN_HIERARCHY, SAMPLE_PARCEL } from "./data/locations";
 import SatelliteInsights from "./components/SatelliteInsights";
 import { polygonMetrics } from "./utils/geo";
+import ParcelWorkspace from "./components/ParcelWorkspace";
 import Navbar from "./components/Navbar";
 
 type ParcelGeometry = { type: "Polygon"; coordinates: number[][][] };
@@ -103,7 +104,8 @@ export default function Home() {
   const [locationMapCenter, setLocationMapCenter] = useState<{ lat: number; lon: number } | null>(null);
   const [locationMapZoom, setLocationMapZoom] = useState(8);
 
-  const hasLocation = Boolean(selectedGeometry);\n  const selectedMetrics = useMemo(() => { const ring=selectedGeometry?.coordinates?.[0] ?? []; return polygonMetrics(ring.map(([lng,lat])=>({lat,lng}))); }, [selectedGeometry]);
+  const hasLocation = Boolean(selectedGeometry);
+  const selectedMetrics = useMemo(() => { const ring=selectedGeometry?.coordinates?.[0] ?? []; return polygonMetrics(ring.map(([lng,lat])=>({lat,lng}))); }, [selectedGeometry]);
 
   useEffect(() => {
     if (reportOpen) return;
@@ -234,6 +236,7 @@ export default function Home() {
       <Navbar />
       <HeroSection />
 
+      <ParcelWorkspace>
       <section className="search-section" id="land-search">
         <div className="section-intro">
           <div className="eyebrow dark-eyebrow">01 / PARCEL REVIEW WORKSPACE</div>
@@ -253,7 +256,8 @@ export default function Home() {
             <div className="parcel-map-block">
               <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Define the parcel boundary</h4><p>Mark 3–5 points on the map to outline the area you want to review.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
               <ParcelMap selectedGeometry={selectedGeometry} initialCenter={locationMapCenter || stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} initialZoom={locationMapZoom} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
-              <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b className="mono">{form.latitude}, {form.longitude}</b> · <b className="mono">{selectedMetrics.acres.toFixed(3)} acres</b> · {selectedMetrics.hectares.toFixed(3)} ha · {selectedMetrics.cents.toFixed(1)} cents · Perimeter {selectedMetrics.perimeterMeters.toFixed(1)} m.</> : "No area selected. Select an area on the map to continue."}</div>\n              {selectedGeometry && <div className="vertices-table"><strong>POLYGON VERTICES · WGS84</strong><table><thead><tr><th>Point</th><th>Latitude</th><th>Longitude</th></tr></thead><tbody>{selectedGeometry.coordinates[0].slice(0,-1).map(([lng,lat],index)=><tr key={index}><td>{String(index+1).padStart(2,"0")}</td><td className="mono">{lat.toFixed(5)}</td><td className="mono">{lng.toFixed(5)}</td></tr>)}</tbody></table></div>}
+              <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b className="mono">{form.latitude}, {form.longitude}</b> · <b className="mono">{selectedMetrics.acres.toFixed(3)} acres</b> · {selectedMetrics.hectares.toFixed(3)} ha · {selectedMetrics.cents.toFixed(1)} cents · Perimeter {selectedMetrics.perimeterMeters.toFixed(1)} m.</> : "No area selected. Select an area on the map to continue."}</div>
+              {selectedGeometry && <div className="vertices-table"><strong>POLYGON VERTICES · WGS84</strong><table><thead><tr><th>Point</th><th>Latitude</th><th>Longitude</th></tr></thead><tbody>{selectedGeometry.coordinates[0].slice(0,-1).map(([lng,lat],index)=><tr key={index}><td>{String(index+1).padStart(2,"0")}</td><td className="mono">{lat.toFixed(5)}</td><td className="mono">{lng.toFixed(5)}</td></tr>)}</tbody></table></div>}
             </div>
             <div className="form-row"><label>Pattadar / Survey Reference · optional <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Survey no. / reference only" /></label><div className="coordinate-hint">WGS84 coordinates · GPS precision</div></div>
             <div className="privacy-note"><Icon name="shield" /><span>Use a survey reference only. Do not enter Aadhaar or sensitive IDs. The drawn polygon is a working boundary, not a certified FMB extract.</span></div>
@@ -266,6 +270,7 @@ export default function Home() {
           {status === "unavailable" && <div className="source-shortcuts"><strong>Continue with official sources</strong>{officialLinks.slice(0, 2).map((link) => <a key={link.label} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}
         </div>
       </section>
+      </ParcelWorkspace>
 
       </>}
 
@@ -447,7 +452,8 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   }, [stateCode]);
 
   useEffect(() => {
-    if (districtCode.startsWith("local:") && stateCode.startsWith("local:")) { const stateName=stateCode.slice(6), districtName=districtCode.slice(6); const rows=Object.keys(LOCAL_ADMIN_HIERARCHY[stateName]?.[districtName] || {}).map(name=>({code:"local:"+name,name})); setSubdistricts(rows); setManualSubdistrict(false); setManualVillage(false); setSubdistrictCode(""); setVillages([]); return; }\n    if (!districtCode || districtCode.startsWith("manual:")) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
+    if (districtCode.startsWith("local:") && stateCode.startsWith("local:")) { const stateName=stateCode.slice(6), districtName=districtCode.slice(6); const rows=Object.keys(LOCAL_ADMIN_HIERARCHY[stateName]?.[districtName] || {}).map(name=>({code:"local:"+name,name})); setSubdistricts(rows); setManualSubdistrict(false); setManualVillage(false); setSubdistrictCode(""); setVillages([]); return; }
+    if (!districtCode || districtCode.startsWith("manual:")) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, subdistricts: true }));
     setManualSubdistrict(false);
@@ -466,7 +472,8 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   }, [districtCode]);
 
   useEffect(() => {
-    if (subdistrictCode.startsWith("local:") && stateCode.startsWith("local:") && districtCode.startsWith("local:")) { const names=LOCAL_ADMIN_HIERARCHY[stateCode.slice(6)]?.[districtCode.slice(6)]?.[subdistrictCode.slice(6)] || []; setVillages(names.map(name=>({code:"local:"+name,name}))); setManualVillage(false); return; }\n    if (!subdistrictCode || subdistrictCode.startsWith("manual:")) { setVillages([]); return; }
+    if (subdistrictCode.startsWith("local:") && stateCode.startsWith("local:") && districtCode.startsWith("local:")) { const names=LOCAL_ADMIN_HIERARCHY[stateCode.slice(6)]?.[districtCode.slice(6)]?.[subdistrictCode.slice(6)] || []; setVillages(names.map(name=>({code:"local:"+name,name}))); setManualVillage(false); return; }
+    if (!subdistrictCode || subdistrictCode.startsWith("manual:")) { setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, villages: true }));
     setManualVillage(false);
