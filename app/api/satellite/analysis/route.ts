@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 
-const STAC_SEARCH = "https://stac.dataspace.copernicus.eu/v1/search";
-const TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token";
-const STATISTICS_URL = "https://sh.dataspace.copernicus.eu/statistics/v1";
+const STAC_SEARCH = "https://planetarycomputer.microsoft.com/api/stac/v1/search";
+const DATA_API = "https://planetarycomputer.microsoft.com/api/data/v1";
 export const maxDuration = 60;
 
 type PolygonGeometry = { type: "Polygon"; coordinates: number[][][] };
@@ -39,110 +38,59 @@ function getPreviewUrl(assets: Record<string, any> | undefined) {
   return undefined;
 }
 
-async function getCopernicusToken(clientId: string, clientSecret: string) {
-  const form = new URLSearchParams({
-    grant_type: "client_credentials",
-    client_id: clientId,
-    client_secret: clientSecret
-  });
-  const response = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: form,
-    cache: "no-store",
-    signal: AbortSignal.timeout(12000)
-  });
-  if (!response.ok) throw new Error("Copernicus authentication failed (HTTP " + response.status + "). Check the server-side OAuth credentials.");
-  const result = await response.json();
-  if (typeof result.access_token !== "string") throw new Error("Copernicus did not return an access token.");
-  return result.access_token as string;
-}
-
-async function calculateParcelIndices(geometry: PolygonGeometry, from: string, to: string) {
-  const clientId = process.env.CDSE_CLIENT_ID;
-  const clientSecret = process.env.CDSE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    return { configured: false as const };
+function findStats(value: any, depth = 0): { mean: number; count: number } | null {
+  if (!value || typeof value !== "object" || depth > 8) return null;
+  if (typeof value.mean === "number" || typeof value.mean === "string") {
+    const mean = Number(value.mean);
+    const count = Number(value.count ?? value.sampleCount ?? value.valid_pixels ?? value.validPixelCount ?? 0);
+    if (Number.isFinite(mean)) return { mean, count: Number.isFinite(count) ? count : 0 };
   }
-
-  const token = await getCopernicusToken(clientId, clientSecret);
-  const evalscript = `//VERSION=3
-function setup() {
-  return {
-    input: [{ bands: ["B03", "B04", "B08", "SCL", "dataMask"] }],
-    output: [
-      { id: "ndvi", bands: 1, sampleType: "FLOAT32" },
-      { id: "ndwi", bands: 1, sampleType: "FLOAT32" },
-      { id: "dataMask", bands: 1 }
-    ]
-  };
+  for (const child of Object.values(value)) {
+    const found = findStats(child, depth + 1);
+    if (found) return found;
+  }
+  return null;
 }
-function evaluatePixel(s) {
-  const ndviDenominator = s.B08 + s.B04;
-  const ndwiDenominator = s.B03 + s.B08;
-  const validScene = s.dataMask === 1 && ![3, 8, 9, 10, 11].includes(s.SCL);
-  const validNdvi = validScene && Math.abs(ndviDenominator) > 0.000001;
-  const validNdwi = validScene && Math.abs(ndwiDenominator) > 0.000001;
-  return {
-    ndvi: [validNdvi ? (s.B08 - s.B04) / ndviDenominator : 0],
-    ndwi: [validNdwi ? (s.B03 - s.B08) / ndwiDenominator : 0],
-    dataMask: [validNdvi && validNdwi ? 1 : 0]
-  };
-}`;
 
-  const response = await fetch(STATISTICS_URL, {
+async function getItemIndexMean(itemId: string, geometry: PolygonGeometry, assets: [string, string], expression: string) {
+  const url = new URL(DATA_API + "/item/statistics");
+  url.searchParams.set("collection", "sentinel-2-l2a");
+  url.searchParams.set("item", itemId);
+  url.searchParams.append("assets", assets[0]);
+  url.searchParams.append("assets", assets[1]);
+  url.searchParams.set("expression", expression);
+  url.searchParams.set("max_size", "2048");
+  url.searchParams.set("histogram_range", "-1,1");
+  const response = await fetch(url, {
     method: "POST",
-    headers: {
-      Authorization: "Bearer " + token,
-      "Content-Type": "application/json",
-      Accept: "application/json"
-    },
-    body: JSON.stringify({
-      input: {
-        bounds: {
-          geometry,
-          properties: { crs: "http://www.opengis.net/def/crs/OGC/1.3/CRS84" }
-        },
-        data: [{
-          type: "sentinel-2-l2a",
-          dataFilter: { mosaickingOrder: "leastCC" }
-        }]
-      },
-      aggregation: {
-        timeRange: { from, to },
-        aggregationInterval: { of: "P180D" },
-        evalscript,
-        resx: 10,
-        resy: 10
-      }
-    }),
+    headers: { "Content-Type": "application/geo+json", Accept: "application/json" },
+    body: JSON.stringify({ type: "Feature", properties: {}, geometry }),
     cache: "no-store",
-    signal: AbortSignal.timeout(35000)
+    signal: AbortSignal.timeout(30000)
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error("Copernicus raster statistics failed (HTTP " + response.status + "). " + detail.slice(0, 300));
+    throw new Error("Public Sentinel-2 raster statistics failed (HTTP " + response.status + "). " + detail.slice(0, 220));
   }
+  const payload = await response.json();
+  const stats = findStats(payload);
+  if (!stats) throw new Error("The public raster service returned no usable pixel statistics for " + itemId + ".");
+  return stats;
+}
 
-  const result = await response.json();
-  const interval = Array.isArray(result.data) ? result.data[0] : undefined;
-  const ndviStats = interval?.outputs?.ndvi?.bands?.B0?.stats;
-  const ndwiStats = interval?.outputs?.ndwi?.bands?.B0?.stats;
-  const ndviMean = Number(ndviStats?.mean);
-  const ndwiMean = Number(ndwiStats?.mean);
-  const validPixelCount = Math.min(Number(ndviStats?.sampleCount) || 0, Number(ndwiStats?.sampleCount) || 0);
-  if (result.status !== "OK" || !Number.isFinite(ndviMean) || !Number.isFinite(ndwiMean) || validPixelCount <= 0) {
-    return { configured: true as const, available: false as const, message: "Copernicus found no valid clear pixels inside the selected parcel for this period. Try another date range or a larger parcel." };
+async function calculateParcelIndices(itemId: string, geometry: PolygonGeometry) {
+  // Sentinel-2 L2A assets are ordered explicitly so the expressions use:
+  // NDVI = (B08 - B04) / (B08 + B04)
+  // NDWI (McFeeters) = (B03 - B08) / (B03 + B08)
+  const [ndvi, ndwi] = await Promise.all([
+    getItemIndexMean(itemId, geometry, ["B04", "B08"], "(b2-b1)/(b2+b1)"),
+    getItemIndexMean(itemId, geometry, ["B03", "B08"], "(b1-b2)/(b1+b2)")
+  ]);
+  const validPixelCount = Math.min(ndvi.count || 0, ndwi.count || 0);
+  if (!Number.isFinite(ndvi.mean) || !Number.isFinite(ndwi.mean)) {
+    throw new Error("The selected Sentinel-2 scene did not return valid NDVI/NDWI statistics.");
   }
-  return {
-    configured: true as const,
-    available: true as const,
-    ndviMean,
-    ndwiMean,
-    validPixelCount,
-    indexPeriod: { from, to },
-    statisticsResolutionM: 10
-  };
+  return { ndviMean: ndvi.mean, ndwiMean: ndwi.mean, validPixelCount };
 }
 
 export async function POST(request: Request) {
@@ -164,77 +112,93 @@ export async function POST(request: Request) {
 
   const bbox = polygonBbox(geometry);
   if (!bbox) return NextResponse.json({ status: "unavailable", message: "The selected map area could not be interpreted. Please draw it again." }, { status: 400 });
+
   const now = new Date();
-  const start = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
-  const from = start.toISOString();
+  const fromDate = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
+  const from = fromDate.toISOString();
   const to = now.toISOString();
 
   try {
-    const [catalogResponse, indices] = await Promise.all([
-      fetch(STAC_SEARCH, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/geo+json" },
-        body: JSON.stringify({
-          collections: ["sentinel-2-l2a"],
-          intersects: geometry,
-          datetime: from + "/" + to,
-          query: { "eo:cloud_cover": { lte: 80 } },
-          sortby: [{ field: "properties.datetime", direction: "desc" }],
-          limit: 10
-        }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(20000)
+    const catalogResponse = await fetch(STAC_SEARCH, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/geo+json" },
+      body: JSON.stringify({
+        collections: ["sentinel-2-l2a"],
+        intersects: geometry,
+        datetime: from + "/" + to,
+        query: { "eo:cloud_cover": { lte: 60 } },
+        sortby: [{ field: "properties.datetime", direction: "desc" }],
+        limit: 30
       }),
-      calculateParcelIndices(geometry, from, to)
-    ]);
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000)
+    });
 
-    if (!catalogResponse.ok) return NextResponse.json({ status: "unavailable", message: "Copernicus Sentinel-2 catalogue returned HTTP " + catalogResponse.status + ". Please retry later." }, { status: 502 });
+    if (!catalogResponse.ok) {
+      return NextResponse.json({ status: "unavailable", message: "Microsoft Planetary Computer Sentinel-2 catalogue returned HTTP " + catalogResponse.status + ". Please retry later." }, { status: 502 });
+    }
     const catalog = await catalogResponse.json();
     const features = Array.isArray(catalog.features) ? catalog.features : [];
-    const observations = features.map((item: any) => ({
-      sceneId: String(item.id ?? "Unknown scene"),
+    const usableScenes = features.filter((item: any) =>
+      item?.id && item?.assets?.B03?.href && item?.assets?.B04?.href && item?.assets?.B08?.href &&
+      Number(item?.properties?.["eo:cloud_cover"] ?? 100) <= 60
+    );
+    if (!usableScenes.length) {
+      return NextResponse.json({
+        status: "partial",
+        message: "No suitable Sentinel-2 L2A scene with the required spectral bands was found over this parcel in the last 180 days. Try a larger parcel or retry later.",
+        observations: [],
+        source: "Microsoft Planetary Computer · Sentinel-2 L2A",
+        areaSqKm: polygonAreaKm2(geometry), geometry, bbox, observationCount: features.length
+      });
+    }
+
+    // Prefer the most recent scene with <=30% scene-wide cloud cover; otherwise use the
+    // most recent available scene up to 60% cloud cover.
+    const selectedScene = usableScenes.find((item: any) => Number(item.properties?.["eo:cloud_cover"] ?? 100) <= 30) ?? usableScenes[0];
+    const observations = usableScenes.slice(0, 10).map((item: any) => ({
+      sceneId: String(item.id),
       date: item.properties?.datetime ?? item.properties?.start_datetime ?? null,
       cloudCover: typeof item.properties?.["eo:cloud_cover"] === "number" ? item.properties["eo:cloud_cover"] : undefined,
       previewUrl: getPreviewUrl(item.assets)
     }));
-    const latestObservation = observations[0];
 
-    const indexFields = indices.configured && indices.available
-      ? {
-          ndviMean: indices.ndviMean,
-          ndwiMean: indices.ndwiMean,
-          validPixelCount: indices.validPixelCount,
-          indexPeriod: indices.indexPeriod,
-          statisticsResolutionM: indices.statisticsResolutionM
-        }
-      : {};
-
-    let message: string;
-    let status: "ready" | "partial";
-    if (!indices.configured) {
-      status = "partial";
-      message = "Scene metadata is available, but raster statistics are not configured. Add CDSE_CLIENT_ID and CDSE_CLIENT_SECRET as server-side Vercel environment variables to calculate parcel NDVI/NDWI.";
-    } else if (!indices.available) {
-      status = "partial";
-      message = indices.message;
-    } else {
-      status = "ready";
-      message = "NDVI and NDWI were calculated from Sentinel-2 L2A pixels within the selected parcel polygon only. Cloud, cloud-shadow, cirrus and snow pixels were excluded. Values are the parcel mean at 10 m sampling resolution over the displayed 180-day period.";
+    const indices = await calculateParcelIndices(String(selectedScene.id), geometry);
+    if (indices.validPixelCount <= 0) {
+      return NextResponse.json({
+        status: "partial",
+        message: "The selected Sentinel-2 scene covers the parcel, but the raster service did not report a valid pixel count. The index means are shown with this limitation.",
+        ndviMean: indices.ndviMean,
+        ndwiMean: indices.ndwiMean,
+        indexPeriod: { from: selectedScene.properties?.datetime ?? from, to: selectedScene.properties?.datetime ?? to },
+        statisticsResolutionM: 10,
+        observations,
+        sceneId: String(selectedScene.id),
+        observationDate: selectedScene.properties?.datetime ?? null,
+        cloudCover: selectedScene.properties?.["eo:cloud_cover"],
+        source: "Microsoft Planetary Computer · Sentinel-2 L2A STAC + public raster statistics",
+        areaSqKm: polygonAreaKm2(geometry), geometry, bbox, observationCount: features.length
+      });
     }
 
     return NextResponse.json({
-      status, message, observations,
-      imageUrl: latestObservation?.previewUrl,
-      sceneId: latestObservation?.sceneId,
-      observationDate: latestObservation?.date,
-      cloudCover: latestObservation?.cloudCover,
-      source: "Copernicus Data Space Ecosystem · Sentinel-2 L2A STAC + Statistical API",
-      areaSqKm: polygonAreaKm2(geometry), geometry, bbox,
-      observationCount: observations.length,
-      ...indexFields
+      status: "ready",
+      message: "NDVI and NDWI were calculated from Sentinel-2 L2A spectral bands for the selected parcel polygon. Scene-level cloud cover is reported; residual clouds within the parcel may affect the indices, so review the acquisition date and cloud percentage.",
+      ndviMean: indices.ndviMean,
+      ndwiMean: indices.ndwiMean,
+      validPixelCount: indices.validPixelCount,
+      indexPeriod: { from: selectedScene.properties?.datetime ?? from, to: selectedScene.properties?.datetime ?? to },
+      statisticsResolutionM: 10,
+      observations,
+      imageUrl: getPreviewUrl(selectedScene.assets),
+      sceneId: String(selectedScene.id),
+      observationDate: selectedScene.properties?.datetime ?? null,
+      cloudCover: selectedScene.properties?.["eo:cloud_cover"],
+      source: "Microsoft Planetary Computer · Sentinel-2 L2A STAC + public raster statistics",
+      areaSqKm: polygonAreaKm2(geometry), geometry, bbox, observationCount: features.length
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Copernicus Sentinel-2 processing failed.";
+    const message = error instanceof Error ? error.message : "Public Sentinel-2 processing failed.";
     return NextResponse.json({ status: "unavailable", message: message.slice(0, 500) }, { status: 502 });
   }
 }
