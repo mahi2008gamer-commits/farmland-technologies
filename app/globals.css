@@ -397,3 +397,6 @@ main{overflow:clip}
  .farmland-score-card,.continuity-summary,.officer-signoff{break-inside:avoid;page-break-inside:avoid}
  .dossier-sheet{font-size:10pt}
 }
+
+.score-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.score-legend span{padding:6px 8px;border-radius:3px;font-size:9px;font-weight:700}
