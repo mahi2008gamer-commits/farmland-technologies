@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
   color-scheme: light;
@@ -996,4 +996,90 @@ button:disabled,.button:disabled{filter:none;box-shadow:none}
 }
 @media(prefers-reduced-motion:reduce){
  .map-toolbar-compact *{transition:none!important;animation:none!important}
+}
+
+
+/* Professional typography and numbering system — Farmland Technologies. */
+:root{
+  --font-display:"Plus Jakarta Sans","Manrope",sans-serif;
+  --font-body:"DM Sans",Arial,sans-serif;
+  --font-number:"DM Mono",monospace;
+  --type-ink:#013230;
+  --type-muted:#66736D;
+}
+html{font-kerning:normal;text-rendering:optimizeLegibility}
+body,button,input,select,textarea{font-family:var(--font-body)}
+body{font-size:14px;letter-spacing:-.012em;line-height:1.65}
+h1,h2,h3,h4,h5,h6,
+.hero h1,.section-intro h2,.platform-heading h2,.workflow-intro h2,
+.sources-heading h2,.banking-copy h2,.contact-copy h2,
+.report-heading h2,.dossier-sheet h3,
+.card-top h3,.feature-card h3,.workflow-item h3,
+.parcel-map-heading h4,.sample-dossier-heading strong{
+  font-family:var(--font-display);
+  font-optical-sizing:auto;
+  text-wrap:balance;
+}
+.hero h1{
+  font-weight:700;
+  letter-spacing:-.055em;
+  line-height:1.04;
+}
+.section-intro h2,.platform-heading h2,.workflow-intro h2,
+.sources-heading h2,.banking-copy h2,.contact-copy h2{
+  font-weight:700;
+  letter-spacing:-.048em;
+  line-height:1.12;
+}
+.hero-lede,.section-intro>p,.platform-heading>p,.workflow-intro>p,
+.sources-heading>p,.banking-copy>p,.contact-copy>p{
+  font-size:14px;
+  line-height:1.85;
+  letter-spacing:-.008em;
+}
+.card-top h3{font-size:21px;font-weight:700;letter-spacing:-.035em}
+.feature-card h3,.workflow-item h3{font-weight:700;letter-spacing:-.025em}
+.search-card label{font-size:11px;font-weight:700;letter-spacing:.005em}
+.search-card input,.search-card select{font-size:13px;font-weight:500;letter-spacing:0}
+.eyebrow,.step-label,.secure-label,.feature-number,.feature-footer,
+.bank-panel-top,.bank-kpis small,.dossier-kicker,.dossier-brand,
+.dossier-footer,.source-index,.source-open,.contact-card-heading{
+  font-family:var(--font-number);
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+  letter-spacing:.105em;
+}
+.eyebrow{font-size:9px;font-weight:500}
+.step-label,.secure-label{font-size:9px}
+.feature-number,.source-index,.workflow-item>span{
+  font-family:var(--font-number);
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+  font-weight:500;
+  letter-spacing:.08em;
+}
+.feature-number{font-size:10px}
+.source-index{font-size:10px}
+.workflow-item>span{font-size:11px}
+.map-selection-status,.point-count-control,.point-progress,
+.point-progress-number,.parcel-map-vertex,.selected-area-meta b,
+.coordinate-hint,.visual-topline,.visual-caption,.hero-bottom{
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+}
+.report-workspace,.dossier-sheet,.report-tabs,.report-heading{
+  font-variant-numeric:tabular-nums;
+}
+.wordmark-copy strong{font-family:var(--font-display);font-weight:800;letter-spacing:.11em}
+.wordmark-copy small{letter-spacing:.16em}
+.nav-links a{font-family:var(--font-display);font-size:13px;font-weight:600;letter-spacing:-.01em}
+.button{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.005em}
+.demo-button{font-family:var(--font-display);font-weight:600}
+@media(max-width:700px){
+  .hero h1{letter-spacing:-.045em}
+  .section-intro h2,.platform-heading h2,.workflow-intro h2,
+  .sources-heading h2,.banking-copy h2,.contact-copy h2{letter-spacing:-.04em}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
 }
