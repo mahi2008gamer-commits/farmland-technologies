@@ -330,7 +330,7 @@ export default function Home() {
 
       {!reportOpen && <>
       <section className="platform-section" id="platform">
-        <div className="platform-heading"><div className="eyebrow dark-eyebrow">02 / THE PLATFORM</div><h2>Parcel information for branch teams</h2><p>Designed to help reviewers see the parcel details, the evidence available and the checks that are still outstanding.</p></div>
+        <div className="platform-heading"><div className="eyebrow dark-eyebrow">THE PLATFORM</div><h2>Parcel information for branch teams</h2><p>Designed to help reviewers see the parcel details, the evidence available and the checks that are still outstanding.</p></div>
         <div className="platform-grid">
           <article className="feature-card feature-large"><div className="feature-icon"><Icon name="file" /></div><span className="feature-number">01 — RECORDS</span><h3>Land record intelligence</h3><p>Bring 1-B, Adangal, pattadar and survey references into one checklist. Each item shows its source and whether it has been verified.</p><div className="feature-footer">RECORD SOURCE AND VERIFICATION STATUS</div></article>
           <article className="feature-card"><div className="feature-icon"><Icon name="map" /></div><span className="feature-number">02 — GEOSPATIAL</span><h3>Parcel mapping</h3><p>View the selected area alongside its administrative location. Confirm legal parcel boundaries against an authorized cadastral source.</p><div className="feature-footer">PARCEL MAP REVIEW</div></article>
@@ -340,7 +340,7 @@ export default function Home() {
       </section>
 
       <section className="workflow-section" id="workflow">
-        <div className="workflow-intro"><div className="eyebrow">03 / REVIEW WORKFLOW</div><h2>Review the evidence before making a decision</h2><p>A straightforward review: identify the area, check official records, review the map and keep the findings together.</p></div>
+        <div className="workflow-intro"><div className="eyebrow">REVIEW WORKFLOW</div><h2>Review the evidence before making a decision</h2><p>A straightforward review: identify the area, check official records, review the map and keep the findings together.</p></div>
         <div className="workflow-list">
           {[
             ["01", "Identify the parcel", "Select the parcel boundary directly on the map and record its area coordinates."],
@@ -353,7 +353,7 @@ export default function Home() {
 
       <section className="sources-section" id="sources">
         <div className="sources-heading">
-          <div className="eyebrow dark-eyebrow">04 / SOURCE DIRECTORY</div>
+          <div className="eyebrow dark-eyebrow">OFFICIAL SOURCE DIRECTORY</div>
           <h2>Official land record portals</h2>
           <p>Use these government portals to check revenue records and cadastral maps directly. Open the relevant portal and compare the current revenue extract with the survey details supplied by the farmer.</p>
         </div>
@@ -373,7 +373,7 @@ export default function Home() {
       </section>
 
       <section className="banking-section" id="banking">
-        <div className="banking-copy"><div className="eyebrow">05 / INSTITUTIONAL WORKSPACE</div><h2>A consistent review process for lending teams</h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
+        <div className="banking-copy"><div className="eyebrow">INSTITUTIONAL BANKING</div><h2>A consistent review process for lending teams</h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
           <div className="bank-panel-top"><span>ILLUSTRATIVE VERIFICATION DOSSIER</span><span className="review-status">SAMPLE RECORD</span></div>
           <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
@@ -828,7 +828,7 @@ function ReportPage({ form, page, status, reportId, satellite, selectedGeometry 
     <div className="farmland-score-card">
       <div className="score-card-heading"><div><small>FARMLAND SCORE (300–900)</small><strong>{score == null ? "—" : score + " / 900"}</strong></div><span className={"decision-badge " + tier.className}>{tier.label}</span></div>
       <div className="score-metrics"><div><small>CROP VIGOR (NDVI)</small><b>{indexText(ndvi)}</b></div><div><small>MOISTURE INDEX (NDWI)</small><b>{indexText(ndwi)}</b></div></div>
-      <p>Screening indicator based on available vegetation and moisture readings. It supports branch review and does not replace title, lien, field or credit checks.</p>
+      <div className="score-legend"><span className="score-green">750–900 · Green · Fast-Track Desk Approval</span><span className="score-amber">550–749 · Amber · Quick Desk Review</span><span className="score-red">300–549 · Red · Targeted Field Audit</span></div><p>Screening indicator based on available vegetation and moisture readings. It supports branch review alongside title, lien, field and credit checks.</p>
     </div>
     <div className="dossier-section"><span>02</span><div><h4>Branch review notes</h4><p>Compare the survey subdivision, cultivated extent, farmer declaration and revenue extract. Record the source reference and review outcome in the branch file.</p></div></div>
     <div className="dossier-footer"><span>FARMLAND TECHNOLOGIES · BRANCH REVIEW COPY</span><b>1 / 3</b></div>
@@ -851,7 +851,7 @@ function ReportPage({ form, page, status, reportId, satellite, selectedGeometry 
     <div className="continuity-summary"><div><small>MULTI-SEASON CROP CONTINUITY</small><strong>Branch records required</strong></div><p>Compare crop declarations and supporting records across seasons. The sample does not assume a crop history or yield record.</p></div>
     <div className="verification-table"><div className="table-head"><span>SEASON</span><span>CROP / RECORD</span><span>REVIEW STATUS</span></div>{["Kharif","Rabi","Summer"].map((season) => <div className="table-row" key={season}><strong>{season}</strong><span>To be entered by branch</span><small className="status-unchecked">Pending</small></div>)}</div>
     <div className="dossier-section"><span>04</span><div><h4>Field verification</h4><p>Record the field visit date, crop observations, irrigation access and any differences between the farmer declaration and official records.</p></div></div>
-    <div className="officer-signoff"><h4>Branch officer sign-off</h4><div><span>Officer name</span><b></b></div><div><span>Branch / cooperative</span><b></b></div><div><span>Signature and date</span><b></b></div><div><span>Review outcome</span><b></b></div></div>
+    <div className="officer-signoff"><h4>Branch officer sign-off</h4><div><span>Officer name</span><b></b></div><div><span>Branch or cooperative</span><b></b></div><div><span>Signature and date</span><b></b></div><div><span>Review outcome</span><b></b></div></div>
     <div className="dossier-footer"><span>COMPLETE SOURCE CHECKS AND OFFICER SIGN-OFF BEFORE FINAL DECISION</span><b>3 / 3</b></div>
   </article>;
 }
