@@ -117,9 +117,9 @@ export default function Home() {
     } else {
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("in");
-          observer?.unobserve(entry.target);
+          // Replay the reveal whenever an element enters the viewport;
+          // reset it after leaving so upward and downward scrolling both animate.
+          entry.target.classList.toggle("in", entry.isIntersecting);
         });
       }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
       revealTargets.forEach(node => observer?.observe(node));
@@ -159,6 +159,35 @@ export default function Home() {
       setMessage("");
     }
   };
+
+  function handleMenuNavigation(event: React.MouseEvent<HTMLAnchorElement>, sectionId: string) {
+    event.preventDefault();
+    setMenuOpen(false);
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    // Reset reveals in the destination so selecting the same menu item can replay them.
+    const revealNodes = [
+      ...(target.matches("[data-reveal]") ? [target] : []),
+      ...Array.from(target.querySelectorAll<HTMLElement>("[data-reveal]"))
+    ];
+    revealNodes.forEach(node => node.classList.remove("in"));
+
+    window.history.pushState(null, "", "#" + sectionId);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+
+    // If a destination is already visible, restart its reveal immediately.
+    window.requestAnimationFrame(() => {
+      revealNodes.forEach(node => {
+        const rect = node.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          void node.offsetWidth;
+          node.classList.add("in");
+        }
+      });
+    });
+  }
 
   async function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -237,12 +266,12 @@ export default function Home() {
         </button>
         <div className={menuOpen ? "nav-links nav-links-open" : "nav-links"} id="site-menu" aria-hidden={!menuOpen}>
           <div className="menu-panel-head"><span>EXPLORE</span><small>FARMLAND TECHNOLOGIES</small></div>
-          <a href="#home" onClick={() => setMenuOpen(false)}><span>Home</span></a>
-          <a href="#platform" onClick={() => setMenuOpen(false)}><span>Platform</span></a>
-          <a href="#land-search" onClick={() => setMenuOpen(false)}><span>Land Intelligence</span></a>
-          <a href="#workflow" onClick={() => setMenuOpen(false)}><span>How it works</span></a>
-          <a href="#banking" onClick={() => setMenuOpen(false)}><span>For banks</span></a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}><span>Contact us</span></a>
+          <a href="#home" onClick={(event) => handleMenuNavigation(event, "home")}><span>Home</span></a>
+          <a href="#platform" onClick={(event) => handleMenuNavigation(event, "platform")}><span>Platform</span></a>
+          <a href="#land-search" onClick={(event) => handleMenuNavigation(event, "land-search")}><span>Land Intelligence</span></a>
+          <a href="#workflow" onClick={(event) => handleMenuNavigation(event, "workflow")}><span>How it works</span></a>
+          <a href="#banking" onClick={(event) => handleMenuNavigation(event, "banking")}><span>For banks</span></a>
+          <a href="#contact" onClick={(event) => handleMenuNavigation(event, "contact")}><span>Contact us</span></a>
           <div className="menu-panel-foot">LAND INTELLIGENCE <span>·</span> BUILT WITH PURPOSE</div>
         </div>
       </nav>
