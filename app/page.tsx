@@ -285,7 +285,7 @@ export default function Home() {
               <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · The map and satellite analysis use this selected outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
             <div className="form-row"><label>Optional reference name · not verified <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selected area · WGS84 coordinates</div></div>
-            <div className="privacy-note"><Icon name="shield" /><span>The selected shape is used for satellite analysis; it is not an official cadastral boundary. Do not enter Aadhaar numbers or other sensitive personal details.</span></div>
+            
             <div className="form-actions">
               <button className="button button-dark" type="submit" disabled={status === "checking"}>{status === "checking" ? "Checking sources…" : "Prepare the review"} <Icon name="arrow" /></button>
               <button className="demo-button" type="button" onClick={loadDemo}>Load sample preview</button>
