@@ -231,16 +231,16 @@ export default function Home() {
           <span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span>
         </a>
         <button className={menuOpen ? "menu-toggle menu-toggle-active" : "menu-toggle"} type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
-          <i className={menuOpen ? "menu-icon menu-icon-open" : "menu-icon"} aria-hidden="true"><b></b><b></b></i>
+          <i className={menuOpen ? "menu-icon menu-icon-open" : "menu-icon"} aria-hidden="true"><b></b><b></b><b></b></i>
         </button>
         <div className={menuOpen ? "nav-links nav-links-open" : "nav-links"} id="site-menu" aria-hidden={!menuOpen}>
           <div className="menu-panel-head"><span>EXPLORE</span><small>FARMLAND TECHNOLOGIES</small></div>
-          <a href="#home" onClick={() => setMenuOpen(false)}><span>Home</span><small>01</small></a>
-          <a href="#platform" onClick={() => setMenuOpen(false)}><span>Platform</span><small>02</small></a>
-          <a href="#land-search" onClick={() => setMenuOpen(false)}><span>Land Intelligence</span><small>03</small></a>
-          <a href="#workflow" onClick={() => setMenuOpen(false)}><span>How it works</span><small>04</small></a>
-          <a href="#banking" onClick={() => setMenuOpen(false)}><span>For banks</span><small>05</small></a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}><span>Contact us</span><small>06</small></a>
+          <a href="#home" onClick={() => setMenuOpen(false)}><span>Home</span></a>
+          <a href="#platform" onClick={() => setMenuOpen(false)}><span>Platform</span></a>
+          <a href="#land-search" onClick={() => setMenuOpen(false)}><span>Land Intelligence</span></a>
+          <a href="#workflow" onClick={() => setMenuOpen(false)}><span>How it works</span></a>
+          <a href="#banking" onClick={() => setMenuOpen(false)}><span>For banks</span></a>
+          <a href="#contact" onClick={() => setMenuOpen(false)}><span>Contact us</span></a>
           <div className="menu-panel-foot">LAND INTELLIGENCE <span>·</span> BUILT WITH PURPOSE</div>
         </div>
       </nav>
