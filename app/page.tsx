@@ -234,7 +234,6 @@ export default function Home() {
           <a href="#platform">Platform</a>
           <a href="#land-search">Land Intelligence / 01</a>
           <a href="#workflow">How it works</a>
-          <a href="#sources">Data sources</a>
           <a href="#banking">For banks</a>
           <a href="#contact">Contact Us</a>
         </div>
@@ -342,31 +341,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sources-section" id="sources">
-        <div className="sources-heading">
-          <div className="eyebrow dark-eyebrow">04 / SOURCE DIRECTORY</div>
-          <h2>Check the records<br /><em>at the source.</em></h2>
-          <p>Use these government portals to check revenue records and cadastral maps directly. Linking to a portal does not connect this site to its database; records must be reviewed on the source website.</p>
-        </div>
-        <div className="source-list">
-          {officialLinks.map((link, index) => (
-            <a className="source-row" key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">
-              <span className="source-index">0{index + 1}</span>
-              <span className="source-name"><strong>{link.label}</strong><small>{link.note}</small></span>
-              <span className="source-open">OPEN PORTAL ↗</span>
-            </a>
-          ))}
-        </div>
-        <div className="integration-note">
-          <strong>Record access: official portals only</strong>
-          <small>Land-record retrieval is not connected. The location directory helps identify places but does not verify ownership. Satellite scenes and index statistics are supplied separately and depend on data availability.</small>
-        </div>
-      </section>
-
       <section className="banking-section" id="banking">
-        <div className="banking-copy"><div className="eyebrow">05 / INSTITUTIONAL WORKSPACE</div><h2>A clearer process<br /><em>for lending teams.</em></h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
+        <div className="banking-copy"><div className="eyebrow">04 / INSTITUTIONAL WORKSPACE</div><h2>A clearer process<br /><em>for lending teams.</em></h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
-          <div className="bank-panel-top"><span>ILLUSTRATIVE VERIFICATION DOSSIER</span><span className="review-status">SAMPLE RECORD</span></div>
+          <div className="bank-panel-top"></div>
           <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
           <div className="sample-dossier-heading"><div><small>VILLAGE / DISTRICT</small><strong>Pedakakani · Guntur</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
           <div className="sample-dossier-grid">
@@ -381,7 +359,7 @@ export default function Home() {
 
             <section className="contact-section" id="contact">
         <div className="contact-copy">
-          <div className="eyebrow">06 / CONTACT FARMLAND TECHNOLOGIES</div>
+          <div className="eyebrow">05 / CONTACT FARMLAND TECHNOLOGIES</div>
           <h2>Let’s make land review<br /><em>easier to follow.</em></h2>
           <p>For product information, institutional enquiries or partnership discussions, get in touch with the Farmland Technologies team.</p>
         </div>
