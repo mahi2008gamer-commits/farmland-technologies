@@ -80,12 +80,13 @@ async function getItemIndexMean(itemId: string, geometry: PolygonGeometry, asset
 }
 
 async function calculateParcelIndices(itemId: string, geometry: PolygonGeometry) {
-  // Sentinel-2 L2A assets are ordered explicitly so the expressions use:
+  // Planetary Computer expressions reference the actual STAC asset keys (B04, B08, B03),
+  // not positional aliases such as b1/b2.
   // NDVI = (B08 - B04) / (B08 + B04)
   // NDWI (McFeeters) = (B03 - B08) / (B03 + B08)
   const [ndvi, ndwi] = await Promise.all([
-    getItemIndexMean(itemId, geometry, ["B04", "B08"], "(b2-b1)/(b2+b1)"),
-    getItemIndexMean(itemId, geometry, ["B03", "B08"], "(b1-b2)/(b1+b2)")
+    getItemIndexMean(itemId, geometry, ["B04", "B08"], "(B08-B04)/(B08+B04)"),
+    getItemIndexMean(itemId, geometry, ["B03", "B08"], "(B03-B08)/(B03+B08)")
   ]);
   const validPixelCount = Math.min(ndvi.count || 0, ndwi.count || 0);
   if (!Number.isFinite(ndvi.mean) || !Number.isFinite(ndwi.mean)) {
