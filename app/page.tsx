@@ -319,7 +319,7 @@ export default function Home() {
               <ParcelMap selectedGeometry={selectedGeometry} initialCenter={locationMapCenter || stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} initialZoom={locationMapZoom} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
               <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · The map and satellite analysis use this selected outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
-            <div className="form-row"><label>Optional reference name · not verified <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selected area · WGS84 coordinates</div></div>
+            <div className="form-row"><label>Optional reference name · not verified <input className="pattadar-input" value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Optional cross-check only" /></label><div className="coordinate-hint">Selected area · WGS84 coordinates</div></div>
             
             <div className="form-actions">
               <button className="button button-dark" type="submit" disabled={status === "checking"}>{status === "checking" ? "Checking sources…" : "Prepare the review"} <Icon name="arrow" /></button>
@@ -439,6 +439,11 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   const [manualVillage, setManualVillage] = useState(false);
   const [loading, setLoading] = useState({ states: true, districts: false, subdistricts: false, villages: false });
   const [error, setError] = useState("");
+  const [selectionPulse, setSelectionPulse] = useState("");
+  const markSelected = (field: string) => {
+    setSelectionPulse(field);
+    window.setTimeout(() => setSelectionPulse(current => current === field ? "" : current), 520);
+  };
 
   const zoomToLocation = async (level: "district" | "mandal" | "village", parts: { state?: string; district?: string; mandal?: string; village?: string }) => {
     const query = [parts.village, parts.mandal, parts.district, parts.state, "India"].filter(Boolean).join(", ");
@@ -584,24 +589,24 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   return <div className="location-hierarchy">
     <div className="form-row">
       <label>State / Union Territory
-        <select value={stateCode} disabled={loading.states} onChange={e => chooseState(e.target.value)}>
+        <select className={selectionPulse === "state" ? "location-select-selected" : "location-select"} value={stateCode} disabled={loading.states} onChange={e => { chooseState(e.target.value); markSelected("state"); }}>
           <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state / UT"}</option>{selectOptions(states)}
         </select>
       </label>
       {manualDistrict ? <label>District <input value={form.district} onChange={e => onChange({ district: e.target.value, mandal: "", village: "" })} onBlur={() => { if (form.district.trim()) void zoomToLocation("district", { state: form.state, district: form.district }); }} placeholder="Enter district name" /></label> : <label>District
-        <select value={districtCode} disabled={!stateCode || loading.districts} onChange={e => chooseDistrict(e.target.value)}>
+        <select className={selectionPulse === "district" ? "location-select-selected" : "location-select"} value={districtCode} disabled={!stateCode || loading.districts} onChange={e => { chooseDistrict(e.target.value); markSelected("district"); }}>
           <option value="">{loading.districts ? "Loading districts…" : "Select district"}</option>{selectOptions(districts)}
         </select>
       </label>}
     </div>
     <div className="form-row">
       {manualSubdistrict ? <label>Mandal / Taluk / Tehsil <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} onBlur={() => { if (form.mandal.trim()) void zoomToLocation("mandal", { state: form.state, district: form.district, mandal: form.mandal }); }} placeholder="Enter mandal / taluk / tehsil" /></label> : <label>Mandal / Taluk / Tehsil
-        <select value={subdistrictCode} disabled={!districtCode || loading.subdistricts} onChange={e => chooseSubdistrict(e.target.value)}>
+        <select className={selectionPulse === "mandal" ? "location-select-selected" : "location-select"} value={subdistrictCode} disabled={!districtCode || loading.subdistricts} onChange={e => { chooseSubdistrict(e.target.value); markSelected("mandal"); }}>
           <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal / taluk"}</option>{selectOptions(subdistricts)}
         </select>
       </label>}
       {manualVillage ? <label>Village <input value={form.village} onChange={e => onChange({ village: e.target.value })} onBlur={() => { if (form.village.trim()) void zoomToLocation("village", { state: form.state, district: form.district, mandal: form.mandal, village: form.village }); }} placeholder="Enter village name" /></label> : <label>Village
-        <select value={villages.find(row => row.name === form.village)?.code || ""} disabled={!subdistrictCode || loading.villages} onChange={e => chooseVillage(e.target.value)}>
+        <select className={selectionPulse === "village" ? "location-select-selected" : "location-select"} value={villages.find(row => row.name === form.village)?.code || ""} disabled={!subdistrictCode || loading.villages} onChange={e => { chooseVillage(e.target.value); markSelected("village"); }}>
           <option value="">{loading.villages ? "Loading villages…" : "Select village"}</option>{selectOptions(villages)}
         </select>
       </label>}
