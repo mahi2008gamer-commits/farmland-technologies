@@ -8,7 +8,6 @@ import { LOCAL_ADMIN_HIERARCHY, SAMPLE_PARCEL } from "./data/locations";
 import SatelliteInsights from "./components/SatelliteInsights";
 import { polygonMetrics } from "./utils/geo";
 import ParcelWorkspace from "./components/ParcelWorkspace";
-import Navbar from "./components/Navbar";
 
 type ParcelGeometry = { type: "Polygon"; coordinates: number[][][] };
 
@@ -407,30 +406,13 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   };
 
   useEffect(() => {
-    let alive = true;
-    loadRows("/api/location?level=states").then(rows => {
-      if (!alive) return;
-      setStates(rows);
-      const match = rows.find(row => row.name.toLowerCase() === form.state.toLowerCase()) ||
-        rows.find(row => row.name.toLowerCase().replace(/&/g, "and") === form.state.toLowerCase().replace(/&/g, "and")) ||
-        rows.find(row => row.name.toLowerCase() === "andhra pradesh");
-      if (match) setStateCode(match.code);
-      setLoading(v => ({ ...v, states: false }));
-      setError("");
-    }).catch(() => {
-      if (!alive) return;
-      const fallback = INDIA_STATES_AND_UTS.map(name => ({ code: "manual:" + name, name }));
-      setStates(fallback);
-      const match = fallback.find(row => row.name.toLowerCase() === form.state.toLowerCase()) || fallback[0];
-      setStateCode(match.code);
-      setManualDistrict(true);
-      setManualSubdistrict(true);
-      setManualVillage(true);
-      setLoading(v => ({ ...v, states: false }));
-      setError("Location directory providers are temporarily unreachable. State selection is available; district, mandal and village can be entered manually.");
-    });
-    return () => { alive = false; };
-  }, []);
+    if (!stateCode.startsWith("local:")) return;
+    const stateName = stateCode.slice(6);
+    const rows = Object.keys(LOCAL_ADMIN_HIERARCHY[stateName] || {}).map(name => ({ code: "local:" + name, name }));
+    setDistricts(rows);
+    setManualDistrict(false);
+    setLoading(v => ({ ...v, states: false, districts: false }));
+  }, [stateCode]);
 
   useEffect(() => {
     if (!stateCode || stateCode.startsWith("manual:") || stateCode.startsWith("local:")) return;
