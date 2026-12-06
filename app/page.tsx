@@ -117,9 +117,11 @@ export default function Home() {
     } else {
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          entry.target.classList.toggle("in", entry.isIntersecting);
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("in");
+          observer?.unobserve(entry.target);
         });
-      }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
       revealTargets.forEach(node => observer?.observe(node));
     }
     const nav = document.querySelector(".site-nav");
