@@ -376,7 +376,7 @@ export default function Home() {
         <div className="banking-copy"><div className="eyebrow">INSTITUTIONAL BANKING</div><h2>A consistent review process for lending teams</h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
           <div className="bank-panel-top"><span>ILLUSTRATIVE VERIFICATION DOSSIER</span><span className="review-status">SAMPLE RECORD</span></div>
-          <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
+          <div className="sample-dossier-banner">ILLUSTRATIVE SAMPLE DATA</div>
           <div className="sample-dossier-heading"><div><small>SAMPLE RECORD</small><strong>Illustrative parcel</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
           <div className="sample-dossier-grid">
             <div><small>SURVEY NUMBER</small><strong>142/2A</strong></div>
@@ -602,7 +602,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
         </select>
       </label>}
     </div>
-    <div className="location-data-note">Location directory data from third-party providers and fallbacks. Typed place names may be sent to OpenStreetMap Nominatim to center the map; this does not verify land records.</div>
+    <div className="location-data-note">Location directory data from third-party providers and fallbacks. Typed place names may be sent to OpenStreetMap Nominatim to center the map. Review land title separately through the official source portals.</div>
     {error && <div className="location-api-error" role="status">{error}</div>}
   </div>;
 }
@@ -800,8 +800,10 @@ function ReportPage({ form, page, status, reportId, satellite, selectedGeometry 
   const demo = status === "demo";
   const ndvi = demo ? 0.78 : satellite?.ndviMean ?? null;
   const ndwi = demo ? 0.42 : satellite?.ndwiMean ?? null;
-  const score = demo ? 842 : ndvi != null && ndwi != null
-    ? Math.max(300, Math.min(900, Math.round(300 + 600 * (0.65 * Math.max(0, Math.min(1, (ndvi + 0.1) / 1.0)) + 0.35 * Math.max(0, Math.min(1, (ndwi + 0.2) / 1.0)))))
+  const normalizedNdvi = ndvi == null ? null : Math.max(0, Math.min(1, ndvi + 0.1));
+  const normalizedNdwi = ndwi == null ? null : Math.max(0, Math.min(1, ndwi + 0.2));
+  const score = demo ? 842 : normalizedNdvi != null && normalizedNdwi != null
+    ? Math.round(300 + 600 * (0.65 * normalizedNdvi + 0.35 * normalizedNdwi))
     : null;
   const tier = score == null ? { label: "Awaiting satellite data", className: "score-pending" }
     : score >= 750 ? { label: "Fast-Track Desk Approval", className: "score-green" }
@@ -848,7 +850,7 @@ function ReportPage({ form, page, status, reportId, satellite, selectedGeometry 
   return <article className="dossier-sheet">
     <div className="dossier-brand">FARMLAND TECHNOLOGIES <span>RURAL COOPERATIVE BANKING</span></div>
     <div className="dossier-kicker">CROP CONTINUITY AND SIGN-OFF · PAGE 3</div><h3>Seasonal crop review and officer sign-off</h3>
-    <div className="continuity-summary"><div><small>MULTI-SEASON CROP CONTINUITY</small><strong>Branch records required</strong></div><p>Compare crop declarations and supporting records across seasons. The sample does not assume a crop history or yield record.</p></div>
+    <div className="continuity-summary"><div><small>MULTI-SEASON CROP CONTINUITY</small><strong>Branch records required</strong></div><p>Compare crop declarations and supporting records across seasons. Enter crop history and yield details from the branch season records.</p></div>
     <div className="verification-table"><div className="table-head"><span>SEASON</span><span>CROP / RECORD</span><span>REVIEW STATUS</span></div>{["Kharif","Rabi","Summer"].map((season) => <div className="table-row" key={season}><strong>{season}</strong><span>To be entered by branch</span><small className="status-unchecked">Pending</small></div>)}</div>
     <div className="dossier-section"><span>04</span><div><h4>Field verification</h4><p>Record the field visit date, crop observations, irrigation access and any differences between the farmer declaration and official records.</p></div></div>
     <div className="officer-signoff"><h4>Branch officer sign-off</h4><div><span>Officer name</span><b></b></div><div><span>Branch or cooperative</span><b></b></div><div><span>Signature and date</span><b></b></div><div><span>Review outcome</span><b></b></div></div>
