@@ -616,70 +616,76 @@ html::before{
 html::before{background:linear-gradient(90deg,#AFEEEE,#ADEBB3)}
 
 
-/* Deep teal + warm cream + orange brand palette. */
+/* Exact reference palette: deep teal, cream and vivid orange. */
 :root{
-  --forest-950:#102F2D;
-  --forest-900:#174B46;
-  --forest-800:#21645B;
-  --forest-700:#32796D;
-  --ivory-50:#FBF7EF;
-  --ivory-100:#F3EBDD;
-  --sage-300:#D7E2D2;
-  --ink-900:#1B302D;
+  --forest-950:#013230;
+  --forest-900:#013F3B;
+  --forest-800:#07534D;
+  --forest-700:#176B61;
+  --ivory-50:#F3EBDD;
+  --ivory-100:#F8F3EA;
+  --sage-300:#D9D0C2;
+  --ink-900:#183431;
   --slate-600:#66736D;
-  --gold-500:#E47B32;
-  --gold-200:#F2C49D;
-  --line:#E5DCCF;
-  --white:#FFFFFF;
-  --shadow-soft:0 18px 55px rgba(16,47,45,.09);
+  --gold-500:#FF6A1F;
+  --gold-200:#FFB184;
+  --line:#E4D9C9;
+  --white:#FFFDFA;
+  --shadow-soft:0 18px 55px rgba(1,50,48,.11);
 }
-::selection{background:#F2C49D;color:#102F2D}
-:focus-visible{outline-color:#E47B32}
-.site-nav{background:rgba(251,247,239,.95);border-bottom-color:rgba(16,47,45,.14)}
-.site-nav.nav-scrolled{background:rgba(251,247,239,.98)}
-.nav-links{background:#FBF7EF}
-.hero{background:#102F2D}
+::selection{background:#FFB184;color:#013230}
+:focus-visible{outline-color:#FF6A1F}
+.site-nav{background:rgba(243,235,221,.96);border-bottom-color:rgba(1,50,48,.16)}
+.site-nav.nav-scrolled{background:rgba(243,235,221,.985);border-bottom-color:rgba(1,50,48,.22)}
+.nav-links{background:#F3EBDD}
+.nav-links a{color:#17433F}
+.nav-links a:hover{background:rgba(255,106,31,.09);color:#013230}
+.hero{background:#013230}
 .hero:before{
   background:
-    radial-gradient(ellipse at 8% 10%,rgba(228,123,50,.19),transparent 42%),
-    radial-gradient(ellipse at 92% 85%,rgba(215,226,210,.10),transparent 40%),
+    radial-gradient(ellipse at 8% 10%,rgba(255,106,31,.2),transparent 42%),
+    radial-gradient(ellipse at 92% 85%,rgba(243,235,221,.10),transparent 40%),
     linear-gradient(120deg,transparent 54%,rgba(255,255,255,.035) 54.2%,transparent 54.5%);
 }
 .hero h1 em,.section-intro h2 em,.platform-heading h2 em,
 .workflow-intro h2 em,.sources-heading h2 em,.banking-copy h2 em,
 .contact-copy h2 em,.report-heading h2 em,.dossier-sheet h3 em{
-  color:#F2A36A;
+  color:#FF9A60;
 }
-.eyebrow-line{background:#E47B32}
-.button-light{background:#FBF7EF;color:#174B46}
-.button-light:hover{background:#F3EBDD}
-.button-dark{background:#174B46}
-.button-dark:hover{background:#21645B}
-.search-section{background:#F3EBDD;border-bottom-color:#E5DCCF}
-.search-card{border-color:#E5DCCF;box-shadow:0 18px 48px rgba(16,47,45,.08)}
-.search-card input,.search-card select{border-color:#E5DCCF;background:#FFFDFA}
+.eyebrow-line{background:#FF6A1F}
+.button-light{background:#F3EBDD;color:#013F3B}
+.button-light:hover{background:#E9DDCB}
+.button-dark{background:#013F3B;color:#F3EBDD}
+.button-dark:hover{background:#07534D}
+.button-outline{border-color:#CFC2B0;color:#013F3B}
+.search-section{background:#F3EBDD;border-bottom-color:#E4D9C9}
+.search-card{background:#FFFDFA;border-color:#E4D9C9;box-shadow:0 18px 48px rgba(1,50,48,.08)}
+.search-card input,.search-card select{border-color:#E4D9C9;background:#FFFDFA}
 .search-card input:focus,.search-card select:focus{
-  border-color:#E47B32;box-shadow:0 0 0 3px rgba(228,123,50,.13);
+  border-color:#FF6A1F;box-shadow:0 0 0 3px rgba(255,106,31,.14);
 }
-.parcel-map-shell{border-color:#D9D0C4;background:#E8E1D6}
-.parcel-map-toolbar{background:#FBF7EF;border-bottom-color:#E5DCCF}
-.parcel-map-toolbar button{border-color:#E5DCCF}
+.parcel-map-shell{border-color:#D9D0C2;background:#E8E1D6}
+.parcel-map-toolbar{background:#F8F3EA;border-bottom-color:#E4D9C9}
+.parcel-map-toolbar button{border-color:#E4D9C9;color:#17433F}
 .parcel-map-toolbar button:hover,.parcel-map-toolbar button.active{
-  background:#174B46;border-color:#174B46;
+  background:#013F3B;border-color:#013F3B;color:#F3EBDD;
 }
-.map-selection-status{background:#F8E9DC;border-color:#F2C49D;color:#8C4B22}
-.platform-section{background:#FBF7EF}
-.feature-card{border-color:#E5DCCF;box-shadow:0 8px 28px rgba(16,47,45,.04)}
-.feature-card:hover{border-color:#E47B32;box-shadow:0 14px 34px rgba(16,47,45,.09)}
-.workflow-section{background:#174B46}
-.workflow-intro h2 em{color:#F2A36A}
+.map-selection-status{background:#FCE4D5;border-color:#FFB184;color:#8B3D17}
+.platform-section{background:#F8F3EA}
+.feature-card{border-color:#E4D9C9;box-shadow:0 8px 28px rgba(1,50,48,.045)}
+.feature-card:hover{border-color:#FF6A1F;box-shadow:0 14px 34px rgba(1,50,48,.10)}
+.feature-large{background:#013F3B;border-color:#013F3B}
+.feature-icon{background:#FCE4D5;color:#013F3B}
+.workflow-section{background:#013F3B}
+.workflow-intro h2 em{color:#FF9A60}
 .sources-section{background:#F3EBDD}
-.source-row{border-color:#E5DCCF}
-.banking-section{background:#E8E4D9}
-.banking-visual{border-color:#E5DCCF;box-shadow:0 14px 40px rgba(16,47,45,.07)}
-.contact-section{background:#102F2D}
-.contact-copy h2 em{color:#F2A36A}
-.contact-card{border-color:rgba(242,196,157,.35)}
-.site-footer{background:#0B2422}
-.footer-mark .mark{background:#174B46;color:#F2A36A}
-html::before{background:linear-gradient(90deg,#E47B32,#F2A36A)}
+.source-row{border-color:#E4D9C9}
+.source-row:hover{color:#FF6A1F}
+.banking-section{background:#E9E1D4}
+.banking-visual{border-color:#E4D9C9;box-shadow:0 14px 40px rgba(1,50,48,.08)}
+.contact-section{background:#013230}
+.contact-copy h2 em{color:#FF9A60}
+.contact-card{background:rgba(1,63,59,.68);border-color:rgba(255,177,132,.4)}
+.site-footer{background:#012724}
+.footer-mark .mark{background:#013F3B;color:#FF9A60}
+html::before{background:linear-gradient(90deg,#FF6A1F,#FFB184)}
