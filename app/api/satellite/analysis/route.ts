@@ -213,7 +213,7 @@ export async function POST(request: Request) {
     let status: "ready" | "partial";
     if (!indices.configured) {
       status = "partial";
-      message = "Scene metadata is available, but raster statistics are not configured. Add CDSE_CLIENT_ID and CDSE_CLIENT_SECRET as server-side Vercel environment variables to calculate parcel NDVI/NDWI.";
+      message = "Scene metadata is available. Parcel-level NDVI and NDWI values are pending.";
     } else if (!indices.available) {
       status = "partial";
       message = indices.message;
