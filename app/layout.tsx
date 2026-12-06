@@ -1,11 +1,10 @@
- 
 import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Farmland Technologies | Land Intelligence",
+  title: "Farmland Technologies | Agricultural Credit Underwriting",
   description:
-    "Agricultural land intelligence and underwriting dossier prototype."
+    "Geospatial evidence assembly and preliminary agricultural land verification workflows for rural credit institutions."
 };
 
 export default function RootLayout({
