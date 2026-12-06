@@ -415,7 +415,7 @@ export default function Home() {
         </div>
         <div className="workspace-grid">
           <div className="workspace-panel location-panel">
-            <div className="panel-title"><span>01 / LOCATION HIERARCHY</span><b>LOCAL SEED DATA</b></div>
+            <div className="panel-title"><span>LOCATION HIERARCHY</span><b>LOCAL SEED DATA</b></div>
             <div className="select-grid">
               <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option>India</option></select></label>
               <label>State<select value="Andhra Pradesh" disabled><option>Andhra Pradesh</option></select></label>
@@ -427,7 +427,7 @@ export default function Home() {
             <p className="field-note">Preloaded examples: Kalavapudi, Kalla Mandal (West Godavari); Pedakakani, Pedakakani Mandal (Guntur). This is a limited local seed list, not a live LGD directory. Other mandals and villages require an official directory sync.</p>
             {geocodeStatus && <div className="inline-status">{geocodeStatus}</div>}
             <div className="panel-divider"></div>
-            <div className="panel-title"><span>02 / PARCEL GEOMETRY</span><b>WGS84 · USER-DEFINED</b></div>
+            <div className="panel-title"><span>PARCEL GEOMETRY</span><b>WGS84 · USER-DEFINED</b></div>
             <p className="map-instruction">Click three to five points on the satellite map to delineate the parcel boundary. The polygon is a review geometry and is not an official cadastral boundary.</p>
             <div className="map-status"><span className="status-dot"></span>{mapStatus}<span className="map-count">{points.length} / 5 VERTICES</span></div>
             <div className="map-frame"><div ref={mapNode} id="parcel-map" className="parcel-map"></div><div className="map-overlay-label">ESRI WORLD IMAGERY</div></div>
@@ -450,7 +450,7 @@ export default function Home() {
           </div>
 
           <aside className="workspace-panel evidence-panel">
-            <div className="panel-title"><span>03 / EVIDENCE REGISTER</span><b>REVIEW STATUS</b></div>
+            <div className="panel-title"><span>EVIDENCE REGISTER</span><b>REVIEW STATUS</b></div>
             <div className="evidence-row"><span className="evidence-icon">01</span><div><strong>1-B / Adangal record</strong><small>Manual verification required</small></div><span className="state-pending">PENDING</span></div>
             <div className="evidence-row"><span className="evidence-icon">02</span><div><strong>Survey / cadastral map</strong><small>Boundary reconciliation required</small></div><span className="state-pending">PENDING</span></div>
             <div className="evidence-row"><span className="evidence-icon">03</span><div><strong>AgriStack consent</strong><small>No consent API connected</small></div><span className="state-neutral">NOT CAPTURED</span></div>
