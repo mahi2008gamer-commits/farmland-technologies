@@ -754,3 +754,78 @@ button:disabled,.button:disabled{filter:none;box-shadow:none}
   .button::after,.nav-links a{transition:none!important;animation:none!important}
   .button:hover,.button:active{transform:none}
 }
+
+
+/* Premium location hierarchy interactions: state → district → mandal → village → pattadar. */
+.location-hierarchy .form-row label{
+  position:relative;
+  animation:location-field-enter .48s cubic-bezier(.2,.8,.2,1) both;
+}
+.location-hierarchy .form-row:nth-child(2) label:first-child{animation-delay:.035s}
+.location-hierarchy .form-row:nth-child(2) label:last-child{animation-delay:.075s}
+@keyframes location-field-enter{
+  from{opacity:.72;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.location-hierarchy select,
+.search-card .pattadar-input{
+  appearance:none;
+  -webkit-appearance:none;
+  background-color:#FFFDFA;
+  border:1px solid #D9D0C2;
+  border-radius:7px;
+  color:#013230;
+  box-shadow:0 2px 8px rgba(1,50,48,.035);
+  transition:border-color .24s ease,background-color .24s ease,color .24s ease,
+    box-shadow .28s ease,transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.location-hierarchy label:has(select)::after{
+  content:"";
+  position:absolute;
+  right:15px;
+  bottom:18px;
+  width:7px;height:7px;
+  border-right:1.8px solid #176B61;
+  border-bottom:1.8px solid #176B61;
+  transform:rotate(45deg);
+  pointer-events:none;
+  transition:transform .24s ease,border-color .24s ease;
+}
+.location-hierarchy label:has(select:focus)::after{
+  transform:translateY(3px) rotate(225deg);
+  border-color:#FF6A1F;
+}
+.location-hierarchy select:focus,
+.search-card .pattadar-input:focus{
+  outline:none;
+  border-color:#FF6A1F;
+  background:#FFFFFF;
+  box-shadow:0 0 0 3px rgba(255,106,31,.13),0 8px 20px rgba(1,50,48,.07);
+  transform:translateY(-1px);
+}
+.location-hierarchy select:active{transform:scale(.995)}
+.location-hierarchy select.location-select-selected{
+  animation:location-choice-confirm .52s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes location-choice-confirm{
+  0%{background:#FFFDFA;border-color:#D9D0C2;box-shadow:0 0 0 0 rgba(255,106,31,0)}
+  35%{background:#FFF0E7;border-color:#FF6A1F;box-shadow:0 0 0 4px rgba(255,106,31,.13)}
+  100%{background:#FFFDFA;border-color:#D9D0C2;box-shadow:0 2px 8px rgba(1,50,48,.035)}
+}
+.location-hierarchy select:disabled{
+  opacity:.58;cursor:not-allowed;background-color:#F1EADF;
+}
+.search-card .pattadar-input{appearance:auto;-webkit-appearance:auto}
+.search-card .pattadar-input:focus{border-color:#FF6A1F}
+@media(hover:hover){
+  .location-hierarchy select:not(:disabled):hover,
+  .search-card .pattadar-input:hover{
+    border-color:#176B61;
+    box-shadow:0 4px 14px rgba(1,50,48,.075);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .location-hierarchy .form-row label{animation:none}
+  .location-hierarchy select,.search-card .pattadar-input{transition:none}
+  .location-hierarchy select.location-select-selected{animation:none;border-color:#FF6A1F}
+}
