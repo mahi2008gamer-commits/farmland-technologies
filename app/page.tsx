@@ -259,7 +259,7 @@ export default function Home() {
           <div className="hero-visual orbital-hero-visual" aria-label="Orbital Earth concept visual highlighting Andhra Pradesh">
             <div className="visual-topline"><span>LAND INTELLIGENCE / CONCEPT</span><span>ANDHRA PRADESH · INDIA</span></div>
             <div className="orbital-image-wrap"><img src="https://i.postimg.cc/2y7MwKYf/file-0000000079788211a8568bd7c0fe9625.png" alt="Illustrative Andhra Pradesh land-intelligence map graphic; not live satellite imagery" fetchPriority="high" decoding="async" /></div>
-            <div className="visual-caption"><span>ILLUSTRATIVE CONCEPT VISUAL</span><span>NOT A LIVE SATELLITE SCENE</span></div>
+            
           </div>
         </div>
         <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
