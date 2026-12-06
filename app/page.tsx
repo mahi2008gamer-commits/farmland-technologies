@@ -345,7 +345,6 @@ export default function Home() {
         <div className="banking-copy"><div className="eyebrow">04 / INSTITUTIONAL WORKSPACE</div><h2>A clearer process<br /><em>for lending teams.</em></h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual">
           <div className="bank-panel-top"></div>
-          <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
           <div className="sample-dossier-heading"><div><small>VILLAGE / DISTRICT</small><strong>Pedakakani · Guntur</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
           <div className="sample-dossier-grid">
             <div><small>SURVEY NUMBER</small><strong>142/2A</strong></div>
