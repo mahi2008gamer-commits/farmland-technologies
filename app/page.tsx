@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import PortalsTable from "./components/PortalsTable";
+import { LOCAL_ADMIN_HIERARCHY, SAMPLE_PARCEL } from "./data/locations";
 import Navbar from "./components/Navbar";
 
 type ParcelGeometry = { type: "Polygon"; coordinates: number[][][] };
@@ -206,7 +207,7 @@ export default function Home() {
       longitude: "80.4365",
       pattadarName: "Sample Pattadar (DEMO)"
     });
-    const demoArea = boxAround(16.3067, 80.4365, 0.5);
+    const demoArea: ParcelGeometry = { type: "Polygon", coordinates: [[...SAMPLE_PARCEL.coordinates]] };
     setSelectedGeometry(demoArea);
     setSatellite(null);
     setStatus("demo");
@@ -214,13 +215,13 @@ export default function Home() {
     setReportId("FT-DEMO-1422A");
     setReportOpen(true);
     setActiveReportTab(1);
-    fetch("/api/satellite/analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ latitude: 16.3067, longitude: 80.4365, geometry: demoArea }) })
+    fetch("/api/satellite/analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ latitude: SAMPLE_PARCEL.center.lat, longitude: SAMPLE_PARCEL.center.lon, geometry: demoArea }) })
       .then((response) => response.json()).then((result) => setSatellite(result))
       .catch(() => setSatellite({ status: "unavailable", message: "Satellite analysis is unavailable for this sample preview." }));
   }
 
   const reportSections = useMemo(() => [
-    { id: 1, title: "Land identity", subtitle: "Survey reference & source status" },
+    { id: 1, title: "Land identity", subtitle: "Survey sub-division & source status" },
     { id: 2, title: "Record verification", subtitle: "1-B, Adangal & ownership checks" },
     { id: 3, title: "Parcel map", subtitle: "Cadastral boundary & map evidence" }
   ], []);
@@ -250,9 +251,9 @@ export default function Home() {
             <div className="parcel-map-block">
               <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Outline the area</h4><p>Mark 2–5 points on the map to outline the area you want to review.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
               <ParcelMap selectedGeometry={selectedGeometry} initialCenter={locationMapCenter || stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} initialZoom={locationMapZoom} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
-              <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b>{form.latitude}, {form.longitude}</b> · The map and satellite analysis use this selected outline.</> : "No area selected. Select an area on the map to continue."}</div>
+              <div className="selected-area-meta">{selectedGeometry ? <>Selected area centre: <b className="mono">{form.latitude}, {form.longitude}</b> · The map and satellite analysis use this selected outline.</> : "No area selected. Select an area on the map to continue."}</div>
             </div>
-            <div className="form-row"><label>Pattadar / Survey Reference · optional <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Survey no. / reference only" /></label><div className="coordinate-hint">Selected area · WGS84 coordinates</div></div>
+            <div className="form-row"><label>Pattadar / Survey Reference · optional <input value={form.pattadarName} onChange={(e) => update("pattadarName", e.target.value)} placeholder="Survey no. / reference only" /></label><div className="coordinate-hint">WGS84 coordinates · GPS precision</div></div>
             <div className="privacy-note"><Icon name="shield" /><span>Use a survey reference only. Do not enter Aadhaar or sensitive IDs. The drawn polygon is a working boundary, not a certified FMB extract.</span></div>
             <div className="form-actions">
               <button className="button button-dark" type="submit" disabled={status === "checking"}>{status === "checking" ? "Checking sources…" : "Prepare Verification Dossier"} <Icon name="arrow" /></button>
@@ -362,17 +363,17 @@ const stateMapCenters: Record<string, { lat: number; lon: number }> = {
 };
 
 function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange: (next: Partial<SearchForm>) => void; onZoom: (center: { lat: number; lon: number }, zoom: number) => void }) {
-  const [states, setStates] = useState<LocationOption[]>([]);
+  const [states, setStates] = useState<LocationOption[]>(INDIA_STATES_AND_UTS.map(name => ({ code: LOCAL_ADMIN_HIERARCHY[name] ? "local:" + name : "manual:" + name, name })));
   const [districts, setDistricts] = useState<LocationOption[]>([]);
   const [subdistricts, setSubdistricts] = useState<LocationOption[]>([]);
   const [villages, setVillages] = useState<LocationOption[]>([]);
-  const [stateCode, setStateCode] = useState("");
+  const [stateCode, setStateCode] = useState("local:Andhra Pradesh");
   const [districtCode, setDistrictCode] = useState("");
   const [subdistrictCode, setSubdistrictCode] = useState("");
   const [manualDistrict, setManualDistrict] = useState(false);
   const [manualSubdistrict, setManualSubdistrict] = useState(false);
   const [manualVillage, setManualVillage] = useState(false);
-  const [loading, setLoading] = useState({ states: true, districts: false, subdistricts: false, villages: false });
+  const [loading, setLoading] = useState({ states: false, districts: false, subdistricts: false, villages: false });
   const [error, setError] = useState("");
 
   const zoomToLocation = async (level: "district" | "mandal" | "village", parts: { state?: string; district?: string; mandal?: string; village?: string }) => {
@@ -425,7 +426,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   }, []);
 
   useEffect(() => {
-    if (!stateCode || stateCode.startsWith("manual:")) return;
+    if (!stateCode || stateCode.startsWith("manual:") || stateCode.startsWith("local:")) return;
     let alive = true;
     setLoading(v => ({ ...v, districts: true }));
     setManualDistrict(false);
@@ -444,7 +445,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   }, [stateCode]);
 
   useEffect(() => {
-    if (!districtCode || districtCode.startsWith("manual:")) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
+    if (districtCode.startsWith("local:") && stateCode.startsWith("local:")) { const stateName=stateCode.slice(6), districtName=districtCode.slice(6); const rows=Object.keys(LOCAL_ADMIN_HIERARCHY[stateName]?.[districtName] || {}).map(name=>({code:"local:"+name,name})); setSubdistricts(rows); setManualSubdistrict(false); setManualVillage(false); setSubdistrictCode(""); setVillages([]); return; }\n    if (!districtCode || districtCode.startsWith("manual:")) { setSubdistricts([]); setSubdistrictCode(""); setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, subdistricts: true }));
     setManualSubdistrict(false);
@@ -463,7 +464,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
   }, [districtCode]);
 
   useEffect(() => {
-    if (!subdistrictCode || subdistrictCode.startsWith("manual:")) { setVillages([]); return; }
+    if (subdistrictCode.startsWith("local:") && stateCode.startsWith("local:") && districtCode.startsWith("local:")) { const names=LOCAL_ADMIN_HIERARCHY[stateCode.slice(6)]?.[districtCode.slice(6)]?.[subdistrictCode.slice(6)] || []; setVillages(names.map(name=>({code:"local:"+name,name}))); setManualVillage(false); return; }\n    if (!subdistrictCode || subdistrictCode.startsWith("manual:")) { setVillages([]); return; }
     let alive = true;
     setLoading(v => ({ ...v, villages: true }));
     setManualVillage(false);
