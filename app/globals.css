@@ -933,3 +933,67 @@ button:disabled,.button:disabled{filter:none;box-shadow:none}
 @media(prefers-reduced-motion:reduce){
  .parcel-map-toolbar *, .parcel-map-vertex,.parcel-map-instruction{animation:none!important;transition:none!important}
 }
+
+
+/* Compact map toolbar: one clean control strip with restrained micro-interactions. */
+.parcel-map-toolbar.map-toolbar-compact{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 12px;background:#F3EBDD;border-bottom:1px solid rgba(1,50,48,.12);
+}
+.map-toolbar-compact .map-base-toggle{
+  flex:0 0 auto;display:flex;gap:3px;padding:3px;border:1px solid rgba(1,50,48,.12);
+  border-radius:8px;background:#E9E1D4;
+}
+.map-toolbar-compact .map-base-toggle button{
+  min-height:33px;padding:7px 10px;border-radius:6px;font-size:10px;
+  transition:background .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+.map-toolbar-compact .map-base-toggle button.active{
+  background:#013230;color:#F3EBDD;box-shadow:0 2px 7px rgba(1,50,48,.16);
+}
+.map-toolbar-compact .map-actions{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+.map-toolbar-compact .map-actions button{
+  min-height:34px;padding:7px 10px;border-radius:7px;font-size:10px;
+}
+.map-toolbar-compact .map-actions .map-select-button{
+  background:#013230;color:#F3EBDD;border-color:#013230;
+}
+.map-toolbar-compact .map-actions .map-select-button.active{
+  background:#FF6A1F;border-color:#FF6A1F;color:#fff;
+  box-shadow:0 3px 12px rgba(255,106,31,.2);
+}
+.map-toolbar-compact .point-count-control{
+  min-height:34px;gap:6px;padding:3px 6px 3px 9px;border-radius:7px;
+  font:600 10px "DM Sans",sans-serif;letter-spacing:0;
+}
+.map-toolbar-compact .point-count-control select{height:25px;min-width:36px}
+.map-toolbar-compact .point-progress{min-height:32px;padding:4px 8px;font-size:10px}
+.map-toolbar-compact .point-progress-label{display:none}
+.map-toolbar-compact .map-utility-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.map-toolbar-compact .map-zoom-controls{padding:2px;gap:2px;border-radius:7px}
+.map-toolbar-compact .map-actions .map-zoom-controls button,
+.map-toolbar-compact .map-utility-actions .map-zoom-controls button{
+  width:27px;min-height:27px;font-size:16px
+}
+.map-toolbar-compact .map-utility-actions .map-reset-button{
+  width:33px;min-height:33px;padding:0;border:1px solid rgba(1,50,48,.13);
+  border-radius:7px;background:#FFFDFA;color:#013230;font-size:17px;
+}
+.map-toolbar-compact .map-utility-actions .map-reset-button:hover{
+  background:#FF6A1F;color:#fff;border-color:#FF6A1F;transform:rotate(-18deg);
+}
+.map-toolbar-compact .map-actions button:disabled{opacity:.4}
+@media(max-width:700px){
+ .parcel-map-toolbar.map-toolbar-compact{flex-wrap:wrap;gap:8px;padding:9px}
+ .map-toolbar-compact .map-base-toggle{flex:1}
+ .map-toolbar-compact .map-base-toggle button{flex:1}
+ .map-toolbar-compact .map-actions{order:3;flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap}
+ .map-toolbar-compact .map-utility-actions{margin-left:auto}
+}
+@media(max-width:390px){
+ .map-toolbar-compact .map-actions .map-select-button{flex:1}
+ .map-toolbar-compact .point-count-control{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .map-toolbar-compact *{transition:none!important;animation:none!important}
+}
