@@ -9,6 +9,8 @@ type SearchForm = {
   district: string;
   mandal: string;
   village: string;
+  surveyNumber: string;
+  cultivatedExtent: string;
   latitude: string;
   longitude: string;
   pattadarName: string;
@@ -58,6 +60,8 @@ const initialForm: SearchForm = {
   district: "",
   mandal: "",
   village: "",
+  surveyNumber: "",
+  cultivatedExtent: "",
   latitude: "",
   longitude: "",
   pattadarName: ""
@@ -173,7 +177,7 @@ export default function Home() {
       fetch("/api/land-records/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ state: form.state, district: form.district, mandal: form.mandal, village: form.village, selectedGeometry })
+        body: JSON.stringify({ state: form.state, district: form.district, mandal: form.mandal, village: form.village, surveyNumber: form.surveyNumber, cultivatedExtent: form.cultivatedExtent, selectedGeometry })
       }).catch(() => null),
       fetch("/api/satellite/analysis", {
         method: "POST",
@@ -193,7 +197,7 @@ export default function Home() {
   }
 
   function loadDemo() {
-    setForm({ state: "Andhra Pradesh", district: "", mandal: "", village: "", latitude: "16.500000", longitude: "80.600000", pattadarName: "" });
+    setForm({ state: "Andhra Pradesh", district: "", mandal: "", village: "", surveyNumber: "142/2A", cultivatedExtent: "3.40", latitude: "16.500000", longitude: "80.600000", pattadarName: "" });
     const demoArea = boxAround(16.5, 80.6, 0.5);
     setSelectedGeometry(demoArea);
     setSatellite({ status: "ready", message: "Illustrative sample telemetry for product demonstration.", source: "Illustrative sample", ndviMean: 0.78, ndwiMean: 0.42, areaSqKm: 3.40 });
@@ -218,9 +222,9 @@ export default function Home() {
   }
 
   const reportSections = useMemo(() => [
-    { id: 1, title: "Land identity", subtitle: "Survey reference & source status" },
-    { id: 2, title: "Record verification", subtitle: "1-B, Adangal & ownership checks" },
-    { id: 3, title: "Parcel map", subtitle: "Cadastral boundary & map evidence" }
+    { id: 1, title: "Parcel summary", subtitle: "Consent, lien and farmland score" },
+    { id: 2, title: "Parcel map", subtitle: "Boundary and NDVI / NDWI telemetry" },
+    { id: 3, title: "Crop continuity", subtitle: "Seasonal records and officer sign-off" }
   ], []);
 
   return (
@@ -283,6 +287,7 @@ export default function Home() {
               setSatellite(null);
               if (status !== "idle") { setStatus("idle"); setMessage(""); }
             }} />
+            <div className="form-row"><label>Survey Number<input value={form.surveyNumber} onChange={(e) => update("surveyNumber", e.target.value)} placeholder="Enter survey number" /></label><label>Cultivated Extent (Acres)<input inputMode="decimal" value={form.cultivatedExtent} onChange={(e) => update("cultivatedExtent", e.target.value)} placeholder="Enter acres" /></label></div>
             <div className="parcel-map-block">
               <div className="parcel-map-heading"><div><span className="step-label">SELECT PARCEL AREA</span><h4>Outline the area</h4><p>Mark 2–5 points on the map to outline the area you want to review.</p></div><span className="map-selection-status">{selectedGeometry ? "AREA SELECTED" : "NO AREA SELECTED"}</span></div>
               <ParcelMap selectedGeometry={selectedGeometry} initialCenter={locationMapCenter || stateMapCenters[form.state] || { lat: 16.45, lon: 80.55 }} initialZoom={locationMapZoom} onSelect={(geometry, center) => { setSelectedGeometry(geometry); setForm(current => ({ ...current, latitude: center.lat.toFixed(6), longitude: center.lon.toFixed(6) })); setSatellite(null); }} />
@@ -372,7 +377,7 @@ export default function Home() {
         <div className="banking-visual">
           <div className="bank-panel-top"><span>ILLUSTRATIVE VERIFICATION DOSSIER</span><span className="review-status">SAMPLE RECORD</span></div>
           <div className="sample-dossier-banner">EXAMPLE DATA · NOT AN OFFICIAL LAND RECORD</div>
-          <div className="sample-dossier-heading"><div><small>SURVEY NUMBER</small><strong>142/2A</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
+          <div className="sample-dossier-heading"><div><small>SAMPLE RECORD</small><strong>Illustrative parcel</strong></div><div><small>STATE</small><strong>Andhra Pradesh</strong></div></div>
           <div className="sample-dossier-grid">
             <div><small>SURVEY NUMBER</small><strong>142/2A</strong></div>
             <div><small>CULTIVATED EXTENT</small><strong>3.40 Acres</strong></div>
@@ -385,7 +390,7 @@ export default function Home() {
 
             <section className="contact-section" id="contact">
         <div className="contact-copy">
-          <div className="eyebrow">06 / CONTACT FARMLAND TECHNOLOGIES</div>
+          <div className="eyebrow">CONTACT FARMLAND TECHNOLOGIES</div>
           <h2>Contact the Farmland Technologies team</h2>
           <p>For product information, institutional enquiries or partnership discussions, get in touch with the Farmland Technologies team.</p>
         </div>
@@ -814,8 +819,8 @@ function ReportPage({ form, page, status, reportId, satellite, selectedGeometry 
       <div><small>DISTRICT</small><strong>{demo ? "Not specified in sample" : form.district || "Pending"}</strong></div>
       <div><small>MANDAL</small><strong>{demo ? "Not specified in sample" : form.mandal || "Pending"}</strong></div>
       <div><small>VILLAGE</small><strong>{demo ? "Not specified in sample" : form.village || "Pending"}</strong></div>
-      <div><small>SURVEY NUMBER</small><strong>{demo ? "142/2A" : "Pending official record match"}</strong></div>
-      <div><small>CULTIVATED EXTENT (ACRES)</small><strong>{demo ? "3.40" : "Pending official record match"}</strong></div>
+      <div><small>SURVEY NUMBER</small><strong>{form.surveyNumber || "Pending official record match"}</strong></div>
+      <div><small>CULTIVATED EXTENT (ACRES)</small><strong>{form.cultivatedExtent ? form.cultivatedExtent + " Acres" : "Pending official record match"}</strong></div>
       <div><small>PARCEL CENTER</small><strong>{form.latitude || "—"}, {form.longitude || "—"}</strong></div>
       <div><small>REVIEW REFERENCE</small><strong>{reportId || "Pending"}</strong></div>
     </div>
