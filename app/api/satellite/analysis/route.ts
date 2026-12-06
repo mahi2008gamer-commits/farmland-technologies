@@ -52,7 +52,7 @@ async function getCopernicusToken(clientId: string, clientSecret: string) {
     cache: "no-store",
     signal: AbortSignal.timeout(12000)
   });
-  if (!response.ok) throw new Error("Copernicus authentication failed (HTTP " + response.status + "). Check the server-side OAuth credentials.");
+  if (!response.ok) throw new Error("Satellite service authentication could not be completed. Please retry later.");
   const result = await response.json();
   if (typeof result.access_token !== "string") throw new Error("Copernicus did not return an access token.");
   return result.access_token as string;
