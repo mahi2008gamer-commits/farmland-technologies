@@ -2,18 +2,19 @@
 
 :root {
   color-scheme: light;
-  --forest-950:#0b241b;
-  --forest-900:#103b2d;
-  --forest-800:#174c39;
-  --forest-700:#23634a;
-  --ivory-50:#fafaf6;
-  --ivory-100:#f3f2e9;
-  --sage-300:#b9c7b8;
-  --ink-900:#18231d;
-  --slate-600:#66736b;
-  --gold-500:#b99a58;
-  --gold-200:#e5d7b4;
-  --line:#dfe5dc;
+  /* Morning Dew palette: aqua, mint and soft neutral greys */
+  --forest-950:#203536;
+  --forest-900:#2d4b4c;
+  --forest-800:#3d6664;
+  --forest-700:#56827d;
+  --ivory-50:#f8fbfa;
+  --ivory-100:#eef7f5;
+  --sage-300:#AFEEEE;
+  --ink-900:#202b2c;
+  --slate-600:#657273;
+  --gold-500:#78b99a;
+  --gold-200:#ADEBB3;
+  --line:#C4C4C4;
   --white:#fff;
   --info:#426b7a;
   --warning:#94672b;
@@ -581,3 +582,35 @@ html::before{
   }
   .site-nav{transition:none}
 }
+
+
+/* Morning Dew palette application */
+:root{
+  --white:#fff;
+  --shadow-soft:0 18px 55px rgba(32,53,54,.09);
+}
+:focus-visible{outline-color:#78b99a}
+::selection{background:#AFEEEE;color:#203536}
+.site-nav{background:rgba(248,251,250,.95);border-bottom-color:rgba(45,75,76,.16)}
+.site-nav.nav-scrolled{background:rgba(248,251,250,.97);border-bottom-color:rgba(45,75,76,.2)}
+.nav-links{background:#f8fbfa}
+.nav-links a:hover{background:rgba(175,238,238,.28)}
+.hero:before{background:radial-gradient(ellipse at 8% 10%,rgba(173,235,179,.2),transparent 42%),linear-gradient(120deg,transparent 54%,rgba(175,238,238,.07) 54.2%,transparent 54.5%)}
+.hero-visual{background:#2d4b4c}
+.orbital-image-wrap{background:#203536}
+.hero h1 em,.section-intro h2 em,.platform-heading h2 em,.workflow-intro h2 em,.sources-heading h2 em,.banking-copy h2 em,.contact-copy h2 em,.report-heading h2 em,.dossier-sheet h3 em{color:#ADEBB3}
+.hero-proof .proof-icon,.hero-bottom{border-color:rgba(175,238,238,.3)}
+.search-section{background:#eef7f5;border-bottom-color:#D3D3D3}
+.search-card,.feature-card:not(.feature-large),.contact-card{border-color:#C4C4C4}
+.feature-wide{background:#e8f7f3}
+.feature-icon{background:#e3f7f4;color:#3d6664}
+.feature-large{background:#2d4b4c;border-color:#2d4b4c}
+.parcel-map-shell{background:#D3D3D3;border-color:#C4C4C4}
+.parcel-map-toolbar{background:#f3f8f7;border-bottom-color:#C4C4C4}
+.parcel-map-toolbar button{border-color:#C4C4C4}
+.map-selection-status{background:#e9faf5;border-color:#ADEBB3;color:#355b54}
+.privacy-note{background:#eaf8f4;border-color:#C4C4C4}
+.contact-section{background:#2d4b4c}
+.contact-card{background:rgba(32,53,54,.58)}
+.site-footer{background:#203536}
+html::before{background:linear-gradient(90deg,#AFEEEE,#ADEBB3)}
