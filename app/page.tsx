@@ -95,6 +95,7 @@ export default function Home() {
   const [selectedGeometry, setSelectedGeometry] = useState<ParcelGeometry | null>(null);
   const [locationMapCenter, setLocationMapCenter] = useState<{ lat: number; lon: number } | null>(null);
   const [locationMapZoom, setLocationMapZoom] = useState(8);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const hasLocation = Boolean(selectedGeometry);
 
@@ -229,15 +230,17 @@ export default function Home() {
           <span className="mark">F</span>
           <span className="wordmark-copy"><strong>FARMLAND</strong><small>TECHNOLOGIES</small></span>
         </a>
-        <div className="nav-links" id="site-menu">
-          <a href="#home">Home</a>
-          <a href="#platform">Platform</a>
-          <a href="#land-search">Land Intelligence / 01</a>
-          <a href="#workflow">How it works</a>
-          <a href="#banking">For banks</a>
-          <a href="#contact">Contact Us</a>
+        <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
+          <span>{menuOpen ? "CLOSE" : "MENU"}</span><i className={menuOpen ? "menu-icon menu-icon-open" : "menu-icon"}><b></b><b></b></i>
+        </button>
+        <div className={menuOpen ? "nav-links nav-links-open" : "nav-links"} id="site-menu" aria-hidden={!menuOpen}>
+          <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
+          <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
+          <a href="#land-search" onClick={() => setMenuOpen(false)}>Land Intelligence / 01</a>
+          <a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a>
+          <a href="#banking" onClick={() => setMenuOpen(false)}>For banks</a>
+          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact Us</a>
         </div>
-        <a className="nav-cta" href="#land-search">Open land search <Icon name="arrow" /></a>
       </nav>
 
       <section className="hero" id="home">
