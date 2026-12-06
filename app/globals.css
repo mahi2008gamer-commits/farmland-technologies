@@ -525,7 +525,7 @@ main{overflow:clip}
 }
 
 
-/* Refined scroll experience: subtle one-time reveals and a restrained progress cue. */
+/* Refined scroll experience: repeatable viewport reveals and a restrained progress cue. */
 html::before{
   content:"";
   position:fixed;
