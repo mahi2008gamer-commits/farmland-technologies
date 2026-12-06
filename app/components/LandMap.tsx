@@ -1,72 +1,14 @@
-
 "use client";
-
-import { useState } from "react";
-
-export default function LandMap() {
-  const [zoom, setZoom] = useState(1);
-
-  return (
-    <section className="land-map-card">
-      <h2>Interactive Land Map</h2>
-      <p>Sample agricultural parcel visualization</p>
-
-      <div className="land-map-container">
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            transform: `scale(${zoom})`,
-            transition: "transform 0.2s",
-            display: "grid",
-            placeItems: "center",
-          }}
-        >
-          <svg viewBox="0 0 400 280" width="100%" height="100%">
-            <rect width="400" height="280" fill="#e8f0e9" />
-            <path
-              d="M45 45 L340 35 L365 230 L65 245 Z"
-              fill="#d5e8cf"
-              stroke="#ffffff"
-              strokeWidth="4"
-            />
-            <path
-              d="M110 75 L285 65 L315 195 L125 210 Z"
-              fill="#72bd7b"
-              fillOpacity="0.5"
-              stroke="#176b45"
-              strokeWidth="4"
-              strokeLinejoin="round"
-            />
-            <text x="210" y="135" textAnchor="middle"
-              fontSize="15" fill="#145c37" fontWeight="bold">
-              SAMPLE PARCEL
-            </text>
-            <text x="210" y="155" textAnchor="middle"
-              fontSize="10" fill="#145c37">
-              Illustrative boundary
-            </text>
-          </svg>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
-        <button onClick={() => setZoom(Math.min(zoom + 0.15, 1.8))}>
-          + Zoom
-        </button>
-        <button onClick={() => setZoom(Math.max(zoom - 0.15, 0.7))}>
-          - Zoom
-        </button>
-        <button onClick={() => setZoom(1)}>
-          Reset
-        </button>
-      </div>
-
-      <p className="land-map-note">
-        Demo visualization only. Not an actual GPS location
-        or government-verified survey boundary.
-      </p>
-    </section>
-  );
+import { useMemo, useState } from "react";
+import { SAMPLE_PARCEL } from "../data/locations";
+import { polygonMetrics } from "../utils/geo";
+type Point={lat:number;lng:number};
+export default function LandMap({onChange}:{onChange?:(points:Point[])=>void}){
+ const [points,setPoints]=useState<Point[]>(SAMPLE_PARCEL.coordinates.slice(0,-1).map(([lng,lat])=>({lat,lng})));
+ const [base,setBase]=useState<"satellite"|"street">("satellite");
+ const metrics=useMemo(()=>polygonMetrics(points),[points]);
+ const commit=(next:Point[])=>{setPoints(next);onChange?.(next)};
+ const addPoint=()=>{const last=points[points.length-1]??{lat:SAMPLE_PARCEL.center.lat,lng:SAMPLE_PARCEL.center.lon};commit([...points,{lat:last.lat+0.0003,lng:last.lng+0.0003}]);};
+ const vertices=points.map((p,i)=>({x:55+(i%2)*290,y:45+Math.floor(i/2)*130}));
+ return <section className="land-map-card"><div className="land-map-heading"><div><span className="step-label">WGS84 PARCEL VIEW</span><h3>Boundary workspace</h3></div><div className="map-base-toggle"><button type="button" className={base==="satellite"?"active":""} onClick={()=>setBase("satellite")}>Satellite</button><button type="button" className={base==="street"?"active":""} onClick={()=>setBase("street")}>Street</button></div></div><div className={"land-map-container "+base}><svg viewBox="0 0 400 280" role="img" aria-label="Illustrative parcel polygon map"><path d="M0 70H400M0 140H400M0 210H400M80 0V280M160 0V280M240 0V280M320 0V280" stroke="currentColor" opacity=".12" strokeDasharray="3 5"/><polygon points={vertices.map(v=>v.x+","+v.y).join(" ")} fill="#16653425" stroke="#166534" strokeWidth="3"/>{vertices.map((v,i)=><g key={i}><circle cx={v.x} cy={v.y} r="11" fill="#fff" stroke="#166534" strokeWidth="2"/><text x={v.x} y={v.y+4} textAnchor="middle" fontSize="10" fill="#0F291E">{i+1}</text></g>)}</svg><span className="map-preview-label">SAMPLE PARCEL · NOT A CADASTRAL EXTRACT</span></div><div className="land-map-actions"><button type="button" onClick={addPoint}>Add vertex</button><button type="button" disabled={!points.length} onClick={()=>commit(points.slice(0,-1))}>Undo last point</button><button type="button" onClick={()=>commit([])}>Reset</button><strong className="mono">{metrics.acres.toFixed(3)} acres · {metrics.hectares.toFixed(3)} ha · {metrics.cents.toFixed(1)} cents</strong></div></section>;
 }
-
