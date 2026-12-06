@@ -688,3 +688,69 @@ html::before{background:linear-gradient(90deg,#AFEEEE,#ADEBB3)}
 .site-footer{background:#012724}
 .footer-mark .mark{background:#F3EBDD;color:#013230}
 html::before{background:linear-gradient(90deg,#013230,#FF6A1F)}
+
+
+/* Interactive button feedback: deep teal / cream / orange brand system. */
+:root{
+  --forest-950:#013230;--forest-900:#013230;--forest-800:#07534D;--forest-700:#176B61;
+  --ivory-50:#F3EBDD;--ivory-100:#F8F3EA;--gold-500:#FF6A1F;--gold-200:#FFB184;
+  --line:#E4D9C9;--ink-900:#183431;--white:#FFFDFA;
+}
+:where(button,.button,[role="button"],input[type="submit"],input[type="button"]){
+  -webkit-tap-highlight-color:transparent;
+  transform:translateZ(0);
+  transition:
+    color .22s ease,background-color .22s ease,border-color .22s ease,
+    box-shadow .26s ease,transform .26s cubic-bezier(.2,.8,.2,1),
+    filter .22s ease;
+}
+:where(button,.button,[role="button"],input[type="submit"],input[type="button"]):not(:disabled):hover{
+  filter:saturate(1.08);
+}
+:where(button,.button,[role="button"],input[type="submit"],input[type="button"]):not(:disabled):active{
+  transform:translateY(1px) scale(.975);
+  filter:brightness(.93) saturate(1.12);
+  box-shadow:0 2px 8px rgba(1,50,48,.16);
+}
+:where(button,.button,[role="button"],input[type="submit"],input[type="button"]):focus-visible{
+  outline:3px solid rgba(255,106,31,.48);
+  outline-offset:3px;
+  box-shadow:0 0 0 5px rgba(255,106,31,.12);
+}
+.button{
+  position:relative;isolation:isolate;overflow:hidden;
+  transition:color .24s ease,background-color .24s ease,border-color .24s ease,
+    box-shadow .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),filter .24s ease;
+}
+.button::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(110deg,transparent 18%,rgba(255,255,255,.24) 48%,transparent 78%);
+  transform:translateX(-125%);transition:transform .55s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+}
+.button:hover::after{transform:translateX(125%)}
+.button-light{background:#F3EBDD;color:#013230;border-color:#F3EBDD}
+.button-light:hover{background:#FF6A1F;border-color:#FF6A1F;color:#fff;box-shadow:0 9px 24px rgba(255,106,31,.24)}
+.button-dark{background:#013230;color:#F3EBDD;border-color:#013230}
+.button-dark:hover{background:#FF6A1F;border-color:#FF6A1F;color:#fff;box-shadow:0 9px 24px rgba(255,106,31,.24)}
+.button-outline{background:transparent;color:#013230;border-color:rgba(1,50,48,.32)}
+.button-outline:hover{background:#013230;border-color:#013230;color:#F3EBDD;box-shadow:0 8px 20px rgba(1,50,48,.16)}
+.demo-button,.parcel-map-toolbar button,.menu-toggle{
+  transition:color .22s ease,background-color .22s ease,border-color .22s ease,
+    box-shadow .26s ease,transform .26s cubic-bezier(.2,.8,.2,1);
+}
+.demo-button:hover{color:#FF6A1F}
+.parcel-map-toolbar button:not(:disabled):hover,
+.parcel-map-toolbar button:not(:disabled).active{
+  background:#FF6A1F;border-color:#FF6A1F;color:#fff;
+  box-shadow:0 5px 14px rgba(255,106,31,.2);
+}
+.menu-toggle:hover,.menu-toggle-active{background:#013230;border-color:#013230;color:#F3EBDD}
+.nav-links a{transition:color .22s ease,background-color .22s ease,padding .22s ease,transform .22s ease}
+.nav-links a:active{background:rgba(255,106,31,.13);color:#FF6A1F;transform:translateX(3px)}
+button:disabled,.button:disabled{filter:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  :where(button,.button,[role="button"],input[type="submit"],input[type="button"]),
+  .button::after,.nav-links a{transition:none!important;animation:none!important}
+  .button:hover,.button:active{transform:none}
+}
