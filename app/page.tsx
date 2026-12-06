@@ -96,6 +96,7 @@ export default function Home() {
   const [locationMapCenter, setLocationMapCenter] = useState<{ lat: number; lon: number } | null>(null);
   const [locationMapZoom, setLocationMapZoom] = useState(8);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSampleIndex, setActiveSampleIndex] = useState(0);
 
   const hasLocation = Boolean(selectedGeometry);
 
@@ -380,25 +381,37 @@ export default function Home() {
       <section className="banking-section" id="banking">
         <div className="banking-copy"><div className="eyebrow">04 / INSTITUTIONAL WORKSPACE</div><h2>A clearer process<br /><em>for lending teams.</em></h2><p>Give banks, NBFCs and agricultural-finance teams one place to review location details, a selected map area and the sources still to be checked.</p><a className="button button-light" href="#land-search">Explore the workflow <Icon name="arrow" /></a></div>
         <div className="banking-visual sample-deck-wrap">
-          <div className="sample-deck-head"><div><span className="sample-deck-kicker">ILLUSTRATIVE PARCEL PROFILES</span><strong>Explore sample reviews</strong><small>Five demo cards · values are fictional, not live satellite observations.</small></div><span className="sample-deck-count">05 <i>/</i> 05</span></div>
-          <div className="sample-card-grid">
-            {[
-              { id:"01", village:"Pedakakani", district:"Guntur", survey:"142/2A", time:"28 Nov 2026 · 10:30 IST", ndvi:"0.68", ndwi:"0.12", note:"Vegetation signal visible; verify parcel outline and revenue records." },
-              { id:"02", village:"Tenali", district:"Guntur", survey:"88/1B", time:"21 Nov 2026 · 09:45 IST", ndvi:"0.74", ndwi:"0.19", note:"Illustrative crop-cover profile; confirm season and acquisition date." },
-              { id:"03", village:"Mangalagiri", district:"Guntur", survey:"56/3", time:"16 Nov 2026 · 11:05 IST", ndvi:"0.52", ndwi:"0.08", note:"Moderate vegetation signal; compare with field conditions." },
-              { id:"04", village:"Ponnur", district:"Guntur", survey:"203/2A", time:"09 Nov 2026 · 10:20 IST", ndvi:"0.81", ndwi:"0.24", note:"Higher illustrative vegetation signal; boundary remains unverified." },
-              { id:"05", village:"Tadikonda", district:"Guntur", survey:"17/4", time:"02 Nov 2026 · 09:55 IST", ndvi:"0.61", ndwi:"0.15", note:"Sample moisture indicator; cross-check with recent local observations." }
-            ].map((sample) => <article className="sample-flash-card" key={sample.id}>
-              <div className="sample-flash-top"><span>DEMO PROFILE / {sample.id}</span><span className="sample-demo-pill">SAMPLE</span></div>
-              <div className="sample-flash-place"><strong>{sample.village}</strong><small>{sample.district} · Andhra Pradesh</small></div>
-              <div className="sample-flash-survey"><small>SURVEY NUMBER</small><b>{sample.survey}</b></div>
-              <div className="sample-flash-metrics">
-                <div><small>NDVI <i>VEGETATION</i></small><b>{sample.ndvi}</b><span><em style={{width: (Number(sample.ndvi)*100)+"%"}} /></span></div>
-                <div><small>NDWI <i>MOISTURE</i></small><b>{sample.ndwi}</b><span><em style={{width: (Number(sample.ndwi)*100)+"%"}} /></span></div>
+          <div className="sample-deck-head"><div><span className="sample-deck-kicker">ILLUSTRATIVE PARCEL PROFILES</span><strong>Explore sample reviews</strong><small>Five demo cards · values are fictional, not live satellite observations.</small></div><span className="sample-deck-count">SLIDE <i>·</i> 01–05</span></div>
+          <div className="sample-slider" aria-roledescription="carousel" aria-label="Illustrative parcel sample reviews">
+            <div className="sample-slider-viewport">
+              <div className="sample-slider-track" style={{ transform: `translateX(-${activeSampleIndex * 100}%)` }}>
+                {[
+                  { id:"01", village:"Pedakakani", district:"Guntur", survey:"142/2A", time:"28 Nov 2026 · 10:30 IST", ndvi:"0.68", ndwi:"0.12", note:"Vegetation signal visible; verify parcel outline and revenue records." },
+                  { id:"02", village:"Tenali", district:"Guntur", survey:"88/1B", time:"21 Nov 2026 · 09:45 IST", ndvi:"0.74", ndwi:"0.19", note:"Illustrative crop-cover profile; confirm season and acquisition date." },
+                  { id:"03", village:"Mangalagiri", district:"Guntur", survey:"56/3", time:"16 Nov 2026 · 11:05 IST", ndvi:"0.52", ndwi:"0.08", note:"Moderate vegetation signal; compare with field conditions." },
+                  { id:"04", village:"Ponnur", district:"Guntur", survey:"203/2A", time:"09 Nov 2026 · 10:20 IST", ndvi:"0.81", ndwi:"0.24", note:"Higher illustrative vegetation signal; boundary remains unverified." },
+                  { id:"05", village:"Tadikonda", district:"Guntur", survey:"17/4", time:"02 Nov 2026 · 09:55 IST", ndvi:"0.61", ndwi:"0.15", note:"Sample moisture indicator; cross-check with recent local observations." }
+                ].map((sample) => <article className="sample-flash-card" key={sample.id} aria-label={sample.village + " demo profile"}>
+                  <div className="sample-flash-top"><span>DEMO PROFILE / {sample.id}</span><span className="sample-demo-pill">SAMPLE</span></div>
+                  <div className="sample-flash-place"><strong>{sample.village}</strong><small>{sample.district} · Andhra Pradesh</small></div>
+                  <div className="sample-flash-survey"><small>SURVEY NUMBER</small><b>{sample.survey}</b></div>
+                  <div className="sample-flash-metrics">
+                    <div><small>NDVI <i>VEGETATION</i></small><b>{sample.ndvi}</b><span><em style={{width: (Number(sample.ndvi)*100)+"%"}} /></span></div>
+                    <div><small>NDWI <i>MOISTURE</i></small><b>{sample.ndwi}</b><span><em style={{width: (Number(sample.ndwi)*100)+"%"}} /></span></div>
+                  </div>
+                  <div className="sample-flash-time"><small>OBSERVATION TIME</small><b>{sample.time}</b></div>
+                  <p className="sample-flash-note">{sample.note}</p>
+                </article>)}
               </div>
-              <div className="sample-flash-time"><small>OBSERVATION TIME</small><b>{sample.time}</b></div>
-              <p className="sample-flash-note">{sample.note}</p>
-            </article>)}
+            </div>
+            <div className="sample-slider-controls">
+              <button type="button" className="sample-slider-arrow" aria-label="Previous sample" onClick={() => setActiveSampleIndex(index => (index + 4) % 5)}>←</button>
+              <div className="sample-slider-dots" role="group" aria-label="Choose sample">
+                {[0,1,2,3,4].map(index => <button type="button" key={index} className={activeSampleIndex === index ? "active" : ""} aria-label={`Show sample ${index + 1}`} aria-pressed={activeSampleIndex === index} onClick={() => setActiveSampleIndex(index)} />)}
+              </div>
+              <span className="sample-slider-position">{String(activeSampleIndex + 1).padStart(2,"0")} <i>/</i> 05</span>
+              <button type="button" className="sample-slider-arrow" aria-label="Next sample" onClick={() => setActiveSampleIndex(index => (index + 1) % 5)}>→</button>
+            </div>
           </div>
           <p className="sample-deck-disclaimer">Demo data only · Not a land record, verified parcel boundary, or current satellite result. Check official sources before relying on any information.</p>
         </div>
