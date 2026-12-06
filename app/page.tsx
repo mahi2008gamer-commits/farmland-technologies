@@ -581,7 +581,7 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
     <div className="form-row">
       <label>State
         <select value={stateCode} disabled={loading.states} onChange={e => chooseState(e.target.value)}>
-          <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state / UT"}</option>{selectOptions(states)}
+          <option value="">{loading.states ? "Loading 36 States & UTs…" : "Select state"}</option>{selectOptions(states)}
         </select>
       </label>
       {manualDistrict ? <label>District <input value={form.district} onChange={e => onChange({ district: e.target.value, mandal: "", village: "" })} onBlur={() => { if (form.district.trim()) void zoomToLocation("district", { state: form.state, district: form.district }); }} placeholder="Enter district name" /></label> : <label>District
@@ -591,9 +591,9 @@ function LocationPicker({ form, onChange, onZoom }: { form: SearchForm; onChange
       </label>}
     </div>
     <div className="form-row">
-      {manualSubdistrict ? <label>Mandal / Taluk / Tehsil <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} onBlur={() => { if (form.mandal.trim()) void zoomToLocation("mandal", { state: form.state, district: form.district, mandal: form.mandal }); }} placeholder="Enter mandal / taluk / tehsil" /></label> : <label>Mandal / Taluk / Tehsil
+      {manualSubdistrict ? <label>Mandal <input value={form.mandal} onChange={e => onChange({ mandal: e.target.value, village: "" })} onBlur={() => { if (form.mandal.trim()) void zoomToLocation("mandal", { state: form.state, district: form.district, mandal: form.mandal }); }} placeholder="Enter mandal" /></label> : <label>Mandal
         <select value={subdistrictCode} disabled={!districtCode || loading.subdistricts} onChange={e => chooseSubdistrict(e.target.value)}>
-          <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal / taluk"}</option>{selectOptions(subdistricts)}
+          <option value="">{loading.subdistricts ? "Loading mandals…" : "Select mandal"}</option>{selectOptions(subdistricts)}
         </select>
       </label>}
       {manualVillage ? <label>Village <input value={form.village} onChange={e => onChange({ village: e.target.value })} onBlur={() => { if (form.village.trim()) void zoomToLocation("village", { state: form.state, district: form.district, mandal: form.mandal, village: form.village }); }} placeholder="Enter village name" /></label> : <label>Village
