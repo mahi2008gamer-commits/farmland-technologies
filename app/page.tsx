@@ -788,22 +788,19 @@ function ParcelMap({ selectedGeometry, onSelect, initialCenter, initialZoom, ini
   const selectedPath = selectedPoints.map((point,index)=>`${index===0?"M":"L"}${point.x},${point.y}`).join(" ") + " Z";
   const draftSvgPoints = vertices.map(p=>`${p.x},${p.y}`).join(" ");
   return <div className={"parcel-map-shell " + (!showControls ? "india-overview-shell" : "")}>
-    {showControls && <div className="parcel-map-toolbar">
-      <div className="map-toolbar-top">
-        <div className="map-toolbar-heading"><span className="map-toolbar-kicker">MAP LAYERS</span><span className="map-toolbar-title">Choose your map view</span></div>
-        <div className="map-base-toggle" role="group" aria-label="Map layer">
-          <button type="button" className={base==="satellite"?"active":""} aria-pressed={base==="satellite"} onClick={()=>setBase("satellite")}><span className="map-control-icon">◈</span>Satellite</button>
-          <button type="button" className={base==="street"?"active":""} aria-pressed={base==="street"} onClick={()=>setBase("street")}><span className="map-control-icon">▦</span>Street map</button>
-        </div>
+    {showControls && <div className="parcel-map-toolbar map-toolbar-compact">
+      <div className="map-base-toggle" role="group" aria-label="Map layer">
+        <button type="button" className={base==="satellite"?"active":""} aria-pressed={base==="satellite"} onClick={()=>setBase("satellite")}><span className="map-control-icon">◈</span>Satellite</button>
+        <button type="button" className={base==="street"?"active":""} aria-pressed={base==="street"} onClick={()=>setBase("street")}><span className="map-control-icon">▦</span>Street</button>
       </div>
-      <div className="map-toolbar-divider"/>
       <div className="map-actions">
-        <button type="button" className={"map-select-button "+(selectMode?"active":"")} aria-pressed={selectMode} onClick={()=>{setSelectMode(v=>!v);setVertices([]);setSelectionError("");}}><span className="map-control-icon">⌖</span><span>{selectMode?"Point selection active":"Select by points"}</span></button>
-        <label className="point-count-control"><span>BOUNDARY POINTS</span><select aria-label="Number of boundary points" value={pointCount} onChange={e=>{setPointCount(Number(e.target.value));setVertices([]);}}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></label>
-        {selectMode && <><span className="point-progress"><span className="point-progress-number">{vertices.length}</span><span className="point-progress-separator">/</span>{pointCount}<span className="point-progress-label">POINTS</span></span><button type="button" className="map-finish-button" disabled={vertices.length!==pointCount} onClick={finishSelection}>Finish boundary <span>↗</span></button><button type="button" className="map-clear-button" onClick={()=>{setVertices([]);setSelectionError("");}}>Clear points</button></>}
-        <span className="map-toolbar-spacer"/>
+        <button type="button" className={"map-select-button "+(selectMode?"active":"")} aria-pressed={selectMode} onClick={()=>{setSelectMode(v=>!v);setVertices([]);setSelectionError("");}}><span className="map-control-icon">⌖</span><span>{selectMode?"Selecting points":"Select points"}</span></button>
+        <label className="point-count-control"><span>Points</span><select aria-label="Number of boundary points" value={pointCount} onChange={e=>{setPointCount(Number(e.target.value));setVertices([]);}}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></label>
+        {selectMode && <><span className="point-progress"><span className="point-progress-number">{vertices.length}</span><span className="point-progress-separator">/</span>{pointCount}</span><button type="button" className="map-finish-button" disabled={vertices.length!==pointCount} onClick={finishSelection}>Finish</button><button type="button" className="map-clear-button" onClick={()=>{setVertices([]);setSelectionError("");}}>Clear</button></>}
+      </div>
+      <div className="map-utility-actions">
         <div className="map-zoom-controls" role="group" aria-label="Map zoom controls"><button type="button" aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(18,z+1))}>+</button><button type="button" aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(3,z-1))}>−</button></div>
-        <button type="button" className="map-reset-button" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);}}><span>↺</span>Reset</button>
+        <button type="button" className="map-reset-button" aria-label="Reset map view" title="Reset map view" onClick={()=>{setCenter(initialCenter || {lat:16.45,lon:80.55});setZoom(initialZoom ?? 8);}}><span>↺</span></button>
       </div>
     </div>}
     <div ref={mapRef} className={`parcel-map-canvas ${selectMode?"selecting":""}`} role="group" tabIndex={0} aria-label="Interactive map. Use arrow keys to pan, plus and minus to zoom, Enter to add a boundary point while point selection is active, and Escape to cancel." onKeyDown={handleMapKeyDown} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={handleUp} onPointerCancel={handleUp}>
