@@ -66,6 +66,7 @@ export default function Home() {
   const [owner, setOwner] = useState("");
   const [extent, setExtent] = useState("");
   const [notice, setNotice] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const filtered = useMemo(
     () =>
@@ -120,6 +121,7 @@ export default function Home() {
 
   return (
     <main>
+      {menuOpen && (<div className="menu-overlay" role="dialog" aria-modal="true" aria-label="Site navigation"><button className="menu-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">×</button><div className="menu-overlay-brand"><div className="brand-icon">F</div><div><strong>FARMLAND</strong><span>TECHNOLOGIES</span></div></div><nav className="menu-overlay-links"><a href="#overview" onClick={() => setMenuOpen(false)}>▦ Dashboard</a><a href="#assessments" onClick={() => setMenuOpen(false)}>▤ Assessments</a><a href="#new-assessment" onClick={() => setMenuOpen(false)}>＋ New assessment</a><a href="#satellite" onClick={() => setMenuOpen(false)}>◎ Satellite insights</a><a href="#report" onClick={() => setMenuOpen(false)}>▧ Reports</a></nav><div className="menu-overlay-footer">Land intelligence for smarter agricultural finance.</div></div>)}
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">F</div>
@@ -145,6 +147,7 @@ export default function Home() {
 
       <section className="main">
         <header className="topbar">
+          <button className="menu-toggle" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}><span></span><span></span><span></span></button>
           <div>
             <div className="eyebrow">FARMLAND INTELLIGENCE PLATFORM</div>
             <h1>Land Assessment Dashboard</h1>
