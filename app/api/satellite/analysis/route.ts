@@ -53,11 +53,10 @@ function findStats(value: any, depth = 0): { mean: number; count: number } | nul
 }
 
 async function getItemIndexMean(itemId: string, geometry: PolygonGeometry, assets: [string, string], expression: string) {
-  const url = new URL(DATA_API + "/item/statistics");
-  url.searchParams.set("collection", "sentinel-2-l2a");
-  url.searchParams.set("item", itemId);
+  const url = new URL(DATA_API + "/collections/sentinel-2-l2a/items/" + encodeURIComponent(itemId) + "/statistics");
   url.searchParams.append("assets", assets[0]);
   url.searchParams.append("assets", assets[1]);
+  url.searchParams.set("asset_as_band", "true");
   url.searchParams.set("expression", expression);
   url.searchParams.set("max_size", "2048");
   url.searchParams.set("histogram_range", "-1,1");
@@ -83,8 +82,8 @@ async function calculateParcelIndices(itemId: string, geometry: PolygonGeometry)
   // NDVI = (B08 - B04) / (B08 + B04)
   // NDWI (McFeeters) = (B03 - B08) / (B03 + B08)
   const [ndvi, ndwi] = await Promise.all([
-    getItemIndexMean(itemId, geometry, ["B04", "B08"], "(b2-b1)/(b2+b1)"),
-    getItemIndexMean(itemId, geometry, ["B03", "B08"], "(b1-b2)/(b1+b2)")
+    getItemIndexMean(itemId, geometry, ["B04", "B08"], "(B08-B04)/(B08+B04)"),
+    getItemIndexMean(itemId, geometry, ["B03", "B08"], "(B03-B08)/(B03+B08)")
   ]);
   const validPixelCount = Math.min(ndvi.count || 0, ndwi.count || 0);
   if (!Number.isFinite(ndvi.mean) || !Number.isFinite(ndwi.mean)) {
