@@ -1141,3 +1141,29 @@ h1,h2,h3,h4,h5,h6,
 @media(min-width:1050px){.sample-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sample-flash-card:nth-child(4),.sample-flash-card:nth-child(5){min-height:0}}
 @media(max-width:620px){.sample-deck-wrap{padding:14px!important}.sample-card-grid{grid-template-columns:1fr}.sample-flash-card{padding:14px}.sample-deck-head{align-items:flex-start}.sample-deck-head small{max-width:240px;line-height:1.5}}
 @media(prefers-reduced-motion:reduce){.sample-flash-card,.sample-flash-card::before,.sample-flash-metrics span em{transition:none!important;animation:none!important}.sample-flash-card:hover{transform:none}}
+
+
+/* Single-card sample carousel with smooth horizontal slide transitions. */
+.sample-slider{min-width:0}
+.sample-slider-viewport{overflow:hidden;border-radius:11px;touch-action:pan-y}
+.sample-slider-track{display:flex;align-items:stretch;transition:transform .62s cubic-bezier(.22,.75,.2,1);will-change:transform}
+.sample-slider-track .sample-flash-card{flex:0 0 100%;width:100%;min-height:260px;padding:clamp(18px,3vw,26px);border-radius:11px;box-shadow:0 8px 24px rgba(1,50,48,.07)}
+.sample-slider-track .sample-flash-card:hover{transform:translateY(-2px)}
+.sample-slider-track .sample-flash-place{margin:20px 0 15px}
+.sample-slider-track .sample-flash-place strong{font-size:clamp(23px,3vw,30px)}
+.sample-slider-track .sample-flash-metrics{gap:clamp(16px,4vw,34px);margin:18px 0}
+.sample-slider-track .sample-flash-metrics b{font-size:22px}
+.sample-slider-track .sample-flash-note{font-size:10px;margin-top:13px;padding-top:11px}
+.sample-slider-controls{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:14px}
+.sample-slider-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(1,50,48,.16);border-radius:50%;background:#FFFDFA;color:#013230;font:600 17px var(--font-body);cursor:pointer;transition:transform .22s ease,background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease}
+.sample-slider-arrow:hover{transform:translateY(-2px);background:#013230;color:#F3EBDD;border-color:#013230;box-shadow:0 5px 14px rgba(1,50,48,.16)}
+.sample-slider-arrow:active{transform:scale(.94)}
+.sample-slider-dots{display:flex;align-items:center;gap:7px}
+.sample-slider-dots button{width:7px;height:7px;padding:0;border:0;border-radius:9px;background:#C8C2B5;cursor:pointer;transition:width .3s ease,background .3s ease,transform .3s ease}
+.sample-slider-dots button.active{width:23px;background:#FF6A1F}
+.sample-slider-dots button:hover{transform:scale(1.2)}
+.sample-slider-position{min-width:42px;color:#013230;font:700 10px var(--font-number);letter-spacing:.08em}
+.sample-slider-position i{font-style:normal;color:#A49A8B}
+.sample-slider-arrow:focus-visible,.sample-slider-dots button:focus-visible{outline:3px solid rgba(255,106,31,.35);outline-offset:3px}
+@media(max-width:620px){.sample-slider-track .sample-flash-card{min-height:270px;padding:17px}.sample-slider-controls{gap:11px}}
+@media(prefers-reduced-motion:reduce){.sample-slider-track,.sample-slider-arrow,.sample-slider-dots button{transition:none!important}}
