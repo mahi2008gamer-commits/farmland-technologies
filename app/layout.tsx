@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     default: "Farmland Technologies | Land Intelligence",
     template: "%s | Farmland Technologies"
   },
-  description: "Land review tools for agricultural finance. Map a selected area, follow official record links and review available Sentinel-2 observations.",
+  description: "An institutional workspace for agricultural credit and land verification, with parcel mapping, revenue-record checklists and Sentinel-2 observations.",
   applicationName: "Farmland Technologies",
   openGraph: {
     type: "website",
