@@ -159,6 +159,31 @@ export default function Home() {
         </header>
 
         <div className="content">
+          <section className="hero" aria-labelledby="hero-title">
+            <div className="hero-copy">
+              <div className="hero-kicker"><span className="hero-kicker-dot" /> LAND INTELLIGENCE, REIMAGINED</div>
+              <h2 id="hero-title">See the true potential <em>of every acre.</em></h2>
+              <p className="hero-description">Bring land information, satellite insights and smarter agricultural decisions into one clear workspace.</p>
+              <div className="hero-actions">
+                <a className="hero-primary" href="#land-search">Explore land search <span>↗</span></a>
+                <a className="hero-secondary" href="#overview">View platform <span>↓</span></a>
+              </div>
+              <div className="hero-proof"><span className="hero-proof-icon">✳</span><span><strong>One workspace.</strong> A clearer view of agricultural land.</span></div>
+            </div>
+            <div className="hero-visual">
+              <div className="hero-image" role="img" aria-label="Aerial view of green agricultural fields">
+                <div className="hero-image-shade" />
+                <div className="hero-image-caption"><span className="hero-caption-dot" /> LANDSCAPE INTELLIGENCE <span>01 / 03</span></div>
+              </div>
+              <div className="hero-float-card">
+                <div className="hero-float-icon">⌖</div>
+                <div><span>BUILT AROUND THE LAND</span><strong>From parcel to perspective</strong></div>
+                <span className="hero-float-arrow">↗</span>
+              </div>
+              <div className="hero-vertical-label">FARMLAND TECHNOLOGIES · LAND INSIGHTS</div>
+            </div>
+            <div className="hero-bottom-line"><span>01</span><span>LAND SEARCH</span><span className="hero-line" /><span>EXPLORE THE PLATFORM ↓</span></div>
+          </section>
           <div className="notice">
             <strong>DEMO DATA:</strong> This prototype uses illustrative
             records. No government land records or bank databases are connected. The open Copernicus satellite catalogue is available in Satellite Insights; results depend on parcel GPS coordinates and image availability.
@@ -343,7 +368,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="panel create-panel" id="new-assessment">
+          <section className="panel create-panel" id="new-assessment"><span id="land-search" className="anchor-target" />
             <div className="panel-heading">
               <div>
                 <h2>Create a land assessment</h2>
