@@ -277,25 +277,34 @@ export default function Home() {
         </div>
       </nav>
 
-      <section className="hero" id="home">
+      <section className="hero hero-professional" id="home">
         <div className="hero-grid">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> LAND INTELLIGENCE FOR AGRICULTURAL FINANCE</div>
-            <h1>Know the land.<br /><em>Understand</em> the risk.</h1>
-            <p className="hero-lede">Review a parcel with its location, mapped area, official record references and available satellite observations in one place.</p>
+            <h1>Clarity for every<br /><em>piece of land.</em></h1>
+            <p className="hero-lede">Bring parcel location, land-record references and satellite observations into one considered workspace — built to help teams review agricultural land with greater confidence.</p>
             <div className="hero-actions">
               <a className="button button-light" href="#land-search">Start a parcel review <Icon name="arrow" /></a>
-              <a className="text-link" href="#platform">Explore the platform <span>↘</span></a>
+              <a className="text-link" href="#platform">Discover the platform <span>↘</span></a>
             </div>
             <div className="hero-proof">
               <span className="proof-icon"><Icon name="shield" /></span>
-              <span><strong>Clear source status</strong><small>Every result shows what has been checked and what still needs verification.</small></span>
+              <span><strong>Evidence, clearly presented</strong><small>See which sources are available, what has been checked and where verification is still needed.</small></span>
             </div>
           </div>
-          <div className="hero-visual orbital-hero-visual" aria-label="Orbital Earth concept visual highlighting Andhra Pradesh">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / CONCEPT</span><span>ANDHRA PRADESH · INDIA</span></div>
-            <div className="orbital-image-wrap"><img src="/andhra-pradesh-satellite.svg" alt="Illustrative Andhra Pradesh land-intelligence map graphic; not live satellite imagery" fetchPriority="high" decoding="async" /></div>
-            
+          <div className="hero-visual hero-map-panel" aria-label="Illustrative Andhra Pradesh land intelligence map">
+            <div className="hero-panel-head"><span>FIELD INTELLIGENCE</span><span className="hero-live-label"><i /> AP · INDIA</span></div>
+            <div className="hero-map-art">
+              <img src="/andhra-pradesh-satellite.svg" alt="Illustrative Andhra Pradesh land map; not live satellite imagery" fetchPriority="high" decoding="async" />
+              <div className="hero-map-shade" />
+              <div className="hero-map-stamp"><span>REGIONAL OVERVIEW</span><strong>Andhra Pradesh</strong><small>LAND & PARCEL CONTEXT</small></div>
+              <div className="hero-map-coordinate">15°54′ N <span>·</span> 79°44′ E</div>
+            </div>
+            <div className="hero-data-strip">
+              <div><span className="hero-data-icon"><Icon name="map" /></span><span><small>PARCEL CONTEXT</small><strong>Location-led review</strong></span></div>
+              <div><span className="hero-data-icon"><Icon name="layers" /></span><span><small>SOURCE CLARITY</small><strong>Evidence in one view</strong></span></div>
+            </div>
+            <div className="hero-panel-foot"><span>DESIGNED FOR AGRICULTURAL FINANCE</span><span>01 / 03</span></div>
           </div>
         </div>
         <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
