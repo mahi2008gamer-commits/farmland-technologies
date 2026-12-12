@@ -277,28 +277,33 @@ export default function Home() {
         </div>
       </nav>
 
-      <section className="hero" id="home">
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line" /> LAND INTELLIGENCE FOR AGRICULTURAL FINANCE</div>
-            <h1>Know the land.<br /><em>Understand</em> the risk.</h1>
-            <p className="hero-lede">Review a parcel with its location, mapped area, official record references and available satellite observations in one place.</p>
+      <section className="hero hero-editorial" id="home">
+        <div className="hero-grid hero-editorial-grid">
+          <div className="hero-copy hero-editorial-copy">
+            <div className="hero-kicker"><span className="hero-kicker-dot" /> A CLEARER VIEW OF EVERY PARCEL</div>
+            <h1>Land clarity.<br /><em>Better decisions.</em></h1>
+            <p className="hero-lede">Bring land records, mapped boundaries and satellite context into one considered workspace — built for agricultural finance and confident review.</p>
             <div className="hero-actions">
-              <a className="button button-light" href="#land-search">Start a parcel review <Icon name="arrow" /></a>
-              <a className="text-link" href="#platform">Explore the platform <span>↘</span></a>
+              <a className="button button-light hero-primary-cta" href="#land-search">Explore a parcel <Icon name="arrow" /></a>
+              <a className="text-link hero-secondary-cta" href="#platform">Discover the platform <span>↗</span></a>
             </div>
-            <div className="hero-proof">
-              <span className="proof-icon"><Icon name="shield" /></span>
-              <span><strong>Clear source status</strong><small>Every result shows what has been checked and what still needs verification.</small></span>
+            <div className="hero-trust-row">
+              <span className="hero-trust-icon"><Icon name="shield" /></span>
+              <span><strong>Evidence before assumptions</strong><small>See what is available, what is verified, and what still needs a closer look.</small></span>
             </div>
           </div>
-          <div className="hero-visual orbital-hero-visual" aria-label="Orbital Earth concept visual highlighting Andhra Pradesh">
-            <div className="visual-topline"><span>LAND INTELLIGENCE / CONCEPT</span><span>ANDHRA PRADESH · INDIA</span></div>
-            <div className="orbital-image-wrap"><img src="/andhra-pradesh-satellite.svg" alt="Illustrative Andhra Pradesh land-intelligence map graphic; not live satellite imagery" fetchPriority="high" decoding="async" /></div>
-            
+          <div className="hero-visual hero-editorial-visual" aria-label="Illustrative Andhra Pradesh land intelligence map">
+            <div className="hero-visual-heading"><span>REGIONAL LAND INTELLIGENCE</span><span className="hero-live-indicator"><i /> ANDHRA PRADESH, INDIA</span></div>
+            <div className="hero-map-stage">
+              <div className="hero-map-glow" />
+              <img src="/andhra-pradesh-satellite.svg" alt="Illustrative Andhra Pradesh map graphic, not live satellite imagery" fetchPriority="high" decoding="async" />
+              <div className="hero-map-coordinate"><span>REGION FOCUS</span><strong>15.91° N&nbsp; / &nbsp;79.74° E</strong></div>
+              <div className="hero-map-tag"><span className="hero-map-tag-mark"><Icon name="map" /></span><span><small>STATE COVERAGE</small><strong>Andhra Pradesh</strong></span></div>
+            </div>
+            <div className="hero-visual-footer"><span>LAND RECORDS</span><span>SPATIAL CONTEXT</span><span>EARTH OBSERVATION</span></div>
           </div>
         </div>
-        <div className="hero-bottom"><span>LAND RECORDS</span><span>PARCEL INTELLIGENCE</span><span>AGRICULTURAL FINANCE</span><span>INSTITUTIONAL WORKFLOWS</span></div>
+        <div className="hero-bottom hero-editorial-bottom"><span>BUILT FOR AGRICULTURAL FINANCE</span><span>LOCATION-LED REVIEW</span><span>SOURCE-AWARE INSIGHTS</span><span>INSTITUTIONAL WORKFLOWS</span></div>
       </section>
 
       <section className="search-section" id="land-search">
